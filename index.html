@@ -201,7 +201,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
     <h1>Plano de Renda<br/><em>2026–2027</em></h1>
     <p class="lead">Fechar 2026 com o caminhão rodando e os dois carros alugados — e em 2027 trabalhar no mínimo <b style="color:#fff">16 horas por dia</b> somando todas as frentes. Tudo organizado em abas, para você abrir e entender na hora — e ir crescendo junto com o plano.</p>
     <div class="hero-strip">
-      <div><small>Base mensal · caminhão + carros</small><b>R$ <span id="heroBase">20.800</span>/mês</b><span>R$ 15.600 do frete + R$ 5.200 dos aluguéis</span></div>
+      <div><small>Base mensal · caminhão + carros</small><b>R$ 20.800/mês</b><span>R$ 15.600 do frete + R$ 5.200 dos aluguéis</span></div>
       <div><small>Com tráfego pago · mar/2027</small><b>R$ 21.600/mês</b><span>+ R$ 800/mês do cliente de tráfego</span></div>
       <div><small>Por cima da base</small><b>Prestamista · Moto · Vendas</b><span>Hipóteses e extras — mexa na aba Contas</span></div>
     </div>
@@ -436,7 +436,6 @@ function calc(){
   document.getElementById('ladBase').textContent='R$ '+fmt(caminhao+carros);
   document.getElementById('ladTraf').textContent='R$ '+fmt(caminhao+carros+trafego);
   document.getElementById('ladFull').textContent='R$ '+fmt(total);
-  document.getElementById('heroBase').textContent=fmt(caminhao+carros);
 }
 function setActivePreset(name){document.querySelectorAll('.preset').forEach(function(b){b.classList.toggle('active',b.dataset.preset===name);});}
 Object.keys(els).forEach(function(k){els[k].addEventListener('input',function(){setActivePreset(null);calc();});els[k].addEventListener('change',calc);});
