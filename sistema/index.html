@@ -139,6 +139,20 @@ form.form .full{grid-column:1/-1}
 .plate{display:inline-block;background:#fff;color:#15181a;border:2px solid #22262a;border-top:7px solid #2456a6;border-radius:8px;padding:3px 12px 4px;font-weight:800;font-size:17px;letter-spacing:.14em;line-height:1.3}
 .btn.danger.confirming{background:var(--red);border-color:var(--red);color:#fff}
 #placaInput{text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.payer-field{display:none}
+.payer-field.show{display:flex}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg-opt{position:relative;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:12px 10px;text-align:center;font-weight:700;font-size:14px;cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.field label.seg-opt{font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.field label.seg-opt:has(input:checked){color:#067a55}
+.seg-opt input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0}
+.seg-opt:has(input:checked){background:#e4f7ee;border-color:var(--green);color:#067a55}
+.seg-opt small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.seg-opt:has(input:checked) small{color:#067a55}
+.payer-hint{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.tag.cliente{background:#e8f0fe;color:#2456a6}
+:root[data-theme="dark"] .tag.cliente{background:#1d2f4d;color:#9dbcf5}
+.tag.interno{background:#e4f7ee;color:#067a55}
 
 /* ===== Tabelas ===== */
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -368,7 +382,15 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
         <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
         <div class="field"><label>Valor (R$)</label><input type="number" name="valor" step="0.01" min="0" inputmode="decimal" required></div>
-        <div class="field"><label>Categoria</label><select name="categoria"><option>Manutenção</option><option>Pedágio</option><option>Seguro</option><option>Documento / IPVA</option><option>Pneus</option><option>Estacionamento</option><option>Alimentação na rota</option><option>Outros</option></select></div>
+        <div class="field"><label>Categoria</label><select name="categoria" id="expenseCategoria"><option>Manutenção</option><option>Pedágio</option><option>Seguro</option><option>Documento / IPVA</option><option>Pneus</option><option>Estacionamento</option><option>Alimentação na rota</option><option>Outros</option></select></div>
+        <div class="field full payer-field" id="pedagioPayerField">
+          <label>Quem paga o pedágio?</label>
+          <div class="seg" role="radiogroup" aria-label="Quem paga o pedágio">
+            <label class="seg-opt"><input type="radio" name="pagoPor" value="interno" checked><span>Custo interno<small>É meu — entra como despesa</small></span></label>
+            <label class="seg-opt"><input type="radio" name="pagoPor" value="contratante"><span>Custo contratante<small>Cliente paga — não entra como despesa</small></span></label>
+          </div>
+          <p class="payer-hint">Se quem paga é o cliente (contratante), o pedágio fica registrado no histórico, mas <strong>não entra</strong> nas suas despesas, no total de custos nem no cálculo do lucro.</p>
+        </div>
         <div class="field full"><label>Descrição</label><input name="descricao" required placeholder="Ex.: troca de óleo, pedágio..."></div>
         <button class="btn primary" type="submit">Lançar despesa</button>
       </form>
@@ -389,7 +411,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     </div>
     <div class="card section">
       <div class="card-title">Como a conta fecha</div>
-      <p style="color:var(--muted);line-height:1.7;margin:10px 0 0;font-size:14px">Faturamento é a soma de fretes e aluguéis. Combustível é a soma dos abastecimentos. Despesas são os demais custos por veículo. <strong style="color:var(--ink)">Lucro = faturamento − combustível − despesas</strong>. Margem = lucro ÷ faturamento. R$/km = faturamento ÷ km dos fretes. Média km/l = km dos fretes ÷ litros no período (diesel/gasolina/etanol). O ARLA entra no custo, mas não na média de consumo.</p>
+      <p style="color:var(--muted);line-height:1.7;margin:10px 0 0;font-size:14px">Faturamento é a soma de fretes e aluguéis. Combustível é a soma dos abastecimentos. Despesas são os demais custos por veículo. <strong style="color:var(--ink)">Lucro = faturamento − combustível − despesas</strong>. No pedágio, quem define é a opção do lançamento: <strong style="color:var(--ink)">custo interno</strong> entra como despesa; <strong style="color:var(--ink)">custo contratante (cliente paga)</strong> fica só no histórico e <strong style="color:var(--ink)">não entra</strong> nas despesas nem no lucro. Margem = lucro ÷ faturamento. R$/km = faturamento ÷ km dos fretes. Média km/l = km dos fretes ÷ litros no período (diesel/gasolina/etanol). O ARLA entra no custo, mas não na média de consumo.</p>
     </div>
   </section>
 
@@ -426,10 +448,10 @@ var state = {
     {id:'a5',vehicleId:'v1',data:'2026-12-05',tipo:'ARLA',litros:20,valor:78,kmAtual:0,ex:true}
   ],
   despesas:[
-    {id:'d1',vehicleId:'v1',data:'2026-09-15',categoria:'Pedágio',descricao:'Pedágios do mês (exemplo)',valor:180,ex:true},
+    {id:'d1',vehicleId:'v1',data:'2026-09-15',categoria:'Pedágio',descricao:'Pedágios do mês (exemplo)',valor:180,pagoPor:'interno',ex:true},
     {id:'d2',vehicleId:'v1',data:'2026-10-18',categoria:'Manutenção',descricao:'Revisão (exemplo)',valor:450,ex:true},
-    {id:'d3',vehicleId:'v1',data:'2026-11-20',categoria:'Pedágio',descricao:'Pedágios do mês (exemplo)',valor:260,ex:true},
-    {id:'d4',vehicleId:'v1',data:'2026-12-03',categoria:'Pedágio',descricao:'Pedágios da semana (exemplo)',valor:96,ex:true},
+    {id:'d3',vehicleId:'v1',data:'2026-11-20',categoria:'Pedágio',descricao:'Pedágios do mês (exemplo)',valor:260,pagoPor:'interno',ex:true},
+    {id:'d4',vehicleId:'v1',data:'2026-12-03',categoria:'Pedágio',descricao:'Pedágios da semana (exemplo)',valor:96,pagoPor:'interno',ex:true},
     {id:'d5',vehicleId:'v1',data:'2026-12-04',categoria:'Manutenção',descricao:'Troca de óleo (exemplo)',valor:380,ex:true},
     {id:'d6',vehicleId:'v2',data:'2026-12-05',categoria:'Manutenção',descricao:'Revisão carro 1 (exemplo)',valor:120,ex:true}
   ]
@@ -449,11 +471,15 @@ function inPeriod(dateStr){ if(state.showAllMonths) return true; return dateStr 
 function vehicleOk(id){ var f=document.getElementById('vehicleFilter').value; return f==='all'||f===id; }
 function filtered(arr){ return arr.filter(function(x){ return inPeriod(x.data)&&vehicleOk(x.vehicleId); }); }
 function sums(arr){ return filtered(arr).reduce(function(s,x){return s+(Number(x.valor)||0)},0); }
+function isClienteToll(x){ return x && x.categoria==='Pedágio' && x.pagoPor==='contratante'; }
+function despesaRealValor(x){ return isClienteToll(x) ? 0 : (Number(x.valor)||0); }
+function sumsDespesas(){ return filtered(state.despesas).reduce(function(s,x){return s+despesaRealValor(x)},0); }
+function sumsClienteToll(){ return filtered(state.despesas).filter(isClienteToll).reduce(function(s,x){return s+(Number(x.valor)||0)},0); }
 function statsFor(vid){
   var fr=state.fretes.filter(function(x){return x.vehicleId===vid&&inPeriod(x.data)});
   var ab=state.abastecimentos.filter(function(x){return x.vehicleId===vid&&inPeriod(x.data)});
   var de=state.despesas.filter(function(x){return x.vehicleId===vid&&inPeriod(x.data)});
-  var fat=fr.reduce(function(s,x){return s+x.valor},0), comb=ab.reduce(function(s,x){return s+x.valor},0), desp=de.reduce(function(s,x){return s+x.valor},0);
+  var fat=fr.reduce(function(s,x){return s+x.valor},0), comb=ab.reduce(function(s,x){return s+x.valor},0), desp=de.reduce(function(s,x){return s+despesaRealValor(x)},0);
   var km=fr.reduce(function(s,x){return s+(x.km||0)},0), litros=ab.filter(function(x){return x.tipo!=='ARLA'}).reduce(function(s,x){return s+(x.litros||0)},0), litrosTotal=ab.reduce(function(s,x){return s+(x.litros||0)},0);
   return {fat:fat,comb:comb,desp:desp,lucro:fat-comb-desp,margem:fat?((fat-comb-desp)/fat*100):0,km:km,litros:litros,litrosTotal:litrosTotal,kml:litros?(km/litros):0,rkm:km?(fat/km):0};
 }
@@ -505,8 +531,9 @@ function renderAll(){
   document.getElementById('filterLabel').textContent = state.showAllMonths ? 'Mostrando todos os meses.' : ('Mostrando: '+monthLabel()+' • troque o mês no seletor acima.');
   document.getElementById('rankPeriod').textContent = state.showAllMonths ? 'Todos os meses' : monthLabel();
 
-  var fat=sums(state.fretes), comb=sums(state.abastecimentos), desp=sums(state.despesas), lucro=fat-comb-desp;
+  var fat=sums(state.fretes), comb=sums(state.abastecimentos), desp=sumsDespesas(), clienteToll=sumsClienteToll(), lucro=fat-comb-desp;
   var fFr=filtered(state.fretes), fAb=filtered(state.abastecimentos), fDe=filtered(state.despesas);
+  var fDeReal=fDe.filter(function(x){return !isClienteToll(x)});
   var kmTotal=fFr.reduce(function(s,x){return s+(x.km||0)},0);
   var litrosTotal=fAb.filter(function(x){return x.tipo!=='ARLA'}).reduce(function(s,x){return s+(x.litros||0)},0);
   var litrosArla=fAb.filter(function(x){return x.tipo==='ARLA'}).reduce(function(s,x){return s+(x.litros||0)},0);
@@ -522,14 +549,14 @@ function renderAll(){
   document.getElementById('kpiCombValue').textContent=fmt(comb);
   document.getElementById('kpiCombSub').textContent='Controle cada litro gasto'+(litrosTotal?' • '+fmtN(litrosTotal,1)+' L':'')+(litrosArla?' + '+fmtN(litrosArla,1)+' L ARLA':'');
   document.getElementById('kpiDespValue').textContent=fmt(desp);
-  document.getElementById('kpiDespSub').textContent='Saiba onde o dinheiro vai'+(fDe.length?' • '+fDe.length+(fDe.length===1?' despesa':' despesas'):'');
+  document.getElementById('kpiDespSub').textContent='Saiba onde o dinheiro vai'+(fDeReal.length?' • '+fDeReal.length+(fDeReal.length===1?' despesa':' despesas'):'')+(clienteToll?' • Pedágio do cliente fora da conta: '+fmt(clienteToll):'');
 
   // gráfico: últimos 6 meses
   var months=[]; var base=new Date(2026,11,1);
   for(var i=5;i>=0;i--){ var d=new Date(base.getFullYear(),base.getMonth()-i,1); var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); var lab=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
     var f=state.fretes.filter(function(x){return x.data.slice(0,7)===key}).reduce(function(s,x){return s+x.valor},0);
     var c=state.abastecimentos.filter(function(x){return x.data.slice(0,7)===key}).reduce(function(s,x){return s+x.valor},0);
-    var e=state.despesas.filter(function(x){return x.data.slice(0,7)===key}).reduce(function(s,x){return s+x.valor},0);
+    var e=state.despesas.filter(function(x){return x.data.slice(0,7)===key}).reduce(function(s,x){return s+despesaRealValor(x)},0);
     months.push({key:key,lab:lab,lucro:f-c-e,fat:f});
   }
   var max=Math.max.apply(null, months.map(function(m){return Math.max(m.lucro,m.fat,1)}));
@@ -550,7 +577,8 @@ function renderAll(){
       '<div class="dist-row"><div class="dist-top"><strong>Combustível</strong><span>'+fmt(comb)+' • '+fmtN(pComb,1)+'%</span></div><div class="progress"><i class="amber" style="width:'+Math.min(100,pComb)+'%"></i></div></div>'+
       '<div class="dist-row"><div class="dist-top"><strong>Despesas</strong><span>'+fmt(desp)+' • '+fmtN(pDesp,1)+'%</span></div><div class="progress"><i class="red" style="width:'+Math.min(100,pDesp)+'%"></i></div></div>'+
       '<div class="dist-row"><div class="dist-top"><strong>Lucro</strong><span>'+fmt(lucro)+' • '+fmtN(pLucro,1)+'%</span></div><div class="progress"><i style="width:'+Math.min(100,pLucro)+'%"></i></div></div>'+
-      '<p style="color:var(--muted);font-size:13px;margin:10px 0 0">Percentuais sobre o faturamento do período.</p>';
+      (clienteToll?'<div class="dist-row"><div class="dist-top"><strong>Pedágio pago pelo cliente</strong><span>'+fmt(clienteToll)+' • fora das despesas</span></div></div>':'')+
+      '<p style="color:var(--muted);font-size:13px;margin:10px 0 0">Percentuais sobre o faturamento do período. Pedágio com custo do contratante não entra como despesa.</p>';
   } else {
     document.getElementById('costDist').innerHTML='<div class="empty"><b>Veja para onde vai cada real.</b><p>Registre sua operação e veja a distribuição real entre combustível, despesas e lucro.</p></div>';
   }
@@ -559,9 +587,9 @@ function renderAll(){
   var recent=[]
     .concat(fFr.map(function(x){return {data:x.data,tipo:'Receita',titulo:(x.origem+(x.destino?' → '+x.destino:'')),sub:vName(x.vehicleId),valor:x.valor,pos:true}}))
     .concat(fAb.map(function(x){return {data:x.data,tipo:x.tipo,titulo:x.tipo+' — '+fmtN(x.litros,1)+' L',sub:vName(x.vehicleId)+' • '+fmt(x.litros?x.valor/x.litros:0)+'/L',valor:-x.valor,pos:false}}))
-    .concat(fDe.map(function(x){return {data:x.data,tipo:x.categoria,titulo:x.descricao,sub:vName(x.vehicleId),valor:-x.valor,pos:false}}))
+    .concat(fDe.map(function(x){ var cli=isClienteToll(x); return {data:x.data,tipo:cli?'Pedágio • cliente':x.categoria,titulo:x.descricao,sub:vName(x.vehicleId)+(cli?' • '+fmt(x.valor)+' pago pelo contratante — não entra como despesa':(x.categoria==='Pedágio'?' • custo interno':'' )),valor:cli?0:-x.valor,cliente:cli,pos:false}}))
     .sort(function(a,b){return b.data.localeCompare(a.data)}).slice(0,12);
-  document.getElementById('recentList').innerHTML = recent.length? recent.map(function(r){ return '<div class="item"><div><b>'+esc(r.titulo)+'</b><small>'+r.data.split('-').reverse().join('/')+' • '+esc(r.sub)+'</small></div><div style="text-align:right"><span class="tag">'+esc(r.tipo)+'</span><div class="money '+(r.pos?'pos':'neg')+'" style="margin-top:6px">'+(r.pos?'+':'−')+' '+fmt(Math.abs(r.valor))+'</div></div></div>'; }).join('') : '<div class="card">Nenhum lançamento neste período. Lance o primeiro frete, abastecimento ou despesa.</div>';
+  document.getElementById('recentList').innerHTML = recent.length? recent.map(function(r){ return '<div class="item"><div><b>'+esc(r.titulo)+'</b><small>'+r.data.split('-').reverse().join('/')+' • '+esc(r.sub)+'</small></div><div style="text-align:right"><span class="tag'+(r.cliente?' cliente':'')+'">'+esc(r.tipo)+'</span><div class="money '+(r.cliente?'':(r.pos?'pos':'neg'))+'" style="margin-top:6px">'+(r.cliente?'fora das despesas':((r.pos?'+':'−')+' '+fmt(Math.abs(r.valor))))+'</div></div></div>'; }).join('') : '<div class="card">Nenhum lançamento neste período. Lance o primeiro frete, abastecimento ou despesa.</div>';
 
   // veículos
   document.getElementById('vehCount').textContent=state.vehicles.length+(state.vehicles.length===1?' veículo':' veículos');
@@ -584,10 +612,11 @@ function renderAll(){
 
   // despesas
   var el=fDe.slice().sort(function(a,b){return b.data.localeCompare(a.data)});
-  var byCat={}; fDe.forEach(function(x){ byCat[x.categoria]=(byCat[x.categoria]||0)+x.valor; });
+  var byCat={}; fDeReal.forEach(function(x){ byCat[x.categoria]=(byCat[x.categoria]||0)+x.valor; });
   var catHtml=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a]}).map(function(c){ var pct=desp?(byCat[c]/desp*100):0; return '<div class="card" style="margin-bottom:10px;padding:16px 18px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><strong>'+esc(c)+'</strong><strong>'+fmt(byCat[c])+' <span style="color:var(--muted);font-weight:400">('+fmtN(pct,1)+'%)</span></strong></div><div class="progress"><i class="amber" style="width:'+pct+'%"></i></div></div>'; }).join('');
+  if(clienteToll){ catHtml+='<div class="card" style="margin-bottom:10px;padding:16px 18px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap"><strong>Pedágio — custo contratante (cliente)</strong><strong>'+fmt(clienteToll)+'</strong></div><p style="color:var(--muted);font-size:13px;margin:8px 0 0;line-height:1.5">Pago pelo cliente, por isso <strong>não entra</strong> no total de despesas nem no lucro.</p></div>'; }
   document.getElementById('expenseByCat').innerHTML = catHtml? '<div class="card-title" style="padding:0 2px;margin-bottom:10px">Despesas por categoria</div>'+catHtml : '';
-  document.getElementById('expenseList').innerHTML = el.length? el.map(function(x){ return '<div class="item"><div><b>'+esc(x.descricao)+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+esc(x.categoria)+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money neg">'+fmt(x.valor)+'</div><button class="btn small danger" style="margin-top:6px" onclick="delItem(\'despesas\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhuma despesa neste período.</div>';
+  document.getElementById('expenseList').innerHTML = el.length? el.map(function(x){ var cli=isClienteToll(x); var payerTag=x.categoria==='Pedágio'?'<div style="margin-top:6px">'+(cli?'<span class="tag cliente">Cliente paga</span>':'<span class="tag interno">Custo interno</span>')+'</div>':''; return '<div class="item"><div><b>'+esc(x.descricao)+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+esc(x.categoria)+(x.ex?' • exemplo':'')+(cli?' • não entra como despesa':'')+'</small>'+payerTag+'</div><div style="text-align:right"><div class="money '+(cli?'':'neg')+'">'+fmt(x.valor)+'</div>'+(cli?'<small style="color:var(--muted);display:block;margin-top:2px">fora das despesas</small>':'')+'<button class="btn small danger" style="margin-top:6px" onclick="delItem(\'despesas\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhuma despesa neste período.</div>';
 
   // relatórios
   document.getElementById('rankTable').innerHTML='<table><thead><tr><th>Veículo</th><th>Faturamento</th><th>Combustível</th><th>Despesas</th><th>Lucro</th><th>Margem</th><th>Km</th><th>Km/l</th><th>R$/km</th></tr></thead><tbody>'+rank.map(function(r){return '<tr><td><strong>'+esc(r.v.nome)+'</strong></td><td>'+fmt(r.fat)+'</td><td>'+fmt(r.comb)+'</td><td>'+fmt(r.desp)+'</td><td><strong class="'+(r.lucro>=0?'pos':'neg')+'">'+fmt(r.lucro)+'</strong></td><td>'+fmtN(r.margem,1)+'%</td><td>'+fmtN(r.km,0)+'</td><td>'+(r.kml?fmtN(r.kml,2):'—')+'</td><td>'+(r.rkm?fmt(r.rkm):'—')+'</td></tr>'}).join('')+'</tbody></table>';
@@ -603,10 +632,10 @@ function removeVehicle(btn,id){
   renderAll(); toast('Veículo excluído. Os lançamentos dele ficam como “Veículo removido”.');
 }
 function exportCSV(){
-  var rows=[['tipo','data','veiculo','descricao','valor']];
-  state.fretes.forEach(function(x){rows.push(['receita',x.data,vName(x.vehicleId),(x.origem+' '+(x.destino||'')),x.valor])});
-  state.abastecimentos.forEach(function(x){rows.push(['abastecimento',x.data,vName(x.vehicleId),x.tipo+' '+x.litros+'L',-x.valor])});
-  state.despesas.forEach(function(x){rows.push(['despesa',x.data,vName(x.vehicleId),x.categoria+' - '+x.descricao,-x.valor])});
+  var rows=[['tipo','data','veiculo','descricao','quem_paga','valor','entra_como_despesa']];
+  state.fretes.forEach(function(x){rows.push(['receita',x.data,vName(x.vehicleId),(x.origem+' '+(x.destino||'')),'',x.valor,''])});
+  state.abastecimentos.forEach(function(x){rows.push(['abastecimento',x.data,vName(x.vehicleId),x.tipo+' '+x.litros+'L','',-x.valor,''])});
+  state.despesas.forEach(function(x){ var cli=isClienteToll(x); var quem=x.categoria==='Pedágio'?(cli?'contratante (cliente)':'interno'):''; rows.push([cli?'pedagio_cliente':'despesa',x.data,vName(x.vehicleId),x.categoria+' - '+x.descricao,quem,cli?0:-x.valor,cli?'nao':'sim'])});
   var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\n');
   var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='relatorio-frota.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href)},500); toast('Relatório baixado.');
 }
@@ -619,7 +648,16 @@ function bindForm(id, kind, view, mapper){
 }
 bindForm('freteForm','fretes','fretes',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,origem:fd.get('origem'),destino:fd.get('destino')||'',km:parseFloat(fd.get('km'))||0,ex:false}; });
 bindForm('fuelForm','abastecimentos','abastecimentos',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),tipo:fd.get('tipo'),litros:parseFloat(fd.get('litros'))||0,valor:parseFloat(fd.get('valor'))||0,kmAtual:parseFloat(fd.get('kmAtual'))||0,ex:false}; });
-bindForm('expenseForm','despesas','despesas',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,categoria:fd.get('categoria'),descricao:fd.get('descricao'),ex:false}; });
+bindForm('expenseForm','despesas','despesas',function(fd){ var cat=fd.get('categoria'); return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,categoria:cat,descricao:fd.get('descricao'),pagoPor:cat==='Pedágio'?(fd.get('pagoPor')||'interno'):'interno',ex:false}; });
+function syncPedagioPayer(){
+  var cat=document.getElementById('expenseCategoria');
+  var field=document.getElementById('pedagioPayerField');
+  if(!cat||!field) return;
+  field.classList.toggle('show', cat.value==='Pedágio');
+}
+document.getElementById('expenseCategoria').addEventListener('change',syncPedagioPayer);
+document.getElementById('expenseForm').addEventListener('reset',function(){ setTimeout(syncPedagioPayer,0); });
+syncPedagioPayer();
 document.getElementById('placaInput').addEventListener('input',function(e){ e.target.value=formatPlate(e.target.value); });
 document.getElementById('vehicleForm').addEventListener('submit',function(ev){ ev.preventDefault(); var fd=new FormData(ev.target);
   var placa=formatPlate(fd.get('placa')||'');
