@@ -131,6 +131,9 @@ form.form .full{grid-column:1/-1}
 .veh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
 .veh-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:13px;color:var(--muted)}
 .veh-stats strong{color:var(--ink);font-size:14px}
+.plate{display:inline-block;background:#fff;color:#15181a;border:2px solid #22262a;border-top:7px solid #2456a6;border-radius:8px;padding:3px 12px 4px;font-weight:800;font-size:17px;letter-spacing:.14em;line-height:1.3}
+.btn.danger.confirming{background:var(--red);border-color:var(--red);color:#fff}
+#placaInput{text-transform:uppercase;letter-spacing:.1em;font-weight:700}
 
 /* ===== Tabelas ===== */
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -207,6 +210,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
       <button class="btn primary" onclick="go('fretes')"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Novo frete</button>
       <button class="btn" onclick="go('abastecimentos')">+ Abastecimento</button>
       <button class="btn" onclick="go('despesas')">+ Despesa</button>
+      <button class="btn" onclick="go('veiculos')">+ Veículo</button>
     </div>
   </div>
 
@@ -297,17 +301,22 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- VEÍCULOS -->
   <section id="view-veiculos" class="view">
-    <div class="veh-grid" id="vehicleCards" style="margin-top:18px"></div>
-    <div class="card section">
-      <div class="card-title">Adicionar veículo</div>
+    <div class="card" style="margin-top:18px">
+      <div class="card-title">Cadastrar veículo pela placa</div>
+      <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:10px 0 0">Digite a placa e o veículo entra na frota na hora — cada placa é única, então não dá para cadastrar o mesmo veículo duas vezes. Para tirar um veículo, use o botão <strong style="color:var(--ink)">Excluir</strong> no cartão dele, na lista abaixo.</p>
       <form class="form" id="vehicleForm">
-        <div class="field"><label>Nome / apelido</label><input name="nome" required placeholder="Ex.: Caminhão Baú, Carro 3"></div>
+        <div class="field"><label>Placa do veículo</label><input name="placa" id="placaInput" required placeholder="ABC-1234 ou ABC1D23" maxlength="8" autocomplete="off" autocapitalize="characters"></div>
+        <div class="field"><label>Nome / apelido (opcional)</label><input name="nome" placeholder="Ex.: Caminhão Baú, Carro 3"></div>
         <div class="field"><label>Tipo</label><select name="tipo"><option value="Caminhão">Caminhão</option><option value="Carro alugado">Carro alugado</option><option value="Carro">Carro</option><option value="Moto">Moto</option><option value="Outro">Outro</option></select></div>
-        <div class="field"><label>Placa (opcional)</label><input name="placa" placeholder="ABC-1234"></div>
-        <div class="field full"><label>Observação</label><input name="obs" placeholder="Ex.: coleta da meia-noite, aluguel semanal..."></div>
-        <button class="btn primary" type="submit">Adicionar veículo</button>
+        <div class="field full"><label>Observação (opcional)</label><input name="obs" placeholder="Ex.: coleta da meia-noite, aluguel semanal..."></div>
+        <button class="btn primary" type="submit">Incluir veículo</button>
       </form>
     </div>
+    <div class="card-head" style="margin-top:20px;padding:0 2px">
+      <div class="card-title" style="font-size:13px">Veículos cadastrados</div>
+      <span class="period" id="vehCount"></span>
+    </div>
+    <div class="veh-grid" id="vehicleCards" style="margin-top:12px"></div>
   </section>
 
   <!-- FRETES -->
@@ -424,7 +433,10 @@ function nid(p){ uid++; return p+uid; }
 function fmt(n){ return (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
 function fmtN(n,d){ return (Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-function vName(id){ var v=state.vehicles.find(function(x){return x.id===id}); return v?v.nome:'Veículo removido'; }
+function vName(id){ var v=state.vehicles.find(function(x){return x.id===id}); return v?(v.nome+(v.placa?' • '+v.placa:'')):'Veículo removido'; }
+function vLabel(v){ return v.nome+(v.placa?' — '+v.placa:''); }
+function formatPlate(v){ var s=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7); if(s.length>3 && /^\d+$/.test(s.slice(3))) return s.slice(0,3)+'-'+s.slice(3); return s; }
+function validPlate(p){ var s=String(p||'').replace(/[^A-Z0-9]/g,''); return /^[A-Z]{3}\d{4}$/.test(s)||/^[A-Z]{3}\d[A-Z]\d{2}$/.test(s); }
 function monthOf(){ return document.getElementById('month').value; }
 function monthLabel(){ var m=monthOf().split('-'); return m.length===2 ? (m[1]+'/'+m[0]) : monthOf(); }
 function inPeriod(dateStr){ if(state.showAllMonths) return true; return dateStr && dateStr.slice(0,7)===monthOf(); }
@@ -442,7 +454,7 @@ function statsFor(vid){
 function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(function(){t.style.display='none'},2600); }
 var TITLES={
   painel:['Dashboard','Visão geral da sua frota'],
-  veiculos:['Veículos','Caminhão e carros da operação'],
+  veiculos:['Veículos','Cadastre pela placa, inclua e exclua quando quiser'],
   fretes:['Fretes & Receitas','Fretes do caminhão e aluguéis dos carros'],
   abastecimentos:['Abastecimentos','Diesel, ARLA e consumo por veículo'],
   despesas:['Despesas','Para onde o dinheiro está indo'],
@@ -465,9 +477,9 @@ function clearExamples(){
 }
 function renderAll(){
   var vf=document.getElementById('vehicleFilter'); var cur=vf.value||'all';
-  vf.innerHTML='<option value="all">Toda a frota</option>'+state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(v.nome)+'</option>'}).join('');
+  vf.innerHTML='<option value="all">Toda a frota</option>'+state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(vLabel(v))+'</option>'}).join('');
   vf.value = (state.vehicles.some(function(v){return v.id===cur})||cur==='all') ? cur : 'all';
-  document.querySelectorAll('.vehicleSelect').forEach(function(s){ var sv=s.value; s.innerHTML=state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(v.nome)+'</option>'}).join(''); if(state.vehicles.some(function(v){return v.id===sv})) s.value=sv; });
+  document.querySelectorAll('.vehicleSelect').forEach(function(s){ var sv=s.value; s.innerHTML=state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(vLabel(v))+'</option>'}).join(''); if(state.vehicles.some(function(v){return v.id===sv})) s.value=sv; });
   document.getElementById('filterLabel').textContent = state.showAllMonths ? 'Mostrando todos os meses.' : ('Mostrando: '+monthLabel()+' • troque o mês no seletor acima.');
   document.getElementById('rankPeriod').textContent = state.showAllMonths ? 'Todos os meses' : monthLabel();
 
@@ -530,7 +542,8 @@ function renderAll(){
   document.getElementById('recentList').innerHTML = recent.length? recent.map(function(r){ return '<div class="item"><div><b>'+esc(r.titulo)+'</b><small>'+r.data.split('-').reverse().join('/')+' • '+esc(r.sub)+'</small></div><div style="text-align:right"><span class="tag">'+esc(r.tipo)+'</span><div class="money '+(r.pos?'pos':'neg')+'" style="margin-top:6px">'+(r.pos?'+':'−')+' '+fmt(Math.abs(r.valor))+'</div></div></div>'; }).join('') : '<div class="card">Nenhum lançamento neste período. Lance o primeiro frete, abastecimento ou despesa.</div>';
 
   // veículos
-  document.getElementById('vehicleCards').innerHTML = state.vehicles.map(function(v){ var s=statsFor(v.id); return '<div class="card"><span class="tag">'+esc(v.tipo)+'</span><h3 style="margin:12px 0 4px;font-size:18px;letter-spacing:-.01em">'+esc(v.nome)+'</h3><p style="color:var(--muted);margin:0 0 14px;font-size:13px;line-height:1.6">'+(v.placa?('Placa: '+esc(v.placa)+' • '):'')+esc(v.obs||'')+'</p><div class="veh-stats"><div>Faturamento<br><strong>'+fmt(s.fat)+'</strong></div><div>Lucro<br><strong class="'+(s.lucro>=0?'pos':'neg')+'">'+fmt(s.lucro)+'</strong></div><div>Km<br><strong>'+fmtN(s.km,0)+'</strong></div><div>Média<br><strong>'+(s.kml?fmtN(s.kml,2)+' km/l':'—')+'</strong></div></div><button class="btn small danger" style="margin-top:14px" onclick="removeVehicle(\''+v.id+'\')">Remover veículo</button></div>'; }).join('');
+  document.getElementById('vehCount').textContent=state.vehicles.length+(state.vehicles.length===1?' veículo':' veículos');
+  document.getElementById('vehicleCards').innerHTML = state.vehicles.length? state.vehicles.map(function(v){ var s=statsFor(v.id); return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">'+(v.placa?'<span class="plate">'+esc(v.placa)+'</span>':'<span></span>')+'<span class="tag">'+esc(v.tipo)+'</span></div><h3 style="margin:12px 0 4px;font-size:18px;letter-spacing:-.01em">'+esc(v.nome)+'</h3><p style="color:var(--muted);margin:0 0 14px;font-size:13px;line-height:1.6">'+esc(v.obs||'')+'</p><div class="veh-stats"><div>Faturamento<br><strong>'+fmt(s.fat)+'</strong></div><div>Lucro<br><strong class="'+(s.lucro>=0?'pos':'neg')+'">'+fmt(s.lucro)+'</strong></div><div>Km<br><strong>'+fmtN(s.km,0)+'</strong></div><div>Média<br><strong>'+(s.kml?fmtN(s.kml,2)+' km/l':'—')+'</strong></div></div><button class="btn small danger" style="margin-top:14px" onclick="removeVehicle(this,\''+v.id+'\')">Excluir veículo</button></div>'; }).join('') : '<div class="card">Nenhum veículo cadastrado. Cadastre o primeiro pela placa no formulário acima.</div>';
 
   // fretes
   var fl=fFr.slice().sort(function(a,b){return b.data.localeCompare(a.data)});
@@ -558,9 +571,14 @@ function renderAll(){
   document.getElementById('rankTable').innerHTML='<table><thead><tr><th>Veículo</th><th>Faturamento</th><th>Combustível</th><th>Despesas</th><th>Lucro</th><th>Margem</th><th>Km</th><th>Km/l</th><th>R$/km</th></tr></thead><tbody>'+rank.map(function(r){return '<tr><td><strong>'+esc(r.v.nome)+'</strong></td><td>'+fmt(r.fat)+'</td><td>'+fmt(r.comb)+'</td><td>'+fmt(r.desp)+'</td><td><strong class="'+(r.lucro>=0?'pos':'neg')+'">'+fmt(r.lucro)+'</strong></td><td>'+fmtN(r.margem,1)+'%</td><td>'+fmtN(r.km,0)+'</td><td>'+(r.kml?fmtN(r.kml,2):'—')+'</td><td>'+(r.rkm?fmt(r.rkm):'—')+'</td></tr>'}).join('')+'</tbody></table>';
   document.getElementById('monthlyTable').innerHTML='<table><thead><tr><th>Mês</th><th>Faturamento</th><th>Lucro</th></tr></thead><tbody>'+months.slice().reverse().map(function(m){return '<tr><td>'+m.key.split('-').reverse().join('/')+'</td><td>'+fmt(m.fat)+'</td><td><strong class="'+(m.lucro>=0?'pos':'neg')+'">'+fmt(m.lucro)+'</strong></td></tr>'}).join('')+'</tbody></table>';
 }
-function removeVehicle(id){
+function removeVehicle(btn,id){
+  if(!btn.dataset.confirm){
+    btn.dataset.confirm='1'; btn.textContent='Toque de novo p/ confirmar'; btn.classList.add('confirming');
+    setTimeout(function(){ if(btn.isConnected){ delete btn.dataset.confirm; btn.textContent='Excluir veículo'; btn.classList.remove('confirming'); } },3500);
+    return;
+  }
   state.vehicles=state.vehicles.filter(function(v){return v.id!==id});
-  renderAll(); toast('Veículo removido. Os lançamentos dele ficam como “Veículo removido”.');
+  renderAll(); toast('Veículo excluído. Os lançamentos dele ficam como “Veículo removido”.');
 }
 function exportCSV(){
   var rows=[['tipo','data','veiculo','descricao','valor']];
@@ -580,7 +598,16 @@ function bindForm(id, kind, view, mapper){
 bindForm('freteForm','fretes','fretes',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,origem:fd.get('origem'),destino:fd.get('destino')||'',km:parseFloat(fd.get('km'))||0,ex:false}; });
 bindForm('fuelForm','abastecimentos','abastecimentos',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),tipo:fd.get('tipo'),litros:parseFloat(fd.get('litros'))||0,valor:parseFloat(fd.get('valor'))||0,kmAtual:parseFloat(fd.get('kmAtual'))||0,ex:false}; });
 bindForm('expenseForm','despesas','despesas',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,categoria:fd.get('categoria'),descricao:fd.get('descricao'),ex:false}; });
-document.getElementById('vehicleForm').addEventListener('submit',function(ev){ ev.preventDefault(); var fd=new FormData(ev.target); state.vehicles.push({id:nid('v'),nome:fd.get('nome'),tipo:fd.get('tipo'),placa:fd.get('placa')||'',obs:fd.get('obs')||''}); ev.target.reset(); renderAll(); toast('Veículo adicionado.'); go('veiculos'); });
+document.getElementById('placaInput').addEventListener('input',function(e){ e.target.value=formatPlate(e.target.value); });
+document.getElementById('vehicleForm').addEventListener('submit',function(ev){ ev.preventDefault(); var fd=new FormData(ev.target);
+  var placa=formatPlate(fd.get('placa')||'');
+  if(!validPlate(placa)){ toast('Placa inválida. Use o formato ABC-1234 ou ABC1D23.'); return; }
+  var key=placa.replace(/[^A-Z0-9]/g,'');
+  if(state.vehicles.some(function(v){ return (v.placa||'').replace(/[^A-Z0-9]/g,'')===key; })){ toast('Já existe um veículo cadastrado com a placa '+placa+'.'); return; }
+  var nome=String(fd.get('nome')||'').trim()||('Veículo '+placa);
+  state.vehicles.push({id:nid('v'),nome:nome,tipo:fd.get('tipo'),placa:placa,obs:String(fd.get('obs')||'').trim()});
+  ev.target.reset(); renderAll(); toast('Veículo '+placa+' incluído na frota.'); go('veiculos');
+});
 renderAll();
 </script>
 </body>
