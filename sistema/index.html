@@ -164,6 +164,53 @@ tr:last-child td{border-bottom:0}
 footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-align:center}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#0f5132;color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;display:none;box-shadow:0 12px 32px rgba(0,0,0,.28);max-width:92vw;text-align:center}
 
+/* ===== Resumo estilo FrotaOn (Combustível / Despesas) ===== */
+.view-bar{display:flex;gap:10px;align-items:stretch;margin-top:18px}
+.period-pill{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;padding:10px 14px;min-height:52px}
+.period-pill svg{color:var(--muted)}
+.btn-new{border:0;border-radius:16px;padding:10px 20px;font-weight:700;font-size:15px;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:52px;white-space:nowrap}
+.btn-new svg{width:18px;height:18px}
+.btn-new-fuel{background:#f59e0b}
+.btn-new-fuel:hover{background:#d97706}
+.btn-new-exp{background:#ef4444}
+.btn-new-exp:hover{background:#dc2626}
+.total-card{margin-top:16px;padding:24px 22px}
+.total-card.fuel-accent{border-top:3px solid #f59e0b}
+.total-card.exp-accent{border-top:3px solid #ef4444}
+.total-head{display:flex;align-items:center;gap:12px}
+.total-ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.total-ic svg{width:23px;height:23px}
+.total-ic.fuel{background:#f59e0b}
+.total-ic.exp{background:#ef4444}
+.total-name{font-size:17px;font-weight:700}
+.total-value{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:14px}
+.total-period{color:var(--muted);font-size:14px;margin-top:2px}
+.sum-rows{margin-top:16px;border-top:1px solid var(--line)}
+.sum-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sum-row:last-child{border-bottom:0;padding-bottom:2px}
+.sum-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.sum-ic svg{width:18px;height:18px}
+.sum-ic.fuel{background:rgba(217,147,13,.13);color:var(--amber)}
+.sum-ic.exp{background:rgba(223,79,79,.12);color:var(--red)}
+.sum-label{color:var(--muted);font-size:15px}
+.sum-val{margin-left:auto;font-weight:700;font-size:15px;text-align:right}
+.form-toggle{display:none;scroll-margin-top:14px}
+.form-toggle.open{display:block}
+.form-hint{color:var(--muted);font-size:13px;text-align:center;margin:14px 4px 0}
+/* ===== Botão + e folha de novo lançamento ===== */
+.plus-btn .plus-circle{width:44px;height:44px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.plus-btn .plus-circle svg{width:24px;height:24px;color:#111}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(8,12,10,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet-backdrop[hidden]{display:none}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+.sheet-title{font-size:16px;font-weight:800;margin:2px 2px 4px}
+.sheet-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:9px;cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;min-height:54px}
+.sheet-opt .chip{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.sheet-opt .chip svg{width:18px;height:18px}
+.sheet-opt small{display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:1px}
+.sheet-cancel{width:100%;margin-top:10px;background:transparent;border:0;color:var(--muted);font-weight:700;cursor:pointer;min-height:48px;font-size:15px}
+@media(min-width:761px){.sheet-backdrop{align-items:center}.sheet{border-radius:22px}}
+@media(max-width:760px){.plus-btn .plus-circle{width:40px;height:40px}}
 @media(max-width:1020px){.veh-grid{grid-template-columns:1fr 1fr}.stat-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){
   .kpi-top{grid-template-columns:1fr}
@@ -217,6 +264,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
   <button class="side-btn" data-view="abastecimentos" title="Abastecimentos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></svg><span>Abast.</span></button>
   <button class="side-btn" data-view="despesas" title="Despesas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg><span>Despesas</span></button>
   <button class="side-btn" data-view="relatorios" title="Relatórios"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg><span>Relat.</span></button>
+  <button class="side-btn plus-btn" id="quickAddBtn" type="button" title="Novo lançamento" aria-label="Novo lançamento"><span class="plus-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Novo</span></button>
   <div class="side-spacer"></div>
   <button class="side-btn" id="themeToggle" type="button" title="Mudar para o tema noturno" aria-label="Mudar para o tema noturno"><svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span id="themeLabel">Noturno</span></button>
   <a class="side-btn side-back" href="https://andrewss.site" title="Voltar para andrewss.site"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Site</span></a>
@@ -228,8 +276,8 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     <div><h1 id="pageTitle">Dashboard</h1><p id="pageSub">Visão geral da sua frota</p></div>
     <div class="quick">
       <button class="btn primary" onclick="go('fretes')"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Novo frete</button>
-      <button class="btn" onclick="go('abastecimentos')">+ Abastecimento</button>
-      <button class="btn" onclick="go('despesas')">+ Despesa</button>
+      <button class="btn" onclick="openFuelForm()">+ Abastecimento</button>
+      <button class="btn" onclick="openExpenseForm()">+ Despesa</button>
       <button class="btn" onclick="go('veiculos')">+ Veículo</button>
     </div>
   </div>
@@ -358,9 +406,26 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- ABASTECIMENTOS -->
   <section id="view-abastecimentos" class="view">
-    <div class="stat-grid" id="fuelKpis"></div>
-    <div class="card section">
-      <div class="card-title">Lançar abastecimento</div>
+    <div class="view-bar">
+      <button class="period-pill" type="button" aria-label="Escolher o mês em análise"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="btn-new btn-new-fuel" id="fuelNewBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Novo</button>
+    </div>
+    <div class="card total-card fuel-accent">
+      <div class="total-head"><span class="total-ic fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></svg></span><span class="total-name">Total Combustível</span></div>
+      <div class="total-value" id="fuelTotalValue">R$ 0,00</div>
+      <div class="total-period total-period-label">Mês atual</div>
+      <div class="sum-rows">
+        <div class="sum-row"><span class="sum-ic fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></span><span class="sum-label">Diesel</span><span class="sum-val" id="fuelDieselVal">R$ 0,00</span></div>
+        <div class="sum-row"><span class="sum-ic fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><span class="sum-label">ARLA</span><span class="sum-val" id="fuelArlaVal">—</span></div>
+        <div class="sum-row"><span class="sum-ic fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span class="sum-label">Abastecimentos</span><span class="sum-val" id="fuelCountVal">0</span></div>
+        <div class="sum-row"><span class="sum-ic fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="sum-label">Preço Médio</span><span class="sum-val" id="fuelAvgVal">—</span></div>
+        <div class="sum-row"><span class="sum-ic fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span><span class="sum-label">Litros</span><span class="sum-val" id="fuelLitrosVal">0 L</span></div>
+        <div class="sum-row"><span class="sum-ic fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span><span class="sum-label">% do faturamento</span><span class="sum-val" id="fuelPctVal">—</span></div>
+      </div>
+    </div>
+    <p class="form-hint" id="fuelFormHint">Toque em <strong>+ Novo</strong> para cadastrar um custo de combustível.</p>
+    <div class="card section form-toggle" id="fuelFormCard">
+      <div class="card-title">Cadastrar custo de combustível</div>
       <form class="form" id="fuelForm">
         <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
         <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
@@ -376,8 +441,26 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- DESPESAS -->
   <section id="view-despesas" class="view">
-    <div class="card" style="margin-top:18px">
-      <div class="card-title">Lançar despesa</div>
+    <div class="view-bar">
+      <button class="period-pill" type="button" aria-label="Escolher o mês em análise"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="btn-new btn-new-exp" id="expenseNewBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Nova</button>
+    </div>
+    <div class="card total-card exp-accent">
+      <div class="total-head"><span class="total-ic exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg></span><span class="total-name">Total Despesas</span></div>
+      <div class="total-value" id="expTotalValue">R$ 0,00</div>
+      <div class="total-period total-period-label">Mês atual</div>
+      <div class="sum-rows">
+        <div class="sum-row"><span class="sum-ic exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span><span class="sum-label">Despesas</span><span class="sum-val" id="expCountVal">0</span></div>
+        <div class="sum-row"><span class="sum-ic exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="sum-label">Maior categoria</span><span class="sum-val" id="expTopCatVal">—</span></div>
+        <div class="sum-row"><span class="sum-ic exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span><span class="sum-label">Maior despesa</span><span class="sum-val" id="expTopVal">R$ 0,00</span></div>
+        <div class="sum-row"><span class="sum-ic exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></span><span class="sum-label">Ticket Médio</span><span class="sum-val" id="expTicketVal">R$ 0,00</span></div>
+        <div class="sum-row"><span class="sum-ic exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span><span class="sum-label">Categorias</span><span class="sum-val" id="expCatCountVal">0</span></div>
+        <div class="sum-row"><span class="sum-ic exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span><span class="sum-label">% do faturamento</span><span class="sum-val" id="expPctVal">—</span></div>
+      </div>
+    </div>
+    <p class="form-hint" id="expenseFormHint">Toque em <strong>+ Nova</strong> para cadastrar uma despesa.</p>
+    <div class="card section form-toggle" id="expenseFormCard">
+      <div class="card-title">Cadastrar despesa</div>
       <form class="form" id="expenseForm">
         <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
         <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
@@ -417,6 +500,16 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <footer>Sistema de Frota • andrewss.site/sistema<br>Os lançamentos começam como exemplos do seu plano (frete de R$ 600/dia e aluguel de R$ 650/semana) e valem enquanto esta página está aberta — a versão com servidor vai salvá-los entre acessos.</footer>
 </main>
+</div>
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Novo lançamento">
+    <div class="sheet-title">O que você quer lançar?</div>
+    <button class="sheet-opt" type="button" data-add="fretes"><span class="chip chip-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H12"/></svg></span><span>Novo frete / receita<small>Frete do caminhão ou aluguel dos carros</small></span></button>
+    <button class="sheet-opt" type="button" data-add="abastecimentos"><span class="chip chip-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></svg></span><span>Custo de combustível<small>Cadastrar um abastecimento (diesel, ARLA...)</small></span></button>
+    <button class="sheet-opt" type="button" data-add="despesas"><span class="chip chip-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg></span><span>Nova despesa<small>Manutenção, pedágio, seguro e outros custos</small></span></button>
+    <button class="sheet-opt" type="button" data-add="veiculos"><span class="chip" style="background:var(--field);color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></span><span>Novo veículo<small>Cadastrar um veículo pela placa</small></span></button>
+    <button class="sheet-cancel" id="sheetCancel" type="button">Cancelar</button>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -467,6 +560,8 @@ function formatPlate(v){ var s=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,
 function validPlate(p){ var s=String(p||'').replace(/[^A-Z0-9]/g,''); return /^[A-Z]{3}\d{4}$/.test(s)||/^[A-Z]{3}\d[A-Z]\d{2}$/.test(s); }
 function monthOf(){ return document.getElementById('month').value; }
 function monthLabel(){ var m=monthOf().split('-'); return m.length===2 ? (m[1]+'/'+m[0]) : monthOf(); }
+function curMonthKey(){ var n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
+function periodLabel(){ return state.showAllMonths ? 'Todos os meses' : (monthOf()===curMonthKey() ? 'Mês atual' : monthLabel()); }
 function inPeriod(dateStr){ if(state.showAllMonths) return true; return dateStr && dateStr.slice(0,7)===monthOf(); }
 function vehicleOk(id){ var f=document.getElementById('vehicleFilter').value; return f==='all'||f===id; }
 function filtered(arr){ return arr.filter(function(x){ return inPeriod(x.data)&&vehicleOk(x.vehicleId); }); }
@@ -529,6 +624,8 @@ function renderAll(){
   vf.value = (state.vehicles.some(function(v){return v.id===cur})||cur==='all') ? cur : 'all';
   document.querySelectorAll('.vehicleSelect').forEach(function(s){ var sv=s.value; s.innerHTML=state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(vLabel(v))+'</option>'}).join(''); if(state.vehicles.some(function(v){return v.id===sv})) s.value=sv; });
   document.getElementById('filterLabel').textContent = state.showAllMonths ? 'Mostrando todos os meses.' : ('Mostrando: '+monthLabel()+' • troque o mês no seletor acima.');
+  document.querySelectorAll('.period-pill-label').forEach(function(el){ el.textContent=periodLabel(); });
+  document.querySelectorAll('.total-period-label').forEach(function(el){ el.textContent=periodLabel(); });
   document.getElementById('rankPeriod').textContent = state.showAllMonths ? 'Todos os meses' : monthLabel();
 
   var fat=sums(state.fretes), comb=sums(state.abastecimentos), desp=sumsDespesas(), clienteToll=sumsClienteToll(), lucro=fat-comb-desp;
@@ -599,20 +696,34 @@ function renderAll(){
   var fl=fFr.slice().sort(function(a,b){return b.data.localeCompare(a.data)});
   document.getElementById('freteList').innerHTML = fl.length? fl.map(function(x){ return '<div class="item"><div><b>'+esc(x.origem)+(x.destino?' → '+esc(x.destino):'')+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+(x.km?' • '+fmtN(x.km,0)+' km • '+fmt(x.valor/x.km)+'/km':'')+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money pos">'+fmt(x.valor)+'</div><button class="btn small danger" style="margin-top:6px" onclick="delItem(\'fretes\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhuma receita neste período.</div>';
 
-  // abastecimentos
+  // abastecimentos — cartão "Total Combustível" (estilo FrotaOn)
   var al=fAb.slice().sort(function(a,b){return b.data.localeCompare(a.data)});
-  var precoMed = litrosTotal? (comb/litrosTotal):0;
-  document.getElementById('fuelKpis').innerHTML=[
-    ['Total em combustível',fmt(comb),al.length+' abastecimentos'],
-    ['Litros de combustível',fmtN(litrosTotal,1)+' L','Diesel/gasolina/etanol'+(litrosArla?' • ARLA: '+fmtN(litrosArla,1)+' L':'')],
-    ['Preço médio',precoMed?fmt(precoMed)+'/L':'—','Custo total ÷ litros (sem ARLA)'],
-    ['% do faturamento',fat?fmtN(comb/fat*100,1)+'%':'—','Quanto o combustível come da receita']
-  ].map(function(k){return '<div class="card kpi stat"><div class="label">'+k[0]+'</div><div class="value">'+k[1]+'</div><div class="sub" style="color:var(--muted)">'+k[2]+'</div></div>'}).join('');
+  var dieselSum=fAb.filter(function(x){return x.tipo==='Diesel'}).reduce(function(s,x){return s+(Number(x.valor)||0)},0);
+  var arlaSum=fAb.filter(function(x){return x.tipo==='ARLA'}).reduce(function(s,x){return s+(Number(x.valor)||0)},0);
+  var naoArlaValor=fAb.filter(function(x){return x.tipo!=='ARLA'}).reduce(function(s,x){return s+(Number(x.valor)||0)},0);
+  var precoMed = litrosTotal? (naoArlaValor/litrosTotal):0;
+  document.getElementById('fuelTotalValue').textContent=fmt(comb);
+  document.getElementById('fuelDieselVal').textContent=fmt(dieselSum);
+  document.getElementById('fuelArlaVal').textContent=arlaSum?fmt(arlaSum):'—';
+  document.getElementById('fuelCountVal').textContent=al.length;
+  document.getElementById('fuelAvgVal').textContent=precoMed?fmt(precoMed)+'/L':'—';
+  document.getElementById('fuelLitrosVal').textContent=fmtN(litrosTotal,1)+' L';
+  document.getElementById('fuelPctVal').textContent=fat?fmtN(comb/fat*100,1)+'%':'—';
   document.getElementById('fuelList').innerHTML = al.length? al.map(function(x){ return '<div class="item"><div><b>'+esc(x.tipo)+' — '+fmtN(x.litros,2)+' L</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+fmt(x.litros?x.valor/x.litros:0)+'/L'+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money">'+fmt(x.valor)+'</div><button class="btn small danger" style="margin-top:6px" onclick="delItem(\'abastecimentos\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhum abastecimento neste período.</div>';
 
   // despesas
   var el=fDe.slice().sort(function(a,b){return b.data.localeCompare(a.data)});
   var byCat={}; fDeReal.forEach(function(x){ byCat[x.categoria]=(byCat[x.categoria]||0)+x.valor; });
+  // despesas — cartão "Total Despesas" (estilo FrotaOn)
+  var topCat='—', topCatVal=0; Object.keys(byCat).forEach(function(c){ if(byCat[c]>topCatVal){ topCatVal=byCat[c]; topCat=c; } });
+  var maiorDesp=fDeReal.length?Math.max.apply(null,fDeReal.map(function(x){return Number(x.valor)||0})):0;
+  document.getElementById('expTotalValue').textContent=fmt(desp);
+  document.getElementById('expCountVal').textContent=fDeReal.length;
+  document.getElementById('expTopCatVal').textContent=topCat;
+  document.getElementById('expTopVal').textContent=fmt(maiorDesp);
+  document.getElementById('expTicketVal').textContent=fDeReal.length?fmt(desp/fDeReal.length):fmt(0);
+  document.getElementById('expCatCountVal').textContent=Object.keys(byCat).length;
+  document.getElementById('expPctVal').textContent=fat?fmtN(desp/fat*100,1)+'%':'—';
   var catHtml=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a]}).map(function(c){ var pct=desp?(byCat[c]/desp*100):0; return '<div class="card" style="margin-bottom:10px;padding:16px 18px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><strong>'+esc(c)+'</strong><strong>'+fmt(byCat[c])+' <span style="color:var(--muted);font-weight:400">('+fmtN(pct,1)+'%)</span></strong></div><div class="progress"><i class="amber" style="width:'+pct+'%"></i></div></div>'; }).join('');
   if(clienteToll){ catHtml+='<div class="card" style="margin-bottom:10px;padding:16px 18px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap"><strong>Pedágio — custo contratante (cliente)</strong><strong>'+fmt(clienteToll)+'</strong></div><p style="color:var(--muted);font-size:13px;margin:8px 0 0;line-height:1.5">Pago pelo cliente, por isso <strong>não entra</strong> no total de despesas nem no lucro.</p></div>'; }
   document.getElementById('expenseByCat').innerHTML = catHtml? '<div class="card-title" style="padding:0 2px;margin-bottom:10px">Despesas por categoria</div>'+catHtml : '';
@@ -668,6 +779,36 @@ document.getElementById('vehicleForm').addEventListener('submit',function(ev){ e
   state.vehicles.push({id:nid('v'),nome:nome,tipo:fd.get('tipo'),placa:placa,obs:String(fd.get('obs')||'').trim()});
   ev.target.reset(); renderAll(); toast('Veículo '+placa+' incluído na frota.'); go('veiculos');
 });
+function openMonthPicker(){ var m=document.getElementById('month'); try{ if(m.showPicker){ m.showPicker(); return; } }catch(e){} m.focus(); }
+document.querySelectorAll('.period-pill').forEach(function(b){ b.addEventListener('click',openMonthPicker); });
+function openFuelForm(){
+  go('abastecimentos');
+  var c=document.getElementById('fuelFormCard'); c.classList.add('open');
+  document.getElementById('fuelFormHint').style.display='none';
+  setTimeout(function(){ c.scrollIntoView({behavior:'smooth',block:'start'}); var s=c.querySelector('select'); if(s) s.focus({preventScroll:true}); },90);
+}
+function openExpenseForm(){
+  go('despesas');
+  var c=document.getElementById('expenseFormCard'); c.classList.add('open');
+  document.getElementById('expenseFormHint').style.display='none';
+  setTimeout(function(){ c.scrollIntoView({behavior:'smooth',block:'start'}); var s=c.querySelector('select'); if(s) s.focus({preventScroll:true}); },90);
+}
+function toggleForm(cardId,hintId,openFn){
+  var c=document.getElementById(cardId);
+  if(c.classList.contains('open')){ c.classList.remove('open'); document.getElementById(hintId).style.display=''; }
+  else openFn();
+}
+document.getElementById('fuelNewBtn').addEventListener('click',function(){ toggleForm('fuelFormCard','fuelFormHint',openFuelForm); });
+document.getElementById('expenseNewBtn').addEventListener('click',function(){ toggleForm('expenseFormCard','expenseFormHint',openExpenseForm); });
+document.getElementById('fuelForm').addEventListener('submit',function(){ document.getElementById('fuelFormCard').classList.remove('open'); document.getElementById('fuelFormHint').style.display=''; });
+document.getElementById('expenseForm').addEventListener('submit',function(){ document.getElementById('expenseFormCard').classList.remove('open'); document.getElementById('expenseFormHint').style.display=''; });
+var sheet=document.getElementById('sheetBackdrop');
+function openSheet(){ sheet.hidden=false; }
+function closeSheet(){ sheet.hidden=true; }
+document.getElementById('quickAddBtn').addEventListener('click',openSheet);
+document.getElementById('sheetCancel').addEventListener('click',closeSheet);
+sheet.addEventListener('click',function(e){ if(e.target===sheet) closeSheet(); });
+document.querySelectorAll('.sheet-opt').forEach(function(b){ b.addEventListener('click',function(){ closeSheet(); var v=b.dataset.add; if(v==='abastecimentos') openFuelForm(); else if(v==='despesas') openExpenseForm(); else go(v); }); });
 renderAll();
 </script>
 </body>
