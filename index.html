@@ -189,11 +189,100 @@ input[type=range]{width:100%;accent-color:var(--green);height:36px;cursor:pointe
 .soon-card p{margin:0 auto;color:var(--muted);max-width:520px}
 .soon-card .badge{display:inline-block;margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--amberbg);color:#92400e}
 @media(prefers-color-scheme:dark){.soon-card .badge{color:#fcd34d}}
+/* MENU PRINCIPAL */
+.menubar{background:var(--dark);color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+.menubar-in{max-width:1080px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.menu-btn{display:inline-flex;align-items:center;gap:8px;background:#4ade80;color:#0c1a12;border:none;border-radius:999px;padding:10px 18px;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;min-height:44px;flex:none}
+.menu-btn:hover{background:#22c55e}
+.menubar-links{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.menubar-links button{background:transparent;border:1.5px solid rgba(255,255,255,.22);color:#dbe7dc;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer;min-height:40px}
+.menubar-links button:hover{border-color:#4ade80;color:#fff}
+@media(max-width:640px){.menubar-links button.opt{display:none}}
+/* DRAWER */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(330px,88vw);background:var(--card);color:var(--ink);z-index:61;transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column;box-shadow:20px 0 50px rgba(0,0,0,.25)}
+.drawer.open{transform:none}
+@media(prefers-reduced-motion:reduce){.drawer,.drawer-overlay{transition:none}}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.drawer-head b{font-size:19px;letter-spacing:-.01em}
+.drawer-head span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.drawer-close{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-size:18px;cursor:pointer;flex:none}
+.drawer-nav{overflow-y:auto;padding:12px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));flex:1}
+.drawer-group{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin:16px 6px 8px}
+.drawer-group:first-child{margin-top:4px}
+.dlink{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:13px;padding:11px 10px;font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;min-height:46px}
+.dlink:hover{background:var(--card2);border-color:var(--line)}
+.dlink .ic{font-size:19px;width:26px;text-align:center;flex:none}
+.dlink small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.dlink .soon{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--amberbg);color:#92400e;padding:3px 7px;border-radius:999px;flex:none}
+@media(prefers-color-scheme:dark){.dlink .soon{color:#fcd34d}}
+.drawer-foot{border-top:1px solid var(--line);padding:12px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12.5px;color:var(--muted)}
+/* SISTEMAS / EMPRESAS */
+.sys-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.sys-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.sys-grid{grid-template-columns:1fr}}
+.sys-card{border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.sys-card .ic{font-size:30px}
+.sys-card h3{margin:8px 0 6px;font-size:18px}
+.sys-card p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.sys-card .badge{display:inline-block;align-self:flex-start;margin-top:12px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--amberbg);color:#92400e}
+@media(prefers-color-scheme:dark){.sys-card .badge{color:#fcd34d}}
+.sys-card .badge.ready{background:#dcfce7;color:#14532d}
+@media(prefers-color-scheme:dark){.sys-card .badge.ready{background:#14532d;color:#bbf7d0}}
+.sys-card .go{margin-top:12px;background:var(--dark);color:#fff;border:none;border-radius:999px;padding:10px 16px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:42px;align-self:flex-start}
+@media(prefers-color-scheme:dark){.sys-card .go{background:#4ade80;color:#0a0f0b}}
+.add-card{border:2px dashed var(--line);border-radius:18px;padding:18px;background:var(--card2)}
+.add-card h3{margin:0 0 6px;font-size:18px}
+.add-card p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.add-card label{font-weight:800;font-size:13.5px;display:block;margin-bottom:10px}
+.add-card input,.add-card select{width:100%;margin-top:5px;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;min-height:44px}
+.add-card button{width:100%;background:var(--green);color:#fff;border:none;border-radius:999px;padding:12px;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;min-height:46px}
+.add-msg{font-size:13.5px;font-weight:700;color:var(--green);margin-top:10px;min-height:18px}
 footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;padding:0 10px}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
+
+<!-- ============ MENU PRINCIPAL ============ -->
+<div class="menubar">
+  <div class="menubar-in">
+    <button class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="drawer">☰ Menu</button>
+    <div class="menubar-links">
+      <button data-menu-tab="norte">Início</button>
+      <button data-menu-tab="sistemas">🧩 Sistemas</button>
+      <button data-menu-tab="empresas" class="opt">🏢 Empresas</button>
+      <button data-menu-tab="cronograma" class="opt">📅 Cronograma</button>
+    </div>
+  </div>
+</div>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer" aria-label="Menu principal" aria-hidden="true">
+  <div class="drawer-head">
+    <div><b>Menu</b><span>Plano de Renda 2026–2027 · andrewss.site</span></div>
+    <button class="drawer-close" id="drawerClose" aria-label="Fechar menu">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <div class="drawer-group">O plano</div>
+    <button class="dlink" data-menu-tab="norte"><span class="ic">🎯</span><span>Norte<small>As metas que mandam no plano</small></span></button>
+    <button class="dlink" data-menu-tab="organograma"><span class="ic">🧭</span><span>Organograma<small>Todas as frentes de renda</small></span></button>
+    <button class="dlink" data-menu-tab="contas"><span class="ic">💰</span><span>Contas<small>Simulador de renda mensal</small></span></button>
+    <button class="dlink" data-menu-tab="rotina"><span class="ic">🕐</span><span>Rotina<small>O relógio das 16h por dia</small></span></button>
+    <button class="dlink" data-menu-tab="cronograma"><span class="ic">📅</span><span>Cronograma<small>Linha do tempo 2026 → 2027</small></span></button>
+    <div class="drawer-group">Sistemas</div>
+    <button class="dlink" data-menu-tab="sistemas"><span class="ic">🧩</span><span>Central de sistemas<small>Adicionar e abrir sistemas novos</small></span></button>
+    <div id="drawerCustom"></div>
+    <button class="dlink" data-menu-tab="sistemas"><span class="ic">🚛</span><span>Controle de Frota<small>Abastecimento, despesas, fretes e financeiro por veículo</small></span><span class="soon">Em breve</span></button>
+    <div class="drawer-group">Áreas do plano</div>
+    <button class="dlink" data-menu-tab="custos"><span class="ic">🧾</span><span>Custos</span><span class="soon">Em breve</span></button>
+    <button class="dlink" data-menu-tab="conta"><span class="ic">🏦</span><span>Na conta</span><span class="soon">Em breve</span></button>
+    <button class="dlink" data-menu-tab="investimentos"><span class="ic">📈</span><span>Investimentos</span><span class="soon">Em breve</span></button>
+    <div class="drawer-group">Empresas</div>
+    <button class="dlink" data-menu-tab="empresas"><span class="ic">🏢</span><span>Minhas empresas<small>Facilita · Max Credit · Autocar</small></span></button>
+  </nav>
+  <div class="drawer-foot">Novas áreas e sistemas entram por este menu — é só pedir que a gente adiciona aqui.</div>
+</aside>
 
 <header class="hero">
   <div class="hero-inner">
@@ -212,6 +301,8 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
     <button class="tab" role="tab" data-tab="contas">💰 Contas</button>
     <button class="tab" role="tab" data-tab="rotina">🕐 Rotina</button>
     <button class="tab" role="tab" data-tab="cronograma">📅 Cronograma</button>
+    <button class="tab" role="tab" data-tab="sistemas">🧩 Sistemas</button>
+    <button class="tab" role="tab" data-tab="empresas">🏢 Empresas</button>
     <button class="tab" role="tab" data-tab="custos">🧾 Custos <span class="soon">Em breve</span></button>
     <button class="tab" role="tab" data-tab="conta">🏦 Na conta <span class="soon">Em breve</span></button>
     <button class="tab" role="tab" data-tab="investimentos">📈 Investimentos <span class="soon">Em breve</span></button>
@@ -267,7 +358,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
       <div><b>🧾 Custos</b><span>Combustível, manutenção e despesas de cada frente, para sair do bruto e chegar no lucro de verdade.</span><span class="st">Estrutura pronta</span></div>
       <div><b>🏦 Na conta</b><span>Quanto você tem guardado e como o dinheiro está andando, mês a mês.</span><span class="st">Estrutura pronta</span></div>
       <div><b>📈 Investimentos</b><span>Onde o dinheiro que sobra está aplicado e quanto está rendendo.</span><span class="st">Estrutura pronta</span></div>
-      <div><b>➕ O que mais vier</b><span>Novas frentes, novos veículos, novos planos — cada um ganha a sua aba aqui, no mesmo lugar.</span><span class="st">Sempre aberto</span></div>
+      <div><b>🧩 Sistemas e o que mais vier</b><span>Novos sistemas, frentes e planos entram pelo botão Menu, na Central de Sistemas — cada um ganha o seu atalho, no mesmo lugar.</span><span class="st">Menu pronto</span></div>
     </div>
   </section>
 </div>
@@ -360,6 +451,51 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
   </section>
 </div>
 
+<!-- ============ ABA SISTEMAS ============ -->
+<div class="panel" id="panel-sistemas" role="tabpanel">
+  <section>
+    <div class="sec-head"><div class="kicker">Menu · Sistemas</div><h2>Central de sistemas</h2><p>É aqui que os sistemas novos entram. Cada um ganha o seu cartão nesta página e o seu atalho no menu — você abre tudo por aqui, sem sair do site.</p></div>
+    <div class="sys-grid" id="sysGrid">
+      <div class="sys-card"><div class="ic">🚛</div><h3>Controle de Frota</h3><p>Controle de abastecimento, despesas, fretes e o financeiro de cada veículo — o próximo sistema a modelar, no estilo da demonstração que você mandou.</p><span class="badge">Em breve · próximo da fila</span></div>
+      <div class="sys-card"><div class="ic">💰</div><h3>Simulador de Renda</h3><p>O simulador do plano já funciona: frete, carros alugados, prestamista, moto e tráfego pago, com os cenários Base, Meta 2027 e Mês cheio.</p><span class="badge ready">Funcionando</span><button class="go" data-menu-tab="contas">Abrir o simulador →</button></div>
+      <div class="sys-card"><div class="ic">🚗</div><h3>Gestão de Carros Alugados</h3><p>Controle dos carros em locação: quem está com cada carro, valor da semana e vencimentos. Entra junto com o controle de frota.</p><span class="badge">Em breve</span></div>
+      <div class="sys-card"><div class="ic">🧾</div><h3>Controle de Custos</h3><p>Combustível, manutenção e despesas de cada frente, para sair do bruto e chegar no lucro de verdade.</p><span class="badge">Em breve</span><button class="go" data-menu-tab="custos">Ver a área →</button></div>
+    </div>
+  </section>
+  <section>
+    <div class="sec-head"><div class="kicker">Adicionar</div><h2>Adicionar um sistema ou área nova</h2><p>Escreva o nome do que você quer criar e toque em adicionar: ele aparece na hora como cartão aqui e como atalho no menu, para a gente modelar depois.</p></div>
+    <div class="add-card">
+      <h3>➕ Novo item no menu</h3>
+      <p>Vale para sistema, empresa, área pessoal ou qualquer outra coisa que você queira juntar neste site.</p>
+      <form id="addForm">
+        <label>Nome do sistema ou área<input type="text" id="addName" placeholder="Ex.: Controle de Frota" maxlength="60" required></label>
+        <label>Tipo
+          <select id="addType">
+            <option value="sistema">🧩 Sistema</option>
+            <option value="empresa">🏢 Empresa</option>
+            <option value="area">📌 Área pessoal</option>
+            <option value="outro">➕ Outro</option>
+          </select>
+        </label>
+        <button type="submit">Adicionar ao menu</button>
+        <div class="add-msg" id="addMsg" role="status"></div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- ============ ABA EMPRESAS ============ -->
+<div class="panel" id="panel-empresas" role="tabpanel">
+  <section>
+    <div class="sec-head"><div class="kicker">Menu · Empresas</div><h2>Minhas empresas</h2><p>Suas empresas reunidas neste mesmo site, cada uma com a sua área. As páginas de cada uma entram aqui pelo menu conforme a gente for modelando.</p></div>
+    <div class="sys-grid">
+      <div class="sys-card"><div class="ic">🚗</div><h3>Facilita</h3><p>Compra e venda de veículos financiados: o cliente entrega o veículo com financiamento ativo e a Facilita faz a regularização com o banco — cessão da dívida, limpa nome e acordo justo.</p><span class="badge">Página em breve</span></div>
+      <div class="sys-card"><div class="ic">💳</div><h3>Max Credit Consultoria</h3><p>Ajuda empresas na captação de recursos — incluindo o Pronamp — além de análise financeira, regularização de dívidas, consulta de rating e score e a parte financeira empresarial, incluindo contabilidade.</p><span class="badge">Página em breve</span></div>
+      <div class="sys-card"><div class="ic">🔑</div><h3>Autocar Assessoria</h3><p>Sua assessoria de veículos — @autocar.assessoria no Instagram.</p><span class="badge">Página em breve</span></div>
+    </div>
+  </section>
+</div>
+
 <!-- ============ ABAS FUTURAS (estrutura pronta, sem dados) ============ -->
 <div class="panel" id="panel-custos" role="tabpanel">
   <section><div class="soon-card"><div class="big-emoji">🧾</div><h3>Aba de Custos — reservada</h3><p>Esta aba já existe na estrutura do site e entra quando você passar os custos de cada frente. Aí o plano sai do bruto e mostra o lucro de verdade, frente por frente. Nenhum valor foi colocado aqui ainda.</p><span class="badge">Estrutura pronta · aguardando seus números</span></div></section>
@@ -378,7 +514,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
 var fmt=function(v){return Math.round(v).toLocaleString('pt-BR');};
 
 /* ---------- ABAS ---------- */
-var tabNames=['norte','organograma','contas','rotina','cronograma','custos','conta','investimentos'];
+var tabNames=['norte','organograma','contas','rotina','cronograma','sistemas','empresas','custos','conta','investimentos'];
 function openTab(name){
   if(tabNames.indexOf(name)<0)name='norte';
   document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===name);});
@@ -530,6 +666,54 @@ function selectSeg(i){
   document.getElementById('clockDetail').innerHTML='<b>'+s.time+' · '+s.title+'</b><p>'+s.desc+'</p>';
 }
 selectSeg(2);
+
+/* ---------- MENU PRINCIPAL (DRAWER) ---------- */
+var drawer=document.getElementById('drawer');
+var drawerOverlay=document.getElementById('drawerOverlay');
+var menuBtn=document.getElementById('menuBtn');
+function setDrawer(open){
+  drawer.classList.toggle('open',open);
+  drawerOverlay.classList.toggle('open',open);
+  drawer.setAttribute('aria-hidden',open?'false':'true');
+  menuBtn.setAttribute('aria-expanded',open?'true':'false');
+}
+menuBtn.addEventListener('click',function(){setDrawer(true);});
+document.getElementById('drawerClose').addEventListener('click',function(){setDrawer(false);});
+drawerOverlay.addEventListener('click',function(){setDrawer(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')setDrawer(false);});
+document.querySelectorAll('[data-menu-tab]').forEach(function(b){
+  b.addEventListener('click',function(){setDrawer(false);openTab(b.dataset.menuTab);});
+});
+
+/* ---------- ADICIONAR SISTEMA / ÁREA AO MENU ---------- */
+var typeInfo={
+  sistema:{icon:'🧩',label:'Sistema'},
+  empresa:{icon:'🏢',label:'Empresa'},
+  area:{icon:'📌',label:'Área pessoal'},
+  outro:{icon:'➕',label:'Novo item'}
+};
+document.getElementById('addForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var name=document.getElementById('addName').value.trim();
+  if(!name)return;
+  var type=document.getElementById('addType').value;
+  var info=typeInfo[type]||typeInfo.outro;
+  var card=document.createElement('div');card.className='sys-card';
+  card.innerHTML='<div class="ic"></div><h3></h3><p></p><span class="badge">Adicionado · aguardando modelagem</span>';
+  card.querySelector('.ic').textContent=info.icon;
+  card.querySelector('h3').textContent=name;
+  card.querySelector('p').textContent=info.label+' adicionado pelo menu. A página dele entra aqui quando a gente modelar.';
+  document.getElementById('sysGrid').appendChild(card);
+  var link=document.createElement('button');link.className='dlink';link.type='button';
+  link.innerHTML='<span class="ic"></span><span></span><span class="soon">Novo</span>';
+  link.querySelector('.ic').textContent=info.icon;
+  link.querySelectorAll('span')[1].textContent=name;
+  link.addEventListener('click',function(){setDrawer(false);openTab('sistemas');});
+  document.getElementById('drawerCustom').appendChild(link);
+  document.getElementById('addMsg').textContent='✓ "'+name+'" entrou no menu e na lista de sistemas.';
+  document.getElementById('addName').value='';
+  card.scrollIntoView({behavior:'smooth',block:'center'});
+});
 </script>
 </body>
 </html>
