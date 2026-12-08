@@ -231,6 +231,8 @@ input[type=range]{width:100%;accent-color:var(--green);height:36px;cursor:pointe
 .sys-card .badge.ready{background:#dcfce7;color:#14532d}
 @media(prefers-color-scheme:dark){.sys-card .badge.ready{background:#14532d;color:#bbf7d0}}
 .sys-card .go{margin-top:12px;background:var(--dark);color:#fff;border:none;border-radius:999px;padding:10px 16px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:42px;align-self:flex-start}
+a.go{text-decoration:none;display:inline-flex;align-items:center}
+a.dlink{text-decoration:none}
 @media(prefers-color-scheme:dark){.sys-card .go{background:#4ade80;color:#0a0f0b}}
 .add-card{border:2px dashed var(--line);border-radius:18px;padding:18px;background:var(--card2)}
 .add-card h3{margin:0 0 6px;font-size:18px}
@@ -273,7 +275,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
     <div class="drawer-group">Sistemas</div>
     <button class="dlink" data-menu-tab="sistemas"><span class="ic">🧩</span><span>Central de sistemas<small>Adicionar e abrir sistemas novos</small></span></button>
     <div id="drawerCustom"></div>
-    <button class="dlink" data-menu-tab="sistemas"><span class="ic">🚛</span><span>Controle de Frota<small>Abastecimento, despesas, fretes e financeiro por veículo</small></span><span class="soon">Em breve</span></button>
+    <a class="dlink" href="/sistema/"><span class="ic">🚛</span><span>Controle de Frota<small>Abastecimento, despesas, fretes e financeiro por veículo</small></span></a>
     <div class="drawer-group">Áreas do plano</div>
     <button class="dlink" data-menu-tab="custos"><span class="ic">🧾</span><span>Custos</span><span class="soon">Em breve</span></button>
     <button class="dlink" data-menu-tab="conta"><span class="ic">🏦</span><span>Na conta</span><span class="soon">Em breve</span></button>
@@ -456,7 +458,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
   <section>
     <div class="sec-head"><div class="kicker">Menu · Sistemas</div><h2>Central de sistemas</h2><p>É aqui que os sistemas novos entram. Cada um ganha o seu cartão nesta página e o seu atalho no menu — você abre tudo por aqui, sem sair do site.</p></div>
     <div class="sys-grid" id="sysGrid">
-      <div class="sys-card"><div class="ic">🚛</div><h3>Controle de Frota</h3><p>Controle de abastecimento, despesas, fretes e o financeiro de cada veículo — o próximo sistema a modelar, no estilo da demonstração que você mandou.</p><span class="badge">Em breve · próximo da fila</span></div>
+      <div class="sys-card"><div class="ic">🚛</div><h3>Controle de Frota</h3><p>Controle de abastecimento, despesas, fretes e o financeiro de cada veículo — no estilo da demonstração que você mandou.</p><span class="badge ready">Disponível</span><a class="go" href="/sistema/">Abrir o sistema →</a></div>
       <div class="sys-card"><div class="ic">💰</div><h3>Simulador de Renda</h3><p>O simulador do plano já funciona: frete, carros alugados, prestamista, moto e tráfego pago, com os cenários Base, Meta 2027 e Mês cheio.</p><span class="badge ready">Funcionando</span><button class="go" data-menu-tab="contas">Abrir o simulador →</button></div>
       <div class="sys-card"><div class="ic">🚗</div><h3>Gestão de Carros Alugados</h3><p>Controle dos carros em locação: quem está com cada carro, valor da semana e vencimentos. Entra junto com o controle de frota.</p><span class="badge">Em breve</span></div>
       <div class="sys-card"><div class="ic">🧾</div><h3>Controle de Custos</h3><p>Combustível, manutenção e despesas de cada frente, para sair do bruto e chegar no lucro de verdade.</p><span class="badge">Em breve</span><button class="go" data-menu-tab="custos">Ver a área →</button></div>
