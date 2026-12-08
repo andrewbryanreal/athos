@@ -111,7 +111,17 @@ button,input,select,textarea{font:inherit;min-height:44px}svg.ic{width:22px;heig
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
 form.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;align-items:end}
 form.form .full{grid-column:1/-1}form.form .half{grid-column:span 2}
-.form-toggle{display:none;scroll-margin-top:14px}.form-toggle.open{display:block}
+.form-toggle{display:none}
+.form-toggle.open{display:block;position:fixed;inset:0;z-index:88;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border:0;border-radius:0;box-shadow:none;margin:0}
+.form-toggle.open form.form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;max-width:720px;margin-left:auto;margin-right:auto}
+.form-toggle.open .note{max-width:720px;margin-left:auto;margin-right:auto}
+.form-screen-head{display:none}
+.form-toggle.open .form-screen-head{display:flex;align-items:center;gap:12px;max-width:720px;margin:2px auto 14px;width:100%}
+.form-back{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 15px 8px 11px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink);min-height:44px;box-shadow:var(--shadow);flex:none}
+.form-back svg{width:18px;height:18px}
+.form-screen-title{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.form-cancel-btn{display:none}
+.form-toggle.open .form-cancel-btn{display:flex;width:100%;max-width:720px;margin:12px auto 0}
 .form-hint{color:var(--muted);font-size:13px;text-align:center;margin:14px 4px 0}
 .radio-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .radio-cards.three{grid-template-columns:repeat(3,1fr)}
@@ -282,7 +292,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     <div id="fuelTab-pagos" hidden><div class="list" id="fuelListPagos"></div></div>
     <p class="form-hint" id="fuelFormHint">Toque em <strong>+ Novo</strong> para cadastrar um abastecimento.</p>
     <div class="card section form-toggle" id="fuelFormCard">
-      <div class="card-title">Novo abastecimento</div>
+      <div class="form-screen-head"><button type="button" class="form-back" onclick="closeFormScreen('fuelFormCard','fuelFormHint')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Novo abastecimento</span></div>
       <form class="form" id="fuelForm">
         <div class="field full"><label>Tipo</label><div class="radio-cards"><label class="rcard"><input type="radio" name="tipo" value="Diesel" checked>DIESEL</label><label class="rcard"><input type="radio" name="tipo" value="ARLA">ARLA</label></div></div>
         <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
@@ -303,6 +313,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="field"><label>Pagamento</label><select name="pago"><option value="1">Pago</option><option value="0">A pagar</option></select></div>
         <button class="btn primary" type="submit">Salvar abastecimento</button>
       </form>
+      <button class="btn form-cancel-btn" type="button" onclick="closeFormScreen('fuelFormCard','fuelFormHint')">Cancelar e voltar</button>
     </div>
   </section>
 
@@ -336,7 +347,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     </div>
     <p class="form-hint" id="expenseFormHint">Toque em <strong>+ Nova</strong> para cadastrar uma despesa.</p>
     <div class="card section form-toggle" id="expenseFormCard">
-      <div class="card-title">Nova despesa</div>
+      <div class="form-screen-head"><button type="button" class="form-back" onclick="closeFormScreen('expenseFormCard','expenseFormHint')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Nova despesa</span></div>
       <form class="form" id="expenseForm">
         <div class="field full"><label class="switch-row"><span><b>Despesa geral da frota?</b><small>Sem caminhão vinculado (aluguel, contador, escritório...)</small></span><input type="checkbox" name="geral" id="expGeral"><span class="switch"></span></label></div>
         <div class="field exp-veh-field"><label>Caminhão *</label><select name="vehicleId" class="vehicleSelect"></select></div>
@@ -361,6 +372,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="field"><label>Pagamento</label><select name="pago"><option value="1">Pago</option><option value="0">A pagar</option></select></div>
         <button class="btn primary" type="submit">Salvar despesa</button>
       </form>
+      <button class="btn form-cancel-btn" type="button" onclick="closeFormScreen('expenseFormCard','expenseFormHint')">Cancelar e voltar</button>
     </div>
   </section>
 
@@ -398,7 +410,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     <div id="freteTab-recebidos" hidden><div class="list" id="freteListRecebidos"></div></div>
     <p class="form-hint" id="freteFormHint">Toque em <strong>+ Novo</strong> para cadastrar um frete.</p>
     <div class="card section form-toggle" id="freteFormCard">
-      <div class="card-title">Novo frete</div>
+      <div class="form-screen-head"><button type="button" class="form-back" onclick="closeFormScreen('freteFormCard','freteFormHint')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Novo frete</span></div>
       <form class="form" id="freteForm">
         <div class="field"><label>Caminhão *</label><select name="vehicleId" class="vehicleSelect" required></select></div>
         <div class="field"><label>Data *</label><input type="date" name="data" required value="2026-12-08"></div>
@@ -425,12 +437,13 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="field" id="bonusField" hidden><label>Bônus (R$)</label><input type="number" name="bonusValor" step="0.01" min="0" inputmode="decimal" placeholder="50"></div>
         <button class="btn primary" type="submit">Salvar frete</button>
       </form>
+      <button class="btn form-cancel-btn" type="button" onclick="closeFormScreen('freteFormCard','freteFormHint')">Cancelar e voltar</button>
     </div>
   </section>
 
   <!-- ============ RANKING ============ -->
   <section id="view-ranking" class="view">
-    <div class="view-head"><span class="sub" style="width:auto;margin:0">Desempenho do veículo • <span id="rankCount">0 veículos</span></span><span class="sp"></span><button class="btn-new btn-new-green" type="button" onclick="go('cadastros')">Novo Veículo</button></div>
+    <div class="view-head"><span class="sub" style="width:auto;margin:0">Desempenho do veículo • <span id="rankCount">0 veículos</span></span><span class="sp"></span><button class="btn-new btn-new-green" type="button" onclick="openVehicleForm()">Novo Veículo</button></div>
     <div class="view-bar">
       <div class="searchbox"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="rankSearch" type="search" placeholder="Buscar por placa ou apelido"></div>
     </div>
@@ -480,8 +493,13 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
       <div id="frotaList" style="margin-top:8px"></div>
     </div>
     <div class="card section">
-      <div class="card-title">Cadastrar caminhão pela placa</div>
-      <p class="note">Digite a placa e o veículo entra na frota na hora — cada placa é única. Para tirar um veículo, use <strong style="color:var(--ink)">Excluir</strong> no cartão dele.</p>
+      <div class="card-head"><div class="card-title">Veículos</div><button class="btn-new btn-new-green" type="button" onclick="openVehicleForm()">+ Novo Veículo</button></div>
+      <p class="note">Cadastre caminhões e carros pela placa — cada placa é única na frota.</p>
+    </div>
+    <p class="form-hint" id="vehicleFormHint" hidden></p>
+    <div class="card section form-toggle" id="vehicleFormCard">
+      <div class="form-screen-head"><button type="button" class="form-back" onclick="closeFormScreen('vehicleFormCard','vehicleFormHint')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Cadastrar veículo pela placa</span></div>
+      <p class="note" style="margin-top:0">Digite a placa e o veículo entra na frota na hora — cada placa é única. Para tirar um veículo, use <strong style="color:var(--ink)">Excluir</strong> no cartão dele.</p>
       <form class="form" id="vehicleForm">
         <div class="field"><label>Placa do veículo *</label><input name="placa" id="placaInput" required placeholder="ABC-1234 ou ABC1D23" maxlength="8" autocomplete="off"></div>
         <div class="field"><label>Apelido</label><input name="nome" placeholder="Ex.: Caminhão Baú"></div>
@@ -494,6 +512,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="field full"><label>Observação (opcional)</label><input name="obs" placeholder="Ex.: coleta da meia-noite, aluguel semanal..."></div>
         <button class="btn primary" type="submit">Incluir veículo</button>
       </form>
+      <button class="btn form-cancel-btn" type="button" onclick="closeFormScreen('vehicleFormCard','vehicleFormHint')">Cancelar e voltar</button>
     </div>
     <div class="card-head" style="margin-top:20px;padding:0 2px"><div class="card-title" style="font-size:13px">Caminhões cadastrados</div><span class="period" id="vehCount"></span></div>
     <div class="veh-grid" id="vehicleCards"></div>
@@ -892,13 +911,17 @@ bindTabs('ftab','fuelTab');bindTabs('etab','expTab');bindTabs('ttab','freteTab')
 document.getElementById('relFilterToggle').addEventListener('click',function(){var p=document.getElementById('relFilters');p.hidden=!p.hidden;});
 document.getElementById('freteSearch').addEventListener('input',function(e){state.freteQuery=e.target.value;renderAll();});
 document.getElementById('rankSearch').addEventListener('input',function(e){state.rankQuery=e.target.value;renderAll();});
-/* ===== Formulários: abrir/fechar ===== */
-function showForm(cardId,hintId,view){go(view);var c=document.getElementById(cardId);c.classList.add('open');var h=document.getElementById(hintId);if(h)h.style.display='none';setTimeout(function(){c.scrollIntoView({behavior:'smooth',block:'start'});},90);}
-function toggleForm(cardId,hintId,openFn){var c=document.getElementById(cardId);if(c.classList.contains('open')){c.classList.remove('open');var h=document.getElementById(hintId);if(h)h.style.display='';}else openFn();}
+/* ===== Formulários: abrir/fechar (tela separada, estilo FrotaOn) ===== */
+function showForm(cardId,hintId,view){go(view);var c=document.getElementById(cardId);if(!c)return;c.classList.add('open');c.scrollTop=0;var h=document.getElementById(hintId);if(h)h.style.display='none';document.body.style.overflow='hidden';}
+function closeFormScreen(cardId,hintId){var c=document.getElementById(cardId);if(c)c.classList.remove('open');var h=document.getElementById(hintId);if(h)h.style.display='';if(!document.querySelector('.form-toggle.open'))document.body.style.overflow='';}
+function closeAllFormScreens(){document.querySelectorAll('.form-toggle.open').forEach(function(c){c.classList.remove('open');});['fuelFormHint','expenseFormHint','freteFormHint','vehicleFormHint'].forEach(function(id){var h=document.getElementById(id);if(h)h.style.display='';});document.body.style.overflow='';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAllFormScreens();});
+function toggleForm(cardId,hintId,openFn){var c=document.getElementById(cardId);if(c&&c.classList.contains('open')){closeFormScreen(cardId,hintId);}else openFn();}
 function openFuelForm(){showForm('fuelFormCard','fuelFormHint','abastecimentos');}
 function openExpenseForm(){showForm('expenseFormCard','expenseFormHint','despesas');}
 function openExpenseFormCat(cat){closeMaint();openExpenseForm();var s=document.getElementById('expenseCategoria');if(s){s.value=cat;syncPedagioPayer();}}
 function openFreteForm(){showForm('freteFormCard','freteFormHint','fretes');}
+function openVehicleForm(){showForm('vehicleFormCard','vehicleFormHint','cadastros');}
 document.getElementById('fuelNewBtn').addEventListener('click',function(){toggleForm('fuelFormCard','fuelFormHint',openFuelForm);});
 document.getElementById('expenseNewBtn').addEventListener('click',function(){toggleForm('expenseFormCard','expenseFormHint',openExpenseForm);});
 document.getElementById('freteNewBtn').addEventListener('click',function(){toggleForm('freteFormCard','freteFormHint',openFreteForm);});
@@ -921,7 +944,7 @@ document.getElementById('fuelForm').addEventListener('submit',function(ev){ev.pr
   var litros=parseFloat(fd.get('litros'))||0,preco=parseFloat(fd.get('precoLitro'))||0,tipo=fd.get('tipo');
   state.abastecimentos.unshift({id:nid('a'),vehicleId:fd.get('vehicleId'),motorista:fd.get('motorista'),data:fd.get('data'),tipo:tipo,litros:litros,precoLitro:preco,valor:litros*preco,kmAtual:tipo==='ARLA'?0:(parseFloat(fd.get('kmAtual'))||0),tanqueCheio:!!fd.get('tanqueCheio'),kmCorreto:!!fd.get('kmCorreto'),posto:fd.get('posto'),cidade:fd.get('cidade'),uf:String(fd.get('uf')||'').toUpperCase(),doc:fd.get('doc')||'',viagemId:fd.get('viagemId')||'',pago:fd.get('pago')==='1',ex:false});
   ev.target.reset();ev.target.querySelector('input[name="data"]').value='2026-12-08';syncFuelForm();
-  document.getElementById('fuelFormCard').classList.remove('open');document.getElementById('fuelFormHint').style.display='';
+  closeFormScreen('fuelFormCard','fuelFormHint');
   renderAll();toast('Abastecimento salvo nesta sessão.');go('abastecimentos');});
 /* ===== Despesa: condicionais ===== */
 function syncPedagioPayer(){var cat=document.getElementById('expenseCategoria');var f=document.getElementById('pedagioPayerField');if(cat&&f)f.style.display=cat.value==='Pedágio'?'flex':'none';}
@@ -942,7 +965,7 @@ document.getElementById('expenseForm').addEventListener('submit',function(ev){ev
     toast(n+' parcelas mensais criadas a partir da data inicial.');
   }else{base.id=nid('d');base.data=data;state.despesas.unshift(base);toast('Despesa salva nesta sessão.');}
   ev.target.reset();ev.target.querySelector('input[name="data"]').value='2026-12-08';document.getElementById('recorrFields').hidden=true;syncPedagioPayer();
-  document.getElementById('expenseFormCard').classList.remove('open');document.getElementById('expenseFormHint').style.display='';
+  closeFormScreen('expenseFormCard','expenseFormHint');
   renderAll();go('despesas');});
 /* ===== Frete: condicionais ===== */
 function freteCalcTipo(){var r=document.querySelector('#freteForm input[name="calcTipo"]:checked');return r?r.value:'fechado';}
@@ -969,7 +992,7 @@ document.getElementById('freteForm').addEventListener('submit',function(ev){ev.p
   var recebido=!!fd.get('recebido');
   state.fretes.unshift({id:nid('f'),vehicleId:fd.get('vehicleId'),motorista:fd.get('motorista'),data:fd.get('data'),cliente:fd.get('cliente')||'',origemCidade:fd.get('origemCidade'),origemUF:String(fd.get('origemUF')||'').toUpperCase(),destinoCidade:fd.get('destinoCidade'),destinoUF:String(fd.get('destinoUF')||'').toUpperCase(),km:km,valor:valor,calcTipo:t,toneladas:parseFloat(fd.get('toneladas'))||0,precoTon:parseFloat(fd.get('precoTon'))||0,precoKm:parseFloat(fd.get('precoKm'))||0,descricao:fd.get('descricao')||'',doc:fd.get('doc')||'',recebido:recebido,valorRecebido:recebido?valor:0,comissaoPct:fd.get('comissaoOn')?(parseFloat(fd.get('comissaoPct'))||0):0,bonus:fd.get('bonusOn')?(parseFloat(fd.get('bonusValor'))||0):0,ex:false});
   ev.target.reset();ev.target.querySelector('input[name="data"]').value='2026-12-08';syncFreteForm();document.getElementById('comissaoField').hidden=true;document.getElementById('bonusField').hidden=true;
-  document.getElementById('freteFormCard').classList.remove('open');document.getElementById('freteFormHint').style.display='';
+  closeFormScreen('freteFormCard','freteFormHint');
   renderAll();toast('Frete salvo nesta sessão.');go('fretes');});
 /* ===== Veículo: cadastro pela placa ===== */
 document.getElementById('placaInput').addEventListener('input',function(e){e.target.value=formatPlate(e.target.value);});
@@ -980,7 +1003,7 @@ document.getElementById('vehicleForm').addEventListener('submit',function(ev){ev
   if(state.vehicles.some(function(v){return (v.placa||'').replace(/[^A-Z0-9]/g,'')===key;})){toast('Já existe um veículo cadastrado com a placa '+placa+'.');return;}
   var nome=String(fd.get('nome')||'').trim()||('Veículo '+placa);
   state.vehicles.push({id:nid('v'),nome:nome,tipo:fd.get('tipo'),placa:placa,frota:fd.get('frota')||'Frota principal',marca:fd.get('marca')||'',modelo:fd.get('modelo')||'',ano:fd.get('ano')||'',kmInicial:parseFloat(fd.get('kmInicial'))||0,obs:String(fd.get('obs')||'').trim()});
-  ev.target.reset();renderAll();toast('Veículo '+placa+' incluído na frota.');go('cadastros');});
+  ev.target.reset();closeFormScreen('vehicleFormCard','vehicleFormHint');renderAll();toast('Veículo '+placa+' incluído na frota.');go('cadastros');});
 /* ===== Relatórios: filtros ===== */
 document.getElementById('relFilterForm').addEventListener('submit',function(ev){ev.preventDefault();
   state.relFilters.tipos=Array.prototype.slice.call(document.querySelectorAll('.relTipo:checked')).map(function(c){return c.value;});
@@ -1025,7 +1048,7 @@ var sheet=document.getElementById('sheetBackdrop');
 document.getElementById('quickAddBtn').addEventListener('click',function(){sheet.hidden=false;});
 document.getElementById('sheetCancel').addEventListener('click',function(){sheet.hidden=true;});
 sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.hidden=true;});
-document.querySelectorAll('.sheet-opt[data-add]').forEach(function(b){b.addEventListener('click',function(){sheet.hidden=true;var v=b.dataset.add;if(v==='abastecimentos')openFuelForm();else if(v==='despesas')openExpenseForm();else if(v==='fretes')openFreteForm();else go(v);});});
+document.querySelectorAll('.sheet-opt[data-add]').forEach(function(b){b.addEventListener('click',function(){sheet.hidden=true;var v=b.dataset.add;if(v==='abastecimentos')openFuelForm();else if(v==='despesas')openExpenseForm();else if(v==='fretes')openFreteForm();else if(v==='cadastros')openVehicleForm();else go(v);});});
 syncFuelForm();syncFreteForm();syncPedagioPayer();
 renderAll();
 </script>
