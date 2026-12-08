@@ -288,7 +288,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
 
 <header class="hero">
   <div class="hero-inner">
-    <div class="hero-top"><span class="pill solid">Sua vida num lugar só</span><span class="pill">Plano 2026 → 2027</span><span class="pill">Guarulhos · SP</span></div>
+    <div class="hero-top"><span class="pill solid">Sua vida num lugar só</span><span class="pill">Plano 2026 → 2027</span></div>
     <h1>Plano de Renda<br/><em>2026–2027</em></h1>
     <p class="lead">Fechar 2026 com o caminhão rodando e os dois carros alugados — e em 2027 trabalhar no mínimo <b style="color:#fff">16 horas por dia</b> somando todas as frentes. Tudo organizado em abas, para você abrir e entender na hora — e ir crescendo junto com o plano.</p>
     <div class="hero-strip">
@@ -443,7 +443,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;pad
     <div class="sec-head"><div class="kicker">Aba 5 · Linha do tempo</div><h2>Cronograma 2026 → 2027</h2><p>Da base fechada até a operação completa, na ordem em que as coisas entram.</p></div>
     <div class="card"><div>
       <div class="crono-item"><div class="when">Fim de 2026<span>no máximo comecinho de 2027</span></div><div class="cdot"></div><div><h3>Base rodando: caminhão + 2 carros alugados</h3><p>Fechar o ano com o caminhão trabalhando na coleta da meia-noite e os dois carros alugados gerando R$ 5.200/mês. Base de R$ 20.800/mês no papel.</p><span class="status">🎯 A META Nº 1</span></div></div>
-      <div class="crono-item"><div class="when">Junto com a base</div><div class="cdot"></div><div><h3>Cama no caminhão</h3><p>Montar a cama na cabine para descansar nas ~4h ociosas da madrugada, enquanto espera o carregamento em Guarulhos.</p><span class="status">🛏️ Qualidade da rotina</span></div></div>
+      <div class="crono-item"><div class="when">Junto com a base</div><div class="cdot"></div><div><h3>Cama no caminhão</h3><p>Montar a cama na cabine para descansar nas ~4h ociosas da madrugada, enquanto espera o carregamento.</p><span class="status">🛏️ Qualidade da rotina</span></div></div>
       <div class="crono-item"><div class="when">2027</div><div class="cdot"></div><div><h3>Rotina de 16h/dia valendo</h3><p>Caminhão de madrugada + segunda jornada à tarde: prestamista, alienados, tráfego, vendas e gestão dos carros alugados.</p><span class="status">🕐 Ritmo do ano</span></div></div>
       <div class="crono-item"><div class="when">2027 · expansão</div><div class="cdot"></div><div><h3>Frentes do TJ: prestamista + alienados</h3><p>Começar e expandir a recuperação de seguro prestamista (meta: 3–4 contratos/mês) e a compra e venda de veículos alienados — os dois dentro do TJ.</p><span class="status">⚖️ Hipótese: R$ 4.500–6.000/mês no prestamista</span></div></div>
       <div class="crono-item"><div class="when">Março / 2027</div><div class="cdot"></div><div><h3>Tráfego pago volta a pingar: R$ 800/mês</h3><p>O cliente já está fechado e pago até março. A partir daí, os R$ 800 mensais dele voltam a entrar — e a frente pode crescer com novos clientes.</p><span class="status">📣 Fixo, mas volátil</span></div></div>
@@ -589,7 +589,7 @@ calc();
 
 /* ---------- FRENTES ---------- */
 var fronts=[
- {id:'caminhao',cat:'main',tag:'Principal',cls:'main',icon:'🚛',name:'Caminhão — frete',val:'R$ 15.600/mês',desc:'A maior frente. Coleta à meia-noite em Guarulhos, ~R$ 600 por dia, 26 dias por mês.',como:'Coleta sempre à meia-noite. O caminhão está carregado em até umas 10h e você está em casa por volta de 12h–13h. Uma segunda coleta no dia é caso esporádico.',obs:'É valor de frete (bruto): combustível, manutenção e demais custos saem daqui — e ganham a aba Custos quando você passar os números.'},
+ {id:'caminhao',cat:'main',tag:'Principal',cls:'main',icon:'🚛',name:'Caminhão — frete',val:'R$ 15.600/mês',desc:'A maior frente. Coleta à meia-noite, ~R$ 600 por dia, 26 dias por mês.',como:'Coleta sempre à meia-noite. O caminhão está carregado em até umas 10h e você está em casa por volta de 12h–13h. Uma segunda coleta no dia é caso esporádico.',obs:'É valor de frete (bruto): combustível, manutenção e demais custos saem daqui — e ganham a aba Custos quando você passar os números.'},
  {id:'carros',cat:'rec',tag:'Recorrente',cls:'main',icon:'🚗',name:'2 carros alugados',val:'R$ 5.200/mês',desc:'R$ 650 por semana por carro: R$ 1.300/semana os dois, R$ 5.200 no mês.',como:'Renda que pinga toda semana, enquanto os carros estiverem alugados.',obs:'Pode crescer: cada veículo alienado que você colocar para locação aumenta essa frente (mexa na aba Contas).'},
  {id:'trafego',cat:'hip',tag:'Fixo, mas volátil',cls:'rec',icon:'📣',name:'Tráfego pago',val:'R$ 800/mês',desc:'Cliente já fechado, pago até março. A partir de março/2027, os R$ 800 mensais voltam a entrar.',como:'Gestão de tráfego pago do cliente atual — e a frente pode crescer com novos clientes e outras métricas de tráfego.',obs:'Entra como fixo, mas volátil: depende do cliente continuar e de novos fechamentos.'},
  {id:'prestamista',cat:'hip',tag:'Hipótese · Expansão TJ',cls:'hip',icon:'⚖️',name:'Recuperação de seguro prestamista',val:'R$ 4.500–6.000/mês*',desc:'*Hipótese: fechar 3 a 4 contratos por mês a R$ 1.500 cada. Trabalho feito dentro do TJ.',como:'Negócio novo para expandir em 2027. A meta é 3–4 contratos/mês, na faixa de R$ 1.500 a R$ 2.000 por contrato — no plano entra R$ 1.500, o pé no chão.',obs:'Volátil por natureza: pode fechar ou não fechar. Semana sem contrato = semana de moto.'},
@@ -620,8 +620,8 @@ showFront('caminhao');
 /* ---------- ROTINA / RELÓGIO ---------- */
 var segs=[
  {from:16,to:23,color:'#1e3a5f',time:'16h–23h',title:'😴 Sono principal — em casa',desc:'7 horas de sono em casa. É esse bloco que sustenta a rotina inteira: sem ele, não tem 16h de trabalho que aguente.'},
- {from:23,to:24,color:'#94a3b8',time:'23h–00h',title:'🌙 Acorda e sai para Guarulhos',desc:'Acorda às 23h e leva 30 minutos até Guarulhos, a tempo da coleta da meia-noite.'},
- {from:0,to:12,color:'#0f7a3e',time:'00h–12h',title:'🚛 Turno do caminhão — coleta à meia-noite',desc:'Coleta à meia-noite em Guarulhos. Dentro do turno, ~4h ociosas na madrugada esperando o carregamento: dormir na cama do caminhão ou adiantar coisas pelo celular. Carregado em até umas 10h; segunda coleta no dia é esporádica.'},
+ {from:23,to:24,color:'#94a3b8',time:'23h–00h',title:'🌙 Acorda e sai para a coleta',desc:'Acorda às 23h e leva 30 minutos até o local da coleta, a tempo da coleta da meia-noite.'},
+ {from:0,to:12,color:'#0f7a3e',time:'00h–12h',title:'🚛 Turno do caminhão — coleta à meia-noite',desc:'Coleta à meia-noite. Dentro do turno, ~4h ociosas na madrugada esperando o carregamento: dormir na cama do caminhão ou adiantar coisas pelo celular. Carregado em até umas 10h; segunda coleta no dia é esporádica.'},
  {from:12,to:13,color:'#94a3b8',time:'12h–13h',title:'🏠 De volta para casa',desc:'Fim do turno: em casa por volta de meio-dia / 13h.'},
  {from:13,to:16,color:'#d97706',time:'13h–16h',title:'⚡ Segunda jornada — as outras frentes',desc:'Prestamista, veículos alienados, tráfego pago, vendas e gestão dos carros alugados. Se nada pedir o seu tempo, é aqui (e nos encaixes) que entra a moto por ~3h. Às 16h encerra: hora de dormir.'}
 ];
