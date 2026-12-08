@@ -260,10 +260,9 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- ============ ABASTECIMENTOS ============ -->
   <section id="view-abastecimentos" class="view">
-    <div class="view-head"><h2>Abastecimentos</h2><span class="sp"></span><button class="btn-new btn-new-fuel" id="fuelNewBtn" type="button">+ Novo</button><span class="sub">Diesel, ARLA e consumo por veículo</span></div>
+    <div class="view-head"><span class="sub" style="width:auto;margin:0">Diesel, ARLA e consumo por veículo</span><span class="sp"></span><button class="btn-new btn-new-fuel" id="fuelNewBtn" type="button">+ Novo</button></div>
     <div class="tabs" role="tablist"><button class="tab active" data-ftab="resumo">Resumo</button><button class="tab" data-ftab="apagar">A pagar</button><button class="tab" data-ftab="pagos">Pagos</button></div>
     <div id="fuelTab-resumo">
-      <div class="view-bar"><button class="period-pill period-open" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div class="card total-card fuel-accent">
         <div class="total-head"><span class="total-ic fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></svg></span><span class="total-name">Total Combustível</span></div>
         <div class="total-value" id="fuelTotalValue">R$ 0,00</div><div class="total-period total-period-label">Mês atual</div>
@@ -309,10 +308,9 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- ============ DESPESAS ============ -->
   <section id="view-despesas" class="view">
-    <div class="view-head"><h2>Despesas</h2><span class="sp"></span><button class="btn" type="button" onclick="openCatModal()">Categorias</button><button class="btn" type="button" onclick="openMaint()">Manutenções</button><button class="btn-new btn-new-exp" id="expenseNewBtn" type="button">+ Nova</button><span class="sub">Para onde o dinheiro está indo</span></div>
+    <div class="view-head"><span class="sub" style="width:auto;margin:0">Para onde o dinheiro está indo</span><span class="sp"></span><button class="btn" type="button" onclick="openCatModal()">Categorias</button><button class="btn" type="button" onclick="openMaint()">Manutenções</button><button class="btn-new btn-new-exp" id="expenseNewBtn" type="button">+ Nova</button></div>
     <div class="tabs" role="tablist"><button class="tab active" data-etab="resumo">Resumo</button><button class="tab" data-etab="apagar">A pagar</button><button class="tab" data-etab="pagos">Pagos</button></div>
     <div id="expTab-resumo">
-      <div class="view-bar"><button class="period-pill period-open" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div class="card total-card exp-accent">
         <div class="total-head"><span class="total-ic exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg></span><span class="total-name">Total Despesas</span></div>
         <div class="total-value" id="expTotalValue">R$ 0,00</div><div class="total-period total-period-label">Mês atual</div>
@@ -368,9 +366,9 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- ============ FRETES ============ -->
   <section id="view-fretes" class="view">
-    <div class="view-head"><h2>Fretes</h2><span class="sp"></span><button class="btn-new btn-new-green" id="freteNewBtn" type="button">+ Novo</button><span class="sub">Fretes do caminhão e aluguéis dos carros</span></div>
+    <div class="view-head"><span class="sub" style="width:auto;margin:0">Fretes do caminhão e aluguéis dos carros</span><span class="sp"></span><button class="btn-new btn-new-green" id="freteNewBtn" type="button">+ Novo</button></div>
     <div class="tabs" role="tablist"><button class="tab active" data-ttab="faturamento">Faturamento</button><button class="tab" data-ttab="areceber">A receber</button><button class="tab" data-ttab="recebidos">Recebidos</button></div>
-    <div class="view-bar"><button class="period-pill period-open" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="view-bar">
       <div class="searchbox"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="freteSearch" type="search" placeholder="Buscar por rota, cliente..."></div>
     </div>
     <div id="freteTab-faturamento">
@@ -432,8 +430,8 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- ============ RANKING ============ -->
   <section id="view-ranking" class="view">
-    <div class="view-head"><h2>Ranking</h2><span class="sp"></span><button class="btn-new btn-new-green" type="button" onclick="go('cadastros')">Novo Veículo</button><span class="sub">Desempenho do veículo • <span id="rankCount">0 veículos</span></span></div>
-    <div class="view-bar"><button class="period-pill period-open" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="view-head"><span class="sub" style="width:auto;margin:0">Desempenho do veículo • <span id="rankCount">0 veículos</span></span><span class="sp"></span><button class="btn-new btn-new-green" type="button" onclick="go('cadastros')">Novo Veículo</button></div>
+    <div class="view-bar">
       <div class="searchbox"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="rankSearch" type="search" placeholder="Buscar por placa ou apelido"></div>
     </div>
     <p class="note">Clique nas colunas da tabela para ordenar — ou use os botões abaixo:</p>
@@ -444,7 +442,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- ============ RELATÓRIOS ============ -->
   <section id="view-relatorios" class="view">
-    <div class="view-head"><h2>Relatórios</h2><span class="sp"></span><button class="btn" type="button" onclick="openExportModal()">Exportar</button><button class="btn" type="button" id="relFilterToggle">Filtros</button><span class="sub"><span id="relFleetName">Minha frota</span> • <span id="relCount">0 registros</span> no período</span></div>
+    <div class="view-head"><span class="sub" style="width:auto;margin:0"><span id="relFleetName">Minha frota</span> • <span id="relCount">0 registros</span> no período</span><span class="sp"></span><button class="btn" type="button" onclick="openExportModal()">Exportar</button><button class="btn" type="button" id="relFilterToggle">Filtros</button></div>
     <div class="tabs" role="tablist"><button class="tab active" data-rtab="lanc">Lançamentos</button><button class="tab" data-rtab="comp">Comparativo</button></div>
     <div id="relFilters" class="card section" hidden>
       <div class="card-title">Filtros</div>
@@ -477,7 +475,6 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
   <!-- ============ CADASTROS ============ -->
   <section id="view-cadastros" class="view">
-    <div class="view-head"><h2>Cadastros</h2><span class="sub">Frotas, caminhões e motoristas</span></div>
     <div class="card section">
       <div class="card-head"><div class="card-title">Frotas</div><button class="btn small primary" type="button" id="frotaAddBtn">Adicionar frota</button></div>
       <div id="frotaList" style="margin-top:8px"></div>
