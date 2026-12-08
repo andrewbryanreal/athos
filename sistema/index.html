@@ -7,148 +7,304 @@
 <link rel="icon" href="data:,">
 <title>Sistema de Frota — Andrew</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0c1712; --bg2:#10211a; --card:#142a21; --card2:#1a3529; --line:#234636;
-  --text:#eef7f1; --muted:#9db8a8; --green:#22c55e; --green2:#4ade80; --lime:#a3e635;
-  --amber:#f59e0b; --red:#f87171; --blue:#38bdf8;
-  --radius:18px;
+  --bg:#f2f4f2; --card:#ffffff; --field:#f5f7f5; --track:#e9eee9; --line:#e4eae4;
+  --ink:#141a16; --muted:#7c8b81; --green:#0da678; --green-dark:#07875e;
+  --amber:#d9930d; --red:#df4f4f;
+  --side:#0b0e0c; --side-hover:#1a211c; --side-active:#223028; --side-ink:#8b968e;
+  --shadow:0 1px 2px rgba(16,24,20,.04),0 10px 30px -14px rgba(16,24,20,.12);
+  --radius:20px;
 }
-@media (prefers-color-scheme: light){
-  :root{ --bg:#eef3f0; --bg2:#e2ece6; --card:#ffffff; --card2:#f3f7f4; --line:#d6e2da; --text:#12211a; --muted:#5b7264; }
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0c110e; --card:#151c17; --field:#1c251f; --track:#222b25; --line:#26312a; --ink:#edf4ee; --muted:#93a69a; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.5); }
 }
-*{box-sizing:border-box} html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button,input,select,textarea{font:inherit;min-height:44px}
-.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1180px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:200px}
-.logo{width:44px;height:44px;border-radius:12px;background:#14532d;display:grid;place-items:center;color:#fff;font-family:Archivo;font-weight:900;font-size:20px}
-.brand h1{font-family:Archivo;font-size:20px;line-height:1;margin:0;letter-spacing:-.02em}
-.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
-.pill{font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line);padding:8px 10px;border-radius:999px}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
-.btn.primary{background:#16a34a;border-color:#16a34a;color:#fff}
-.btn.ghost{background:transparent}
+svg.ic{width:22px;height:22px;flex:none}
+svg.ic.sm{width:18px;height:18px}
+
+/* ===== Sidebar (estilo FrotaOn) ===== */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:78px;background:var(--side);z-index:40;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px}
+.side-logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#0ebb8b,#059669);display:grid;place-items:center;color:#fff;margin-bottom:18px}
+.side-logo svg{width:24px;height:24px}
+.side-btn{width:56px;min-height:52px;border:0;background:transparent;color:var(--side-ink);border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0}
+.side-btn span{font-size:9px;font-weight:600;letter-spacing:.02em;line-height:1}
+.side-btn:hover{background:var(--side-hover);color:#cfd8d1}
+.side-btn.active{background:var(--side-active);color:#fff}
+.side-btn.active svg{color:#2fd39b}
+.side-spacer{flex:1}
+.side-back{color:var(--side-ink);text-decoration:none}
+.side-back:hover{color:#fff;background:var(--side-hover)}
+
+/* ===== Layout ===== */
+.main{margin-left:78px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 28px 56px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.page-head h1{font-size:27px;font-weight:800;letter-spacing:-.03em;margin:0}
+.page-head p{margin:5px 0 0;color:var(--muted);font-size:14px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px;justify-content:center;box-shadow:var(--shadow)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff;box-shadow:none}
+.btn.primary:hover{background:var(--green-dark)}
+.btn.ghost{box-shadow:none}
 .btn.danger{color:var(--red)}
-.btn.small{min-height:36px;padding:6px 12px;font-size:13px}
-.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
-.hero{background:linear-gradient(135deg,#14532d,#166534 55%,#15803d);color:#fff;border-radius:24px;padding:22px;overflow:hidden;position:relative}
-.hero h2{font-family:Archivo;font-size:clamp(26px,5vw,40px);line-height:.95;margin:0;max-width:640px;letter-spacing:-.03em}
-.hero p{color:#d1fae5;max-width:620px;line-height:1.6;margin:12px 0 0}
-.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.hero-actions .btn{background:#fff;color:#14532d;border-color:#fff}
-.hero-actions .btn.ghost{background:transparent;color:#fff;border-color:#ffffff55}
-.urlbox{margin-top:16px;background:#00000033;border:1px solid #ffffff2a;border-radius:12px;padding:12px 14px;font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
-.nav button{border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 16px;font-weight:700;cursor:pointer}
-.nav button.active{background:#16a34a;color:#fff;border-color:#16a34a}
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:6px 0 16px}
+.btn.small{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
+
+/* ===== Filtros em pílula ===== */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 6px}
+.pillbox{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 16px 4px 14px;box-shadow:var(--shadow);color:var(--muted)}
+.pillbox input,.pillbox select{border:0;background:transparent;color:var(--ink);font-weight:600;font-size:14px;min-height:38px;outline:none;max-width:170px}
+.pillbox select{cursor:pointer}
+#filterLabel{color:var(--muted);font-size:13px;margin:8px 2px 0}
+
+/* ===== Cards e KPIs ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.card-title{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.card-title .chip{width:30px;height:30px;border-radius:9px;background:var(--field);display:grid;place-items:center;color:var(--muted)}
+.card-title .chip svg{width:17px;height:17px}
+.card-head .period{color:var(--muted);font-size:13px}
+.kpi-top{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:18px}
+.kpi-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.kpi{padding:22px}
+.kpi .chip{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px}
+.kpi .chip svg{width:19px;height:19px}
+.chip-green{background:#e4f7ee;color:#0a9d6f}
+.chip-amber{background:#fdf2dc;color:var(--amber)}
+.chip-red{background:#fdecec;color:var(--red)}
+.kpi .label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.kpi .value{font-size:31px;font-weight:800;letter-spacing:-.03em;margin:6px 0 5px;line-height:1.05}
+.kpi .sub{font-size:13px;line-height:1.45}
+.kpi-lucro{background:linear-gradient(135deg,#0ebb8b,#059669 58%,#047857);color:#fff;border:0}
+.kpi-lucro .chip{background:rgba(255,255,255,.18);color:#fff}
+.kpi-lucro .label{color:rgba(255,255,255,.78)}
+.kpi-lucro .sub{color:rgba(255,255,255,.85)}
+.v-green{color:#0a9d6f}.v-amber{color:var(--amber)}.v-red{color:var(--red)}
+.s-green{color:#0a9d6f}.s-amber{color:var(--amber)}.s-red{color:var(--red)}
+.pos{color:#0a9d6f}.neg{color:var(--red)}
+
+/* ===== Ranking / listas ===== */
+.rank-row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.rank-row:last-child{border-bottom:0;padding-bottom:2px}
+.rank-name{display:flex;align-items:center;gap:11px;font-weight:700;font-size:15px}
+.rank-num{width:30px;height:30px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);flex:none}
+.rank-num.first{background:#fdf2dc;color:#b97e06}
+.rank-meta{color:var(--muted);font-size:13px;margin-top:2px}
+.money{font-weight:800;font-size:16px;white-space:nowrap;letter-spacing:-.01em}
+.progress{height:7px;background:var(--track);border-radius:999px;overflow:hidden;margin-top:9px;grid-column:1/-1}
+.progress i{display:block;height:100%;background:var(--green);border-radius:999px}
+.progress i.amber{background:var(--amber)} .progress i.red{background:var(--red)}
+.empty{text-align:center;padding:30px 16px 22px;color:var(--muted)}
+.empty .eic{width:52px;height:52px;border-radius:16px;background:var(--field);display:grid;place-items:center;margin:0 auto 12px;color:var(--muted)}
+.empty b{color:var(--ink);font-size:15px;display:block;margin-bottom:4px}
+.empty p{margin:0;font-size:13px;line-height:1.55;max-width:340px;margin-inline:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.section{margin-top:16px}
+.dist-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.dist-row:last-child{border-bottom:0}
+.dist-top{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:7px}
+.dist-top span{color:var(--muted)}
+.report-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--field);border:0;border-radius:14px;padding:14px 16px;margin-top:10px;cursor:pointer;color:var(--ink);font-weight:600;font-size:14px;min-height:52px}
+.report-row:hover{filter:brightness(.985)}
+.report-row .chip{width:32px;height:32px;border-radius:9px;background:var(--card);display:grid;place-items:center;color:var(--muted);flex:none}
+.report-row .chip svg{width:17px;height:17px}
+.report-row .chev{margin-left:auto;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:15px 17px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.item b{font-size:15px}.item small{color:var(--muted);display:block;margin-top:3px;line-height:1.5;font-size:13px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--field);color:var(--muted)}
+
+/* ===== Formulários ===== */
 .field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.field input,.field select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-.kpi .label{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.kpi .value{font-family:Archivo;font-size:clamp(24px,3vw,32px);font-weight:800;margin:8px 0 4px;letter-spacing:-.02em}
-.kpi .sub{color:var(--muted);font-size:13px;line-height:1.5}
-.pos{color:var(--green2)} .neg{color:var(--red)}
-.section{margin-top:22px}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-.section-head h3{font-family:Archivo;font-size:22px;margin:0;letter-spacing:-.02em}
-.section-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
-.two{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
-.list{display:flex;flex-direction:column;gap:10px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.item b{font-size:15px} .item small{color:var(--muted);display:block;margin-top:3px;line-height:1.5}
-.money{font-family:Archivo;font-weight:800;white-space:nowrap}
-.tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
-form.form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.field label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;outline:none}
+.field input:focus,.field select:focus{border-color:var(--green)}
+form.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;align-items:end}
 form.form .full{grid-column:1/-1}
-.view{display:none} .view.active{display:block}
-.progress{height:8px;background:var(--bg2);border-radius:999px;overflow:hidden;margin-top:10px}
-.progress i{display:block;height:100%;background:#22c55e}
-.rank-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
-.rank-row:last-child{border-bottom:0}
-table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left} th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.table-wrap{overflow:hidden}
-.notice{background:#78350f22;border:1px solid #f59e0b55;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;color:var(--text)}
-footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:28px;text-align:center}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#14532d;color:#fff;padding:12px 16px;border-radius:999px;font-weight:700;z-index:50;display:none;box-shadow:0 10px 30px #0005;max-width:92vw;text-align:center}
-@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr} form.form{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.grid{grid-template-columns:1fr} form.form{grid-template-columns:1fr}.topbar-in{padding:12px}.hero{padding:18px}}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.stat .value{font-size:23px}
+.veh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.veh-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:13px;color:var(--muted)}
+.veh-stats strong{color:var(--ink);font-size:14px}
+
+/* ===== Tabelas ===== */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+tr:last-child td{border-bottom:0}
+.table-scroll{overflow-x:auto}
+.view{display:none}.view.active{display:block}
+footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#0f5132;color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;display:none;box-shadow:0 12px 32px rgba(0,0,0,.28);max-width:92vw;text-align:center}
+
+@media(max-width:1020px){.veh-grid{grid-template-columns:1fr 1fr}.stat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){
+  .kpi-top{grid-template-columns:1fr}
+  .kpi-row3{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  form.form{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  html,body{overflow-x:hidden}
+  .sidebar{left:0;right:0;top:auto;bottom:0;width:auto;height:auto;flex-direction:row;justify-content:space-around;padding:8px 4px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));border-top:1px solid #1d2620;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  .side-logo,.side-spacer,.side-back{display:none}
+  .side-btn{width:auto;flex:1;min-height:56px;border-radius:12px}
+  .side-btn span{font-size:10px}
+  .side-btn svg{width:23px;height:23px}
+  .main{margin-left:0}
+  .wrap{padding:20px 16px 124px}
+  .page-head h1{font-size:24px}
+  .quick{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .quick .btn{min-height:50px;font-size:14px}
+  .quick .btn.primary{grid-column:1/-1}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .pillbox{justify-content:center;padding:4px 10px}
+  .pillbox input,.pillbox select{font-size:16px;max-width:none;width:100%}
+  .filters .btn{min-height:48px}
+  .field input,.field select{font-size:16px;min-height:50px}
+  form.form .btn[type=submit]{min-height:52px;font-size:15px}
+  .item .btn.small{min-height:42px;padding:8px 14px}
+  .report-row{min-height:58px;font-size:15px}
+  .card{padding:18px}
+  .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media(max-width:640px){
+  form.form{grid-template-columns:1fr}
+  .veh-grid{grid-template-columns:1fr}
+  #rankTable th:nth-child(3),#rankTable td:nth-child(3),
+  #rankTable th:nth-child(7),#rankTable td:nth-child(7),
+  #rankTable th:nth-child(9),#rankTable td:nth-child(9){display:none}
+  .kpi .value{font-size:27px}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-in">
-  <div class="brand"><div class="logo">F</div><div><h1>Sistema de Frota</h1><p>Caminhão + carros alugados • inspirado no FrotaOn</p></div></div>
-  <span class="pill">andrewss.site/sistema</span>
-  <a class="btn" href="https://andrewss.site">← Voltar para andrewss.site</a>
-</div></header>
 
+<!-- ===== Sidebar / barra inferior mobile ===== -->
+<nav class="sidebar" aria-label="Navegação do sistema">
+  <div class="side-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></div>
+  <button class="side-btn active" data-view="painel" title="Painel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Painel</span></button>
+  <button class="side-btn" data-view="veiculos" title="Veículos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg><span>Veículos</span></button>
+  <button class="side-btn" data-view="fretes" title="Fretes e receitas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H12"/></svg><span>Fretes</span></button>
+  <button class="side-btn" data-view="abastecimentos" title="Abastecimentos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></svg><span>Abast.</span></button>
+  <button class="side-btn" data-view="despesas" title="Despesas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg><span>Despesas</span></button>
+  <button class="side-btn" data-view="relatorios" title="Relatórios"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg><span>Relat.</span></button>
+  <div class="side-spacer"></div>
+  <a class="side-btn side-back" href="https://andrewss.site" title="Voltar para andrewss.site"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Site</span></a>
+</nav>
+
+<div class="main">
 <main class="wrap">
-  <section class="hero">
-    <h2>Lucro real da frota, sem chute: faturamento − combustível − despesas.</h2>
-    <p>Controle fretes, abastecimentos e despesas por veículo e veja na hora quanto o caminhão e cada carro realmente deixam no mês. Base do seu plano: frete de <strong>R$ 600/dia</strong> e aluguel de <strong>R$ 650/semana por carro</strong>.</p>
-    <div class="hero-actions">
-      <button class="btn" onclick="go('fretes')">+ Lançar frete / receita</button>
-      <button class="btn ghost" onclick="go('abastecimentos')">+ Abastecimento</button>
-      <button class="btn ghost" onclick="go('despesas')">+ Despesa</button>
+  <div class="page-head">
+    <div><h1 id="pageTitle">Dashboard</h1><p id="pageSub">Visão geral da sua frota</p></div>
+    <div class="quick">
+      <button class="btn primary" onclick="go('fretes')"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Novo frete</button>
+      <button class="btn" onclick="go('abastecimentos')">+ Abastecimento</button>
+      <button class="btn" onclick="go('despesas')">+ Despesa</button>
     </div>
-    <div class="urlbox"><span><strong>Endereço deste sistema:</strong> andrewss.site/sistema</span><span><strong>Conexão:</strong> linkado a partir da página inicial em andrewss.site</span></div>
-  </section>
+  </div>
 
   <div class="filters">
-    <div class="field"><label for="month">Mês em análise</label><input type="month" id="month" value="2026-12"></div>
-    <div class="field"><label for="vehicleFilter">Veículo</label><select id="vehicleFilter"><option value="all">Toda a frota</option></select></div>
-    <button class="btn" id="allMonthsBtn" type="button">Ver todos os meses</button>
-    <button class="btn" id="exportBtn" type="button">Baixar relatório (CSV)</button>
+    <div class="pillbox"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><input type="month" id="month" value="2026-12" aria-label="Mês em análise"></div>
+    <div class="pillbox"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg><select id="vehicleFilter" aria-label="Veículo"><option value="all">Toda a frota</option></select></div>
+    <button class="btn ghost" id="allMonthsBtn" type="button">Todos os meses</button>
+    <button class="btn ghost exportCsvBtn" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> Exportar CSV</button>
   </div>
-  <p id="filterLabel" style="color:var(--muted);font-size:13px;margin:0 0 8px"></p>
-
-  <nav class="nav" aria-label="Seções do sistema">
-    <button data-view="painel" class="active">Painel</button>
-    <button data-view="veiculos">Veículos</button>
-    <button data-view="fretes">Fretes &amp; Receitas</button>
-    <button data-view="abastecimentos">Abastecimentos</button>
-    <button data-view="despesas">Despesas</button>
-    <button data-view="relatorios">Ranking &amp; Relatórios</button>
-  </nav>
+  <p id="filterLabel"></p>
 
   <!-- PAINEL -->
   <section id="view-painel" class="view active">
-    <div class="grid" id="kpis"></div>
-    <div class="two section">
-      <div class="card">
-        <div class="section-head"><div><h3>Evolução do lucro</h3><p>Lucro mês a mês com todos os lançamentos cadastrados.</p></div></div>
-        <div id="chart" style="margin-top:14px"></div>
-        <div id="chartLegend" style="display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:8px"></div>
+    <div class="kpi-top">
+      <div class="card kpi kpi-lucro">
+        <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg></div>
+        <div class="label">Lucro no período</div>
+        <div class="value" id="kpiLucroValue">R$ 0,00</div>
+        <div class="sub" id="kpiLucroMargin">Margem: 0%</div>
       </div>
-      <div class="card">
-        <div class="section-head"><div><h3>Ranking rápido</h3><p>Quem mais lucra no período.</p></div></div>
-        <div id="quickRank"></div>
+      <div class="card kpi">
+        <div class="chip chip-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 6.5C16.2 5.2 14.3 4.5 12 4.5c-2.8 0-4.5 1.3-4.5 3.25 0 4.5 9 2.4 9 6.75 0 1.95-1.9 3.25-4.5 3.25-2.4 0-4.3-.8-5.1-2.25"/></svg></div>
+        <div class="label">Faturamento</div>
+        <div class="value v-green" id="kpiFatValue">R$ 0,00</div>
+        <div class="sub" id="kpiFatSub" style="color:var(--muted)">0 receitas no período</div>
       </div>
     </div>
+    <div class="kpi-row3">
+      <div class="card kpi">
+        <div class="chip chip-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></div>
+        <div class="label">Média km/l</div>
+        <div class="value v-green" id="kpiKmlValue">—</div>
+        <div class="sub s-green" id="kpiKmlSub">Descubra seu consumo real</div>
+      </div>
+      <div class="card kpi">
+        <div class="chip chip-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></svg></div>
+        <div class="label">Combustível</div>
+        <div class="value v-amber" id="kpiCombValue">R$ 0,00</div>
+        <div class="sub s-amber" id="kpiCombSub">Controle cada litro gasto</div>
+      </div>
+      <div class="card kpi">
+        <div class="chip chip-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg></div>
+        <div class="label">Despesas</div>
+        <div class="value v-red" id="kpiDespValue">R$ 0,00</div>
+        <div class="sub s-red" id="kpiDespSub">Saiba onde o dinheiro vai</div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div class="card-head">
+        <div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span> Ranking da frota</div>
+        <span class="period" id="rankPeriod"></span>
+      </div>
+      <div id="quickRank"></div>
+    </div>
+
+    <div class="card section">
+      <div class="card-head">
+        <div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg></span> Evolução do lucro</div>
+        <span class="period">Últimos 6 meses</span>
+      </div>
+      <div id="chart" style="margin-top:10px"></div>
+      <div id="chartLegend" style="display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:6px"></div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span> Distribuição de custos</div>
+        <div id="costDist" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></span> Relatórios</div>
+        <button class="report-row" onclick="go('relatorios')"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></span> Relatório mensal <svg class="ic sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="report-row" onclick="go('despesas')"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span> Análise de custos <svg class="ic sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="report-row" onclick="go('relatorios')"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span> Performance de frota <svg class="ic sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="report-row exportCsvBtn"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span> Exportar lançamentos (CSV) <svg class="ic sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </div>
+
     <div class="section">
-      <div class="section-head"><div><h3>Últimos lançamentos</h3><p>Tudo que entrou e saiu, em ordem de data.</p></div><button class="btn small" onclick="clearExamples()">Limpar lançamentos de exemplo</button></div>
-      <div class="notice" style="margin:12px 0">Os lançamentos abaixo começam como <strong>exemplos baseados no seu plano</strong> (frete de R$ 600 e aluguel de R$ 650/semana) para você ver o sistema funcionando. Edite, apague e lance os seus reais pelos formulários. Nesta versão hospedada como página, os lançamentos ficam <strong>somente enquanto a página está aberta</strong> — para ficarem salvos entre acessos, o próximo passo é a versão com servidor, como combinamos para os outros sistemas.</div>
+      <div class="card-head" style="padding:0 2px">
+        <div class="card-title" style="font-size:13px">Últimos lançamentos</div>
+        <button class="btn small ghost" onclick="clearExamples()">Limpar exemplos</button>
+      </div>
       <div class="list" id="recentList"></div>
     </div>
   </section>
 
-  <!-- VEICULOS -->
+  <!-- VEÍCULOS -->
   <section id="view-veiculos" class="view">
-    <div class="section-head"><div><h3>Veículos da frota</h3><p>Caminhão e carros entram aqui. Cada um tem seu lucro separado.</p></div></div>
-    <div class="grid" id="vehicleCards" style="margin-top:14px"></div>
+    <div class="veh-grid" id="vehicleCards" style="margin-top:18px"></div>
     <div class="card section">
-      <h3 style="margin:0;font-family:Archivo">Adicionar veículo</h3>
+      <div class="card-title">Adicionar veículo</div>
       <form class="form" id="vehicleForm">
         <div class="field"><label>Nome / apelido</label><input name="nome" required placeholder="Ex.: Caminhão Baú, Carro 3"></div>
         <div class="field"><label>Tipo</label><select name="tipo"><option value="Caminhão">Caminhão</option><option value="Carro alugado">Carro alugado</option><option value="Carro">Carro</option><option value="Moto">Moto</option><option value="Outro">Outro</option></select></div>
         <div class="field"><label>Placa (opcional)</label><input name="placa" placeholder="ABC-1234"></div>
-        <div class="field full"><label>Observação</label><input name="obs" placeholder="Ex.: coleta em Guarulhos, aluguel semanal..."></div>
+        <div class="field full"><label>Observação</label><input name="obs" placeholder="Ex.: coleta da meia-noite, aluguel semanal..."></div>
         <button class="btn primary" type="submit">Adicionar veículo</button>
       </form>
     </div>
@@ -156,79 +312,94 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:28px;text-al
 
   <!-- FRETES -->
   <section id="view-fretes" class="view">
-    <div class="section-head"><div><h3>Fretes &amp; receitas</h3><p>Frete do caminhão e aluguel dos carros entram como receita do veículo.</p></div></div>
-    <div class="card" style="margin-top:14px"><form class="form" id="freteForm">
-      <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
-      <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
-      <div class="field"><label>Valor (R$)</label><input type="number" name="valor" step="0.01" min="0" required placeholder="600"></div>
-      <div class="field"><label>Origem / descrição</label><input name="origem" required placeholder="Guarulhos ou Aluguel semanal"></div>
-      <div class="field"><label>Destino</label><input name="destino" placeholder="São Paulo"></div>
-      <div class="field"><label>Km do trajeto</label><input type="number" name="km" step="0.1" min="0" placeholder="45"></div>
-      <button class="btn primary" type="submit">Lançar receita</button>
-    </form></div>
-    <div class="list" id="freteList" style="margin-top:14px"></div>
+    <div class="card" style="margin-top:18px">
+      <div class="card-title">Lançar frete / receita</div>
+      <form class="form" id="freteForm">
+        <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
+        <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
+        <div class="field"><label>Valor (R$)</label><input type="number" name="valor" step="0.01" min="0" inputmode="decimal" required placeholder="600"></div>
+        <div class="field"><label>Origem / descrição</label><input name="origem" required placeholder="Coleta ou Aluguel semanal"></div>
+        <div class="field"><label>Destino</label><input name="destino" placeholder="São Paulo"></div>
+        <div class="field"><label>Km do trajeto</label><input type="number" name="km" step="0.1" min="0" inputmode="decimal" placeholder="45"></div>
+        <button class="btn primary" type="submit">Lançar receita</button>
+      </form>
+    </div>
+    <div class="list" id="freteList"></div>
   </section>
 
   <!-- ABASTECIMENTOS -->
   <section id="view-abastecimentos" class="view">
-    <div class="section-head"><div><h3>Abastecimentos</h3><p>Diesel, ARLA, gasolina ou etanol — com preço por litro e média de consumo.</p></div></div>
-    <div class="grid" id="fuelKpis" style="margin-top:14px"></div>
-    <div class="card" style="margin-top:12px"><form class="form" id="fuelForm">
-      <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
-      <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
-      <div class="field"><label>Combustível</label><select name="tipo"><option>Diesel</option><option>ARLA</option><option>Gasolina</option><option>Etanol</option></select></div>
-      <div class="field"><label>Litros</label><input type="number" name="litros" step="0.01" min="0" required placeholder="80"></div>
-      <div class="field"><label>Valor total (R$)</label><input type="number" name="valor" step="0.01" min="0" required placeholder="480"></div>
-      <div class="field"><label>Km atual (opcional)</label><input type="number" name="kmAtual" step="1" min="0" placeholder="350000"></div>
-      <button class="btn primary" type="submit">Lançar abastecimento</button>
-    </form></div>
-    <div class="list" id="fuelList" style="margin-top:14px"></div>
+    <div class="stat-grid" id="fuelKpis"></div>
+    <div class="card section">
+      <div class="card-title">Lançar abastecimento</div>
+      <form class="form" id="fuelForm">
+        <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
+        <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
+        <div class="field"><label>Combustível</label><select name="tipo"><option>Diesel</option><option>ARLA</option><option>Gasolina</option><option>Etanol</option></select></div>
+        <div class="field"><label>Litros</label><input type="number" name="litros" step="0.01" min="0" inputmode="decimal" required placeholder="80"></div>
+        <div class="field"><label>Valor total (R$)</label><input type="number" name="valor" step="0.01" min="0" inputmode="decimal" required placeholder="480"></div>
+        <div class="field"><label>Km atual (opcional)</label><input type="number" name="kmAtual" step="1" min="0" inputmode="numeric" placeholder="350000"></div>
+        <button class="btn primary" type="submit">Lançar abastecimento</button>
+      </form>
+    </div>
+    <div class="list" id="fuelList"></div>
   </section>
 
   <!-- DESPESAS -->
   <section id="view-despesas" class="view">
-    <div class="section-head"><div><h3>Despesas</h3><p>Manutenção, pedágio, seguro, documento, pneus e tudo que sai do caixa.</p></div></div>
-    <div class="card" style="margin-top:14px"><form class="form" id="expenseForm">
-      <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
-      <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
-      <div class="field"><label>Valor (R$)</label><input type="number" name="valor" step="0.01" min="0" required></div>
-      <div class="field"><label>Categoria</label><select name="categoria"><option>Manutenção</option><option>Pedágio</option><option>Seguro</option><option>Documento / IPVA</option><option>Pneus</option><option>Estacionamento</option><option>Alimentação na rota</option><option>Outros</option></select></div>
-      <div class="field full"><label>Descrição</label><input name="descricao" required placeholder="Ex.: troca de óleo, pedágio..."></div>
-      <button class="btn primary" type="submit">Lançar despesa</button>
-    </form></div>
-    <div id="expenseByCat" style="margin-top:14px"></div>
-    <div class="list" id="expenseList" style="margin-top:14px"></div>
+    <div class="card" style="margin-top:18px">
+      <div class="card-title">Lançar despesa</div>
+      <form class="form" id="expenseForm">
+        <div class="field"><label>Veículo</label><select name="vehicleId" class="vehicleSelect" required></select></div>
+        <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
+        <div class="field"><label>Valor (R$)</label><input type="number" name="valor" step="0.01" min="0" inputmode="decimal" required></div>
+        <div class="field"><label>Categoria</label><select name="categoria"><option>Manutenção</option><option>Pedágio</option><option>Seguro</option><option>Documento / IPVA</option><option>Pneus</option><option>Estacionamento</option><option>Alimentação na rota</option><option>Outros</option></select></div>
+        <div class="field full"><label>Descrição</label><input name="descricao" required placeholder="Ex.: troca de óleo, pedágio..."></div>
+        <button class="btn primary" type="submit">Lançar despesa</button>
+      </form>
+    </div>
+    <div id="expenseByCat" style="margin-top:16px"></div>
+    <div class="list" id="expenseList"></div>
   </section>
 
-  <!-- RELATORIOS -->
+  <!-- RELATÓRIOS -->
   <section id="view-relatorios" class="view">
-    <div class="section-head"><div><h3>Ranking por veículo</h3><p>Lucro, margem, km rodados e consumo no período selecionado.</p></div></div>
-    <div class="card table-wrap" style="margin-top:14px"><div id="rankTable"></div></div>
-    <div class="card section"><h3 style="margin:0 0 10px;font-family:Archivo">Evolução mensal — toda a frota</h3><div id="monthlyTable"></div></div>
-    <div class="card section"><h3 style="margin:0 0 8px;font-family:Archivo">Como a conta fecha</h3><p style="color:var(--muted);line-height:1.7;margin:0">Faturamento é a soma de fretes e aluguéis. Combustível é a soma dos abastecimentos. Despesas são os demais custos por veículo. <strong style="color:var(--text)">Lucro = faturamento − combustível − despesas</strong>. Margem = lucro ÷ faturamento. R$/km = faturamento ÷ km dos fretes. Média km/l = km dos fretes ÷ litros de combustível no período (diesel/gasolina/etanol). ARLA é contabilizado no custo, mas não entra na média de consumo.</p></div>
+    <div class="card" style="margin-top:18px">
+      <div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span> Ranking por veículo</div>
+      <div class="table-scroll"><div id="rankTable" style="margin-top:8px"></div></div>
+    </div>
+    <div class="card section">
+      <div class="card-title">Evolução mensal — toda a frota</div>
+      <div id="monthlyTable" style="margin-top:8px"></div>
+    </div>
+    <div class="card section">
+      <div class="card-title">Como a conta fecha</div>
+      <p style="color:var(--muted);line-height:1.7;margin:10px 0 0;font-size:14px">Faturamento é a soma de fretes e aluguéis. Combustível é a soma dos abastecimentos. Despesas são os demais custos por veículo. <strong style="color:var(--ink)">Lucro = faturamento − combustível − despesas</strong>. Margem = lucro ÷ faturamento. R$/km = faturamento ÷ km dos fretes. Média km/l = km dos fretes ÷ litros no período (diesel/gasolina/etanol). O ARLA entra no custo, mas não na média de consumo.</p>
+    </div>
   </section>
 
-  <footer>Sistema de Frota • Parte do seu painel em <a href="https://andrewss.site">andrewss.site</a> • Endereço deste sistema: <strong>andrewss.site/sistema</strong><br>Para publicar neste endereço, este arquivo vai para a pasta <strong>sistema/</strong> do repositório do site (vira <em>sistema/index.html</em> no GitHub Pages).</footer>
+  <footer>Sistema de Frota • andrewss.site/sistema<br>Os lançamentos começam como exemplos do seu plano (frete de R$ 600/dia e aluguel de R$ 650/semana) e valem enquanto esta página está aberta — a versão com servidor vai salvá-los entre acessos.</footer>
 </main>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
 var state = {
   showAllMonths:false,
   vehicles:[
-    {id:'v1', nome:'Caminhão Baú', tipo:'Caminhão', placa:'', obs:'Coleta em Guarulhos • frete base R$ 600/dia'},
+    {id:'v1', nome:'Caminhão Baú', tipo:'Caminhão', placa:'', obs:'Coleta da meia-noite • frete base R$ 600/dia'},
     {id:'v2', nome:'Carro 1 — Alugado', tipo:'Carro alugado', placa:'', obs:'Aluguel R$ 650/semana'},
     {id:'v3', nome:'Carro 2 — Alugado', tipo:'Carro alugado', placa:'', obs:'Aluguel R$ 650/semana'}
   ],
   fretes:[
-    {id:'f1',vehicleId:'v1',data:'2026-09-10',origem:'Guarulhos',destino:'São Paulo',km:90,valor:1200,ex:true},
-    {id:'f2',vehicleId:'v1',data:'2026-10-12',origem:'Guarulhos',destino:'Campinas',km:180,valor:2400,ex:true},
-    {id:'f3',vehicleId:'v1',data:'2026-11-09',origem:'Guarulhos',destino:'São Paulo',km:270,valor:3600,ex:true},
-    {id:'f4',vehicleId:'v1',data:'2026-12-01',origem:'Guarulhos',destino:'São Paulo',km:45,valor:600,ex:true},
-    {id:'f5',vehicleId:'v1',data:'2026-12-02',origem:'Guarulhos',destino:'Osasco',km:62,valor:600,ex:true},
-    {id:'f6',vehicleId:'v1',data:'2026-12-03',origem:'Guarulhos',destino:'São Paulo',km:48,valor:600,ex:true},
-    {id:'f7',vehicleId:'v1',data:'2026-12-04',origem:'Guarulhos',destino:'Guarulhos',km:30,valor:600,ex:true},
-    {id:'f8',vehicleId:'v1',data:'2026-12-05',origem:'Guarulhos',destino:'São Paulo',km:52,valor:600,ex:true},
+    {id:'f1',vehicleId:'v1',data:'2026-09-10',origem:'Coleta',destino:'São Paulo',km:90,valor:1200,ex:true},
+    {id:'f2',vehicleId:'v1',data:'2026-10-12',origem:'Coleta',destino:'Campinas',km:180,valor:2400,ex:true},
+    {id:'f3',vehicleId:'v1',data:'2026-11-09',origem:'Coleta',destino:'São Paulo',km:270,valor:3600,ex:true},
+    {id:'f4',vehicleId:'v1',data:'2026-12-01',origem:'Coleta',destino:'São Paulo',km:45,valor:600,ex:true},
+    {id:'f5',vehicleId:'v1',data:'2026-12-02',origem:'Coleta',destino:'Osasco',km:62,valor:600,ex:true},
+    {id:'f6',vehicleId:'v1',data:'2026-12-03',origem:'Coleta',destino:'São Paulo',km:48,valor:600,ex:true},
+    {id:'f7',vehicleId:'v1',data:'2026-12-04',origem:'Coleta',destino:'Entrega local',km:30,valor:600,ex:true},
+    {id:'f8',vehicleId:'v1',data:'2026-12-05',origem:'Coleta',destino:'São Paulo',km:52,valor:600,ex:true},
     {id:'f9',vehicleId:'v2',data:'2026-12-07',origem:'Aluguel semanal',destino:'',km:0,valor:650,ex:true},
     {id:'f10',vehicleId:'v3',data:'2026-12-07',origem:'Aluguel semanal',destino:'',km:0,valor:650,ex:true}
   ],
@@ -255,6 +426,7 @@ function fmtN(n,d){ return (Number(n)||0).toLocaleString('pt-BR',{minimumFractio
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function vName(id){ var v=state.vehicles.find(function(x){return x.id===id}); return v?v.nome:'Veículo removido'; }
 function monthOf(){ return document.getElementById('month').value; }
+function monthLabel(){ var m=monthOf().split('-'); return m.length===2 ? (m[1]+'/'+m[0]) : monthOf(); }
 function inPeriod(dateStr){ if(state.showAllMonths) return true; return dateStr && dateStr.slice(0,7)===monthOf(); }
 function vehicleOk(id){ var f=document.getElementById('vehicleFilter').value; return f==='all'||f===id; }
 function filtered(arr){ return arr.filter(function(x){ return inPeriod(x.data)&&vehicleOk(x.vehicleId); }); }
@@ -268,38 +440,57 @@ function statsFor(vid){
   return {fat:fat,comb:comb,desp:desp,lucro:fat-comb-desp,margem:fat?((fat-comb-desp)/fat*100):0,km:km,litros:litros,litrosTotal:litrosTotal,kml:litros?(km/litros):0,rkm:km?(fat/km):0};
 }
 function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(function(){t.style.display='none'},2600); }
+var TITLES={
+  painel:['Dashboard','Visão geral da sua frota'],
+  veiculos:['Veículos','Caminhão e carros da operação'],
+  fretes:['Fretes & Receitas','Fretes do caminhão e aluguéis dos carros'],
+  abastecimentos:['Abastecimentos','Diesel, ARLA e consumo por veículo'],
+  despesas:['Despesas','Para onde o dinheiro está indo'],
+  relatorios:['Relatórios','Ranking, evolução e performance da frota']
+};
 function go(view){
-  document.querySelectorAll('.nav button').forEach(function(b){ b.classList.toggle('active', b.dataset.view===view); });
+  document.querySelectorAll('.side-btn[data-view]').forEach(function(b){ b.classList.toggle('active', b.dataset.view===view); });
   document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
   document.getElementById('view-'+view).classList.add('active');
-  window.scrollTo({top: document.querySelector('.nav').offsetTop-70, behavior:'smooth'});
+  var t=TITLES[view]||TITLES.painel;
+  document.getElementById('pageTitle').textContent=t[0];
+  document.getElementById('pageSub').textContent=t[1];
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-document.querySelectorAll('.nav button').forEach(function(b){ b.addEventListener('click',function(){ go(b.dataset.view); }); });
+document.querySelectorAll('.side-btn[data-view]').forEach(function(b){ b.addEventListener('click',function(){ go(b.dataset.view); }); });
 function delItem(kind,id){ state[kind]=state[kind].filter(function(x){return x.id!==id}); renderAll(); toast('Lançamento removido.'); }
 function clearExamples(){
   ['fretes','abastecimentos','despesas'].forEach(function(k){ state[k]=state[k].filter(function(x){return !x.ex}); });
   renderAll(); toast('Exemplos limpos. Lance seus dados reais.');
 }
 function renderAll(){
-  // selects
   var vf=document.getElementById('vehicleFilter'); var cur=vf.value||'all';
   vf.innerHTML='<option value="all">Toda a frota</option>'+state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(v.nome)+'</option>'}).join('');
-  vf.value = state.vehicles.some(function(v){return v.id===cur})||cur==='all' ? cur : 'all';
-  document.querySelectorAll('.vehicleSelect').forEach(function(s){ s.innerHTML=state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(v.nome)+'</option>'}).join(''); });
-  document.getElementById('filterLabel').textContent = state.showAllMonths ? 'Mostrando todos os meses.' : ('Mostrando: '+monthOf().split('-').reverse().join('/')+' • Use o seletor para trocar o mês.');
+  vf.value = (state.vehicles.some(function(v){return v.id===cur})||cur==='all') ? cur : 'all';
+  document.querySelectorAll('.vehicleSelect').forEach(function(s){ var sv=s.value; s.innerHTML=state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(v.nome)+'</option>'}).join(''); if(state.vehicles.some(function(v){return v.id===sv})) s.value=sv; });
+  document.getElementById('filterLabel').textContent = state.showAllMonths ? 'Mostrando todos os meses.' : ('Mostrando: '+monthLabel()+' • troque o mês no seletor acima.');
+  document.getElementById('rankPeriod').textContent = state.showAllMonths ? 'Todos os meses' : monthLabel();
 
   var fat=sums(state.fretes), comb=sums(state.abastecimentos), desp=sums(state.despesas), lucro=fat-comb-desp;
-  var kmTotal=filtered(state.fretes).reduce(function(s,x){return s+(x.km||0)},0);
-  var litrosTotal=filtered(state.abastecimentos).filter(function(x){return x.tipo!=='ARLA'}).reduce(function(s,x){return s+(x.litros||0)},0); var litrosArla=filtered(state.abastecimentos).filter(function(x){return x.tipo==='ARLA'}).reduce(function(s,x){return s+(x.litros||0)},0);
+  var fFr=filtered(state.fretes), fAb=filtered(state.abastecimentos), fDe=filtered(state.despesas);
+  var kmTotal=fFr.reduce(function(s,x){return s+(x.km||0)},0);
+  var litrosTotal=fAb.filter(function(x){return x.tipo!=='ARLA'}).reduce(function(s,x){return s+(x.litros||0)},0);
+  var litrosArla=fAb.filter(function(x){return x.tipo==='ARLA'}).reduce(function(s,x){return s+(x.litros||0)},0);
   var margem=fat?(lucro/fat*100):0;
-  document.getElementById('kpis').innerHTML=[
-    ['Faturamento',fmt(fat),filtered(state.fretes).length+' receitas no período'],
-    ['Combustível',fmt(comb),fmtN(litrosTotal,1)+' L de combustível'+(litrosArla?' + '+fmtN(litrosArla,1)+' L de ARLA':'')+' • '+(fat?fmtN(comb/fat*100,1)+'% do faturamento':'—')],
-    ['Despesas',fmt(desp),filtered(state.despesas).length+' despesas no período'],
-    ['Lucro líquido',fmt(lucro),'Margem de '+fmtN(margem,1)+'% • '+fmtN(kmTotal,0)+' km rodados']
-  ].map(function(k,i){ return '<div class="card kpi"><div class="label">'+k[0]+'</div><div class="value '+(i===3?(lucro>=0?'pos':'neg'):'')+'">'+k[1]+'</div><div class="sub">'+k[2]+'</div></div>'; }).join('');
+  var kml=litrosTotal?(kmTotal/litrosTotal):0;
 
-  // chart: last 6 months from all data
+  document.getElementById('kpiLucroValue').textContent=fmt(lucro);
+  document.getElementById('kpiLucroMargin').textContent='Margem: '+fmtN(margem,1)+'%';
+  document.getElementById('kpiFatValue').textContent=fmt(fat);
+  document.getElementById('kpiFatSub').textContent=fFr.length+(fFr.length===1?' receita':' receitas')+' no período';
+  document.getElementById('kpiKmlValue').textContent=kml?fmtN(kml,2):'—';
+  document.getElementById('kpiKmlSub').textContent=kml?('Base: '+fmtN(kmTotal,0)+' km • '+fmtN(litrosTotal,1)+' L'):'Descubra seu consumo real';
+  document.getElementById('kpiCombValue').textContent=fmt(comb);
+  document.getElementById('kpiCombSub').textContent='Controle cada litro gasto'+(litrosTotal?' • '+fmtN(litrosTotal,1)+' L':'')+(litrosArla?' + '+fmtN(litrosArla,1)+' L ARLA':'');
+  document.getElementById('kpiDespValue').textContent=fmt(desp);
+  document.getElementById('kpiDespSub').textContent='Saiba onde o dinheiro vai'+(fDe.length?' • '+fDe.length+(fDe.length===1?' despesa':' despesas'):'');
+
+  // gráfico: últimos 6 meses
   var months=[]; var base=new Date(2026,11,1);
   for(var i=5;i>=0;i--){ var d=new Date(base.getFullYear(),base.getMonth()-i,1); var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); var lab=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
     var f=state.fretes.filter(function(x){return x.data.slice(0,7)===key}).reduce(function(s,x){return s+x.valor},0);
@@ -309,75 +500,86 @@ function renderAll(){
   }
   var max=Math.max.apply(null, months.map(function(m){return Math.max(m.lucro,m.fat,1)}));
   var W=640,H=190,bw=64,gap=(W-bw*months.length)/(months.length+1);
-  var bars=months.map(function(m,idx){ var x=gap+idx*(bw+gap); var h=Math.max(4,m.lucro/max*120); var hf=Math.max(4,m.fat/max*120);
-    return '<rect x="'+x+'" y="'+(150-hf)+'" width="'+bw+'" height="'+hf+'" rx="8" fill="#38bdf8" opacity="0.35"></rect><rect x="'+(x+10)+'" y="'+(150-h)+'" width="'+(bw-20)+'" height="'+h+'" rx="8" fill="#22c55e"></rect><text x="'+(x+bw/2)+'" y="172" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.7">'+m.lab+'</text><text x="'+(x+bw/2)+'" y="'+(140-h)+'" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">'+fmt(m.lucro)+'</text>'; }).join('');
-  document.getElementById('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Gráfico de evolução do lucro"><line x1="0" y1="150" x2="'+W+'" y2="150" stroke="currentColor" opacity="0.2"/>'+bars+'</svg>';
-  document.getElementById('chartLegend').innerHTML='<span>■ Verde: lucro</span><span>■ Azul claro: faturamento</span><span>Meta do plano: caminhão R$ 15.600/mês + carros R$ 5.200/mês = R$ 20.800 brutos</span>';
+  var bars=months.map(function(m,idx){ var x=gap+idx*(bw+gap); var h=Math.max(4,Math.max(0,m.lucro)/max*120); var hf=Math.max(4,m.fat/max*120);
+    return '<rect x="'+x+'" y="'+(150-hf)+'" width="'+bw+'" height="'+hf+'" rx="8" fill="#0da678" opacity="0.22"></rect><rect x="'+(x+10)+'" y="'+(150-h)+'" width="'+(bw-20)+'" height="'+h+'" rx="8" fill="#0da678"></rect><text x="'+(x+bw/2)+'" y="172" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.65">'+m.lab+'</text><text x="'+(x+bw/2)+'" y="'+(138-h)+'" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">'+fmt(m.lucro)+'</text>'; }).join('');
+  document.getElementById('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Gráfico de evolução do lucro"><line x1="0" y1="150" x2="'+W+'" y2="150" stroke="currentColor" opacity="0.15"/>'+bars+'</svg>';
+  document.getElementById('chartLegend').innerHTML='<span>■ Verde: lucro</span><span style="opacity:.75">■ Verde claro: faturamento</span><span>Meta do plano: R$ 20.800 brutos/mês (caminhão + carros)</span>';
 
   // ranking
   var rank=state.vehicles.map(function(v){ return Object.assign({v:v},statsFor(v.id)); }).sort(function(a,b){return b.lucro-a.lucro});
-  document.getElementById('quickRank').innerHTML = rank.length? rank.map(function(r,i){ var pct=r.fat?Math.max(0,r.lucro/r.fat*100):0; return '<div class="rank-row"><div><strong>'+(i+1)+'. '+esc(r.v.nome)+'</strong><div style="color:var(--muted);font-size:13px">Margem '+fmtN(r.margem,1)+'% • '+fmtN(r.km,0)+' km • '+(r.kml?fmtN(r.kml,2)+' km/l':'sem média ainda')+'</div><div class="progress"><i style="width:'+Math.min(100,pct)+'%"></i></div></div><div class="money '+(r.lucro>=0?'pos':'neg')+'">'+fmt(r.lucro)+'</div></div>'; }).join('') : '<p style="color:var(--muted)">Nenhum veículo cadastrado.</p>';
+  document.getElementById('quickRank').innerHTML = rank.length? rank.map(function(r,i){ var pct=r.fat?Math.max(0,r.lucro/r.fat*100):0; return '<div class="rank-row"><div><div class="rank-name"><span class="rank-num'+(i===0?' first':'')+'">'+(i+1)+'</span>'+esc(r.v.nome)+'</div><div class="rank-meta">Margem '+fmtN(r.margem,1)+'% • '+fmtN(r.km,0)+' km • '+(r.kml?fmtN(r.kml,2)+' km/l':'sem média ainda')+'</div></div><div class="money '+(r.lucro>=0?'pos':'neg')+'">'+fmt(r.lucro)+'</div><div class="progress"><i style="width:'+Math.min(100,pct)+'%"></i></div></div>'; }).join('') : '<div class="empty"><b>Qual veículo gera mais lucro?</b><p>Cadastre seus veículos e lance fretes para descobrir quais são mais rentáveis na sua frota.</p></div>';
 
-  // recent
+  // distribuição de custos
+  if(fat>0){
+    var pComb=comb/fat*100, pDesp=desp/fat*100, pLucro=Math.max(0,lucro)/fat*100;
+    document.getElementById('costDist').innerHTML=
+      '<div class="dist-row"><div class="dist-top"><strong>Combustível</strong><span>'+fmt(comb)+' • '+fmtN(pComb,1)+'%</span></div><div class="progress"><i class="amber" style="width:'+Math.min(100,pComb)+'%"></i></div></div>'+
+      '<div class="dist-row"><div class="dist-top"><strong>Despesas</strong><span>'+fmt(desp)+' • '+fmtN(pDesp,1)+'%</span></div><div class="progress"><i class="red" style="width:'+Math.min(100,pDesp)+'%"></i></div></div>'+
+      '<div class="dist-row"><div class="dist-top"><strong>Lucro</strong><span>'+fmt(lucro)+' • '+fmtN(pLucro,1)+'%</span></div><div class="progress"><i style="width:'+Math.min(100,pLucro)+'%"></i></div></div>'+
+      '<p style="color:var(--muted);font-size:13px;margin:10px 0 0">Percentuais sobre o faturamento do período.</p>';
+  } else {
+    document.getElementById('costDist').innerHTML='<div class="empty"><b>Veja para onde vai cada real.</b><p>Registre sua operação e veja a distribuição real entre combustível, despesas e lucro.</p></div>';
+  }
+
+  // últimos lançamentos
   var recent=[]
-    .concat(filtered(state.fretes).map(function(x){return {data:x.data,tipo:'Receita',titulo:(x.origem+(x.destino?' → '+x.destino:'')),sub:vName(x.vehicleId),valor:x.valor,pos:true}}))
-    .concat(filtered(state.abastecimentos).map(function(x){return {data:x.data,tipo:x.tipo,titulo:x.tipo+' — '+fmtN(x.litros,1)+' L',sub:vName(x.vehicleId)+' • '+fmt(x.litros?x.valor/x.litros:0)+'/L',valor:-x.valor,pos:false}}))
-    .concat(filtered(state.despesas).map(function(x){return {data:x.data,tipo:x.categoria,titulo:x.descricao,sub:vName(x.vehicleId),valor:-x.valor,pos:false}}))
+    .concat(fFr.map(function(x){return {data:x.data,tipo:'Receita',titulo:(x.origem+(x.destino?' → '+x.destino:'')),sub:vName(x.vehicleId),valor:x.valor,pos:true}}))
+    .concat(fAb.map(function(x){return {data:x.data,tipo:x.tipo,titulo:x.tipo+' — '+fmtN(x.litros,1)+' L',sub:vName(x.vehicleId)+' • '+fmt(x.litros?x.valor/x.litros:0)+'/L',valor:-x.valor,pos:false}}))
+    .concat(fDe.map(function(x){return {data:x.data,tipo:x.categoria,titulo:x.descricao,sub:vName(x.vehicleId),valor:-x.valor,pos:false}}))
     .sort(function(a,b){return b.data.localeCompare(a.data)}).slice(0,12);
-  document.getElementById('recentList').innerHTML = recent.length? recent.map(function(r){ return '<div class="item"><div><b>'+esc(r.titulo)+'</b><small>'+r.data.split('-').reverse().join('/')+' • '+esc(r.sub)+'</small></div><div style="text-align:right"><span class="tag">'+esc(r.tipo)+'</span><div class="money '+(r.pos?'pos':'neg')+'" style="margin-top:6px">'+(r.pos?'+':'−')+' '+fmt(Math.abs(r.valor)).replace('-','')+'</div></div></div>'; }).join('') : '<div class="card">Nenhum lançamento neste período. Lance o primeiro frete, abastecimento ou despesa.</div>';
+  document.getElementById('recentList').innerHTML = recent.length? recent.map(function(r){ return '<div class="item"><div><b>'+esc(r.titulo)+'</b><small>'+r.data.split('-').reverse().join('/')+' • '+esc(r.sub)+'</small></div><div style="text-align:right"><span class="tag">'+esc(r.tipo)+'</span><div class="money '+(r.pos?'pos':'neg')+'" style="margin-top:6px">'+(r.pos?'+':'−')+' '+fmt(Math.abs(r.valor))+'</div></div></div>'; }).join('') : '<div class="card">Nenhum lançamento neste período. Lance o primeiro frete, abastecimento ou despesa.</div>';
 
-  // vehicles cards
-  document.getElementById('vehicleCards').innerHTML = state.vehicles.map(function(v){ var s=statsFor(v.id); return '<div class="card"><span class="tag">'+esc(v.tipo)+'</span><h3 style="font-family:Archivo;margin:10px 0 4px">'+esc(v.nome)+'</h3><p style="color:var(--muted);margin:0 0 12px;font-size:13px;line-height:1.6">'+(v.placa?('Placa: '+esc(v.placa)+' • '):'')+esc(v.obs||'')+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px"><div>Faturamento<br><strong>'+fmt(s.fat)+'</strong></div><div>Lucro<br><strong class="'+(s.lucro>=0?'pos':'neg')+'">'+fmt(s.lucro)+'</strong></div><div>Km<br><strong>'+fmtN(s.km,0)+'</strong></div><div>Média<br><strong>'+(s.kml?fmtN(s.kml,2)+' km/l':'—')+'</strong></div></div><button class="btn small danger" style="margin-top:12px" onclick="removeVehicle(\''+v.id+'\')">Remover veículo</button></div>'; }).join('');
+  // veículos
+  document.getElementById('vehicleCards').innerHTML = state.vehicles.map(function(v){ var s=statsFor(v.id); return '<div class="card"><span class="tag">'+esc(v.tipo)+'</span><h3 style="margin:12px 0 4px;font-size:18px;letter-spacing:-.01em">'+esc(v.nome)+'</h3><p style="color:var(--muted);margin:0 0 14px;font-size:13px;line-height:1.6">'+(v.placa?('Placa: '+esc(v.placa)+' • '):'')+esc(v.obs||'')+'</p><div class="veh-stats"><div>Faturamento<br><strong>'+fmt(s.fat)+'</strong></div><div>Lucro<br><strong class="'+(s.lucro>=0?'pos':'neg')+'">'+fmt(s.lucro)+'</strong></div><div>Km<br><strong>'+fmtN(s.km,0)+'</strong></div><div>Média<br><strong>'+(s.kml?fmtN(s.kml,2)+' km/l':'—')+'</strong></div></div><button class="btn small danger" style="margin-top:14px" onclick="removeVehicle(\''+v.id+'\')">Remover veículo</button></div>'; }).join('');
 
-  // fretes list
-  var fl=filtered(state.fretes).slice().sort(function(a,b){return b.data.localeCompare(a.data)});
-  document.getElementById('freteList').innerHTML = fl.length? fl.map(function(x){ return '<div class="item"><div><b>'+esc(x.origem)+(x.destino?' → '+esc(x.destino):'')+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+(x.km?' • '+fmtN(x.km,0)+' km • '+(x.km?fmt(x.valor/x.km)+'/km':''):'')+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money pos">'+fmt(x.valor)+'</div><button class="btn small danger" onclick="delItem(\'fretes\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhuma receita neste período.</div>';
+  // fretes
+  var fl=fFr.slice().sort(function(a,b){return b.data.localeCompare(a.data)});
+  document.getElementById('freteList').innerHTML = fl.length? fl.map(function(x){ return '<div class="item"><div><b>'+esc(x.origem)+(x.destino?' → '+esc(x.destino):'')+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+(x.km?' • '+fmtN(x.km,0)+' km • '+fmt(x.valor/x.km)+'/km':'')+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money pos">'+fmt(x.valor)+'</div><button class="btn small danger" style="margin-top:6px" onclick="delItem(\'fretes\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhuma receita neste período.</div>';
 
-  // fuel
-  var al=filtered(state.abastecimentos).slice().sort(function(a,b){return b.data.localeCompare(a.data)});
+  // abastecimentos
+  var al=fAb.slice().sort(function(a,b){return b.data.localeCompare(a.data)});
   var precoMed = litrosTotal? (comb/litrosTotal):0;
   document.getElementById('fuelKpis').innerHTML=[
     ['Total em combustível',fmt(comb),al.length+' abastecimentos'],
-    ['Litros de combustível',fmtN(litrosTotal,1)+' L','Diesel/gasolina/etanol — ARLA não entra na média km/l'+(litrosArla?' • ARLA: '+fmtN(litrosArla,1)+' L':'')],
-    ['Preço médio',precoMed?fmt(precoMed)+'/L':'—','Custo total ÷ litros de combustível (ARLA fora da média km/l)'],
+    ['Litros de combustível',fmtN(litrosTotal,1)+' L','Diesel/gasolina/etanol'+(litrosArla?' • ARLA: '+fmtN(litrosArla,1)+' L':'')],
+    ['Preço médio',precoMed?fmt(precoMed)+'/L':'—','Custo total ÷ litros (sem ARLA)'],
     ['% do faturamento',fat?fmtN(comb/fat*100,1)+'%':'—','Quanto o combustível come da receita']
-  ].map(function(k){return '<div class="card kpi"><div class="label">'+k[0]+'</div><div class="value" style="font-size:24px">'+k[1]+'</div><div class="sub">'+k[2]+'</div></div>'}).join('');
-  document.getElementById('fuelList').innerHTML = al.length? al.map(function(x){ return '<div class="item"><div><b>'+esc(x.tipo)+' — '+fmtN(x.litros,2)+' L</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+fmt(x.litros?x.valor/x.litros:0)+'/L'+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money">'+fmt(x.valor)+'</div><button class="btn small danger" onclick="delItem(\'abastecimentos\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhum abastecimento neste período.</div>';
+  ].map(function(k){return '<div class="card kpi stat"><div class="label">'+k[0]+'</div><div class="value">'+k[1]+'</div><div class="sub" style="color:var(--muted)">'+k[2]+'</div></div>'}).join('');
+  document.getElementById('fuelList').innerHTML = al.length? al.map(function(x){ return '<div class="item"><div><b>'+esc(x.tipo)+' — '+fmtN(x.litros,2)+' L</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+fmt(x.litros?x.valor/x.litros:0)+'/L'+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money">'+fmt(x.valor)+'</div><button class="btn small danger" style="margin-top:6px" onclick="delItem(\'abastecimentos\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhum abastecimento neste período.</div>';
 
-  // expenses
-  var el=filtered(state.despesas).slice().sort(function(a,b){return b.data.localeCompare(a.data)});
-  var byCat={}; filtered(state.despesas).forEach(function(x){ byCat[x.categoria]=(byCat[x.categoria]||0)+x.valor; });
-  var catHtml=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a]}).map(function(c){ var pct=desp?(byCat[c]/desp*100):0; return '<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(c)+'</strong><strong>'+fmt(byCat[c])+' <span style="color:var(--muted);font-weight:400">('+fmtN(pct,1)+'%)</span></strong></div><div class="progress"><i style="width:'+pct+'%;background:#f59e0b"></i></div></div>'; }).join('');
-  document.getElementById('expenseByCat').innerHTML = catHtml? '<h3 style="font-family:Archivo">Despesas por categoria</h3>'+catHtml : '';
-  document.getElementById('expenseList').innerHTML = el.length? el.map(function(x){ return '<div class="item"><div><b>'+esc(x.descricao)+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+esc(x.categoria)+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money neg">'+fmt(x.valor)+'</div><button class="btn small danger" onclick="delItem(\'despesas\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhuma despesa neste período.</div>';
+  // despesas
+  var el=fDe.slice().sort(function(a,b){return b.data.localeCompare(a.data)});
+  var byCat={}; fDe.forEach(function(x){ byCat[x.categoria]=(byCat[x.categoria]||0)+x.valor; });
+  var catHtml=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a]}).map(function(c){ var pct=desp?(byCat[c]/desp*100):0; return '<div class="card" style="margin-bottom:10px;padding:16px 18px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><strong>'+esc(c)+'</strong><strong>'+fmt(byCat[c])+' <span style="color:var(--muted);font-weight:400">('+fmtN(pct,1)+'%)</span></strong></div><div class="progress"><i class="amber" style="width:'+pct+'%"></i></div></div>'; }).join('');
+  document.getElementById('expenseByCat').innerHTML = catHtml? '<div class="card-title" style="padding:0 2px;margin-bottom:10px">Despesas por categoria</div>'+catHtml : '';
+  document.getElementById('expenseList').innerHTML = el.length? el.map(function(x){ return '<div class="item"><div><b>'+esc(x.descricao)+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+esc(x.categoria)+(x.ex?' • exemplo':'')+'</small></div><div style="text-align:right"><div class="money neg">'+fmt(x.valor)+'</div><button class="btn small danger" style="margin-top:6px" onclick="delItem(\'despesas\',\''+x.id+'\')">Excluir</button></div></div>'; }).join('') : '<div class="card">Nenhuma despesa neste período.</div>';
 
-  // reports
-  document.getElementById('rankTable').innerHTML='<table><thead><tr><th>Veículo</th><th>Faturamento</th><th>Combustível</th><th>Despesas</th><th>Lucro</th><th>Margem</th><th>Km</th><th>Km/l</th><th>R$/km</th></tr></thead><tbody>'+rank.map(function(r){return '<tr><td><strong>'+esc(r.v.nome)+'</strong></td><td>'+fmt(r.fat)+'</td><td>'+fmt(r.comb)+'</td><td>'+fmt(r.desp)+'</td><td><strong class="'+(r.lucro>=0?'pos':'neg')+'">'+fmt(r.lucro)+'</strong></td><td>'+fmtN(r.margem,1)+'%</td><td>'+fmtN(r.km,0)+'</td><td>'+(r.kml?fmtN(r.kml,2):'—')+'</td><td>'+(r.rkm?fmt(r.rkm):'—')+'</td></tr>'}).join('')+'</tbody></table><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Em telas pequenas, deslize a tabela para o lado dentro deste cartão — o restante da página não rola de lado.</p>';
-  // make table scrollable inside card only on mobile via wrapper style
-  document.getElementById('rankTable').style.overflowX='auto';
+  // relatórios
+  document.getElementById('rankTable').innerHTML='<table><thead><tr><th>Veículo</th><th>Faturamento</th><th>Combustível</th><th>Despesas</th><th>Lucro</th><th>Margem</th><th>Km</th><th>Km/l</th><th>R$/km</th></tr></thead><tbody>'+rank.map(function(r){return '<tr><td><strong>'+esc(r.v.nome)+'</strong></td><td>'+fmt(r.fat)+'</td><td>'+fmt(r.comb)+'</td><td>'+fmt(r.desp)+'</td><td><strong class="'+(r.lucro>=0?'pos':'neg')+'">'+fmt(r.lucro)+'</strong></td><td>'+fmtN(r.margem,1)+'%</td><td>'+fmtN(r.km,0)+'</td><td>'+(r.kml?fmtN(r.kml,2):'—')+'</td><td>'+(r.rkm?fmt(r.rkm):'—')+'</td></tr>'}).join('')+'</tbody></table>';
   document.getElementById('monthlyTable').innerHTML='<table><thead><tr><th>Mês</th><th>Faturamento</th><th>Lucro</th></tr></thead><tbody>'+months.slice().reverse().map(function(m){return '<tr><td>'+m.key.split('-').reverse().join('/')+'</td><td>'+fmt(m.fat)+'</td><td><strong class="'+(m.lucro>=0?'pos':'neg')+'">'+fmt(m.lucro)+'</strong></td></tr>'}).join('')+'</tbody></table>';
 }
 function removeVehicle(id){
   state.vehicles=state.vehicles.filter(function(v){return v.id!==id});
   renderAll(); toast('Veículo removido. Os lançamentos dele ficam como “Veículo removido”.');
 }
-document.getElementById('month').addEventListener('change',function(){ state.showAllMonths=false; renderAll(); });
-document.getElementById('vehicleFilter').addEventListener('change',renderAll);
-document.getElementById('allMonthsBtn').addEventListener('click',function(){ state.showAllMonths=true; renderAll(); toast('Mostrando todos os meses.'); });
-document.getElementById('exportBtn').addEventListener('click',function(){
+function exportCSV(){
   var rows=[['tipo','data','veiculo','descricao','valor']];
   state.fretes.forEach(function(x){rows.push(['receita',x.data,vName(x.vehicleId),(x.origem+' '+(x.destino||'')),x.valor])});
   state.abastecimentos.forEach(function(x){rows.push(['abastecimento',x.data,vName(x.vehicleId),x.tipo+' '+x.litros+'L',-x.valor])});
   state.despesas.forEach(function(x){rows.push(['despesa',x.data,vName(x.vehicleId),x.categoria+' - '+x.descricao,-x.valor])});
   var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\n');
-  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='relatorio-frota.csv'; a.click(); URL.revokeObjectURL(a.href); toast('Relatório baixado.');
-});
-function bindForm(id, kind, mapper){
-  document.getElementById(id).addEventListener('submit',function(ev){ ev.preventDefault(); var fd=new FormData(ev.target); var obj=mapper(fd); obj.id=nid(kind[0]); state[kind].unshift(obj); ev.target.reset(); renderAll(); toast('Lançamento salvo nesta sessão.'); go(kind==='fretes'?'fretes':kind==='abastecimentos'?'abastecimentos':'despesas'); });
+  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='relatorio-frota.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href)},500); toast('Relatório baixado.');
 }
-bindForm('freteForm','fretes',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,origem:fd.get('origem'),destino:fd.get('destino')||'',km:parseFloat(fd.get('km'))||0,ex:false}; });
-bindForm('fuelForm','abastecimentos',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),tipo:fd.get('tipo'),litros:parseFloat(fd.get('litros'))||0,valor:parseFloat(fd.get('valor'))||0,kmAtual:parseFloat(fd.get('kmAtual'))||0,ex:false}; });
-bindForm('expenseForm','despesas',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,categoria:fd.get('categoria'),descricao:fd.get('descricao'),ex:false}; });
+document.getElementById('month').addEventListener('change',function(){ state.showAllMonths=false; renderAll(); });
+document.getElementById('vehicleFilter').addEventListener('change',renderAll);
+document.getElementById('allMonthsBtn').addEventListener('click',function(){ state.showAllMonths=true; renderAll(); toast('Mostrando todos os meses.'); });
+document.querySelectorAll('.exportCsvBtn').forEach(function(b){ b.addEventListener('click',exportCSV); });
+function bindForm(id, kind, view, mapper){
+  document.getElementById(id).addEventListener('submit',function(ev){ ev.preventDefault(); var fd=new FormData(ev.target); var obj=mapper(fd); obj.id=nid(kind[0]); state[kind].unshift(obj); ev.target.reset(); renderAll(); toast('Lançamento salvo nesta sessão.'); go(view); });
+}
+bindForm('freteForm','fretes','fretes',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,origem:fd.get('origem'),destino:fd.get('destino')||'',km:parseFloat(fd.get('km'))||0,ex:false}; });
+bindForm('fuelForm','abastecimentos','abastecimentos',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),tipo:fd.get('tipo'),litros:parseFloat(fd.get('litros'))||0,valor:parseFloat(fd.get('valor'))||0,kmAtual:parseFloat(fd.get('kmAtual'))||0,ex:false}; });
+bindForm('expenseForm','despesas','despesas',function(fd){ return {vehicleId:fd.get('vehicleId'),data:fd.get('data'),valor:parseFloat(fd.get('valor'))||0,categoria:fd.get('categoria'),descricao:fd.get('descricao'),ex:false}; });
 document.getElementById('vehicleForm').addEventListener('submit',function(ev){ ev.preventDefault(); var fd=new FormData(ev.target); state.vehicles.push({id:nid('v'),nome:fd.get('nome'),tipo:fd.get('tipo'),placa:fd.get('placa')||'',obs:fd.get('obs')||''}); ev.target.reset(); renderAll(); toast('Veículo adicionado.'); go('veiculos'); });
 renderAll();
 </script>
