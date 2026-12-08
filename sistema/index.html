@@ -52,7 +52,6 @@ svg.ic.sm{width:18px;height:18px}
 .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .page-head h1{font-size:27px;font-weight:800;letter-spacing:-.03em;margin:0}
 .page-head p{margin:5px 0 0;color:var(--muted);font-size:14px}
-.quick{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px;justify-content:center;box-shadow:var(--shadow)}
 .btn.primary{background:var(--green);border-color:var(--green);color:#fff;box-shadow:none}
 .btn.primary:hover{background:var(--green-dark)}
@@ -228,9 +227,6 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
   .main{margin-left:0}
   .wrap{padding:20px 16px 124px}
   .page-head h1{font-size:24px}
-  .quick{width:100%;display:grid;grid-template-columns:1fr 1fr}
-  .quick .btn{min-height:50px;font-size:14px}
-  .quick .btn.primary{grid-column:1/-1}
   .filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .pillbox{justify-content:center;padding:4px 10px}
   .pillbox input,.pillbox select{font-size:16px;max-width:none;width:100%}
@@ -274,12 +270,6 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 <main class="wrap">
   <div class="page-head">
     <div><h1 id="pageTitle">Dashboard</h1><p id="pageSub">Visão geral da sua frota</p></div>
-    <div class="quick">
-      <button class="btn primary" onclick="go('fretes')"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Novo frete</button>
-      <button class="btn" onclick="openFuelForm()">+ Abastecimento</button>
-      <button class="btn" onclick="openExpenseForm()">+ Despesa</button>
-      <button class="btn" onclick="go('veiculos')">+ Veículo</button>
-    </div>
   </div>
 
   <div class="filters">
