@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Plano de Renda 2026–2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+*{box-sizing:border-box}
+:root{
+--bg:#f2f4f1;--card:#ffffff;--card2:#f7f8f6;--ink:#101613;--muted:#5b665e;--line:#d9e0d7;
+--green:#0f7a3e;--green2:#16a34a;--amber:#d97706;--amberbg:#fef3c7;--dark:#0c1a12;
+--shadow:0 10px 30px rgba(16,40,24,.08);--radius:20px;
+}
+@media(prefers-color-scheme:dark){
+:root{--bg:#0a0f0b;--card:#131c15;--card2:#18231a;--ink:#eef5ef;--muted:#9db0a1;--line:#243128;--shadow:0 10px 30px rgba(0,0,0,.35);--amberbg:#2a2008}
+}
+body{margin:0;font-family:"Outfit",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 48px}
+.mono{font-family:"JetBrains Mono",monospace}
+/* HERO */
+.hero{background:var(--dark);color:#fff}
+.hero-inner{max-width:1080px;margin:0 auto;padding:26px 18px 22px}
+.hero-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+.pill.solid{background:#facc15;color:#111;border-color:#facc15}
+.hero h1{font-size:clamp(32px,6.5vw,54px);line-height:.95;margin:0;font-weight:900;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:#4ade80}
+.hero p.lead{color:#cbd5c4;max-width:660px;font-size:16.5px;margin:12px 0 0}
+.hero-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hero-strip div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;flex:1;min-width:200px}
+.hero-strip small{color:#a7b8a9;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;display:block}
+.hero-strip b{font-size:20px;white-space:nowrap;display:block}
+.hero-strip>div>span{display:block;color:#b9c9ba;font-size:13px}
+/* TABS */
+.tabbar{position:sticky;top:0;z-index:30;background:var(--dark);border-top:1px solid rgba(255,255,255,.12);padding:10px 0 calc(10px + 2px)}
+.tabbar-in{max-width:1080px;margin:0 auto;padding:0 18px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabbar-in::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;font-family:inherit;font-weight:800;font-size:14.5px;padding:11px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:#dbe7dc;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:7px;flex:none}
+.tab:hover{border-color:#4ade80}
+.tab.active{background:#4ade80;color:#0c1a12;border-color:#4ade80}
+.tab .soon{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.16);padding:3px 7px;border-radius:999px}
+.tab.active .soon{background:rgba(0,0,0,.16)}
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel.active{animation:none}}
+/* SECTIONS */
+section{margin-top:30px}
+section:first-child{margin-top:24px}
+.sec-head{margin-bottom:14px}
+.sec-head h2{font-size:clamp(24px,4vw,34px);margin:0;line-height:1.05;letter-spacing:-.02em}
+.sec-head p{margin:6px 0 0;color:var(--muted);max-width:640px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.goal h3{margin:0 0 6px;font-size:18px}
+.goal p{margin:0;color:var(--muted);font-size:14.5px}
+.goal .val{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:19px;color:var(--green);margin:4px 0}
+/* ROADMAP */
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:820px){.road{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.road{grid-template-columns:1fr}}
+.road div{border:1.5px dashed var(--line);border-radius:16px;padding:14px;background:var(--card2)}
+.road b{display:block;font-size:15px}
+.road span{color:var(--muted);font-size:13px;display:block;margin-top:3px}
+.road .st{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--amberbg);color:#92400e}
+@media(prefers-color-scheme:dark){.road .st{color:#fcd34d}}
+/* SIMULATOR */
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.sim{grid-template-columns:1fr}}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.preset{border:1.5px solid var(--line);background:var(--card2);border-radius:999px;padding:10px 14px;font-weight:800;font-family:inherit;cursor:pointer;font-size:14px;color:var(--ink);min-height:40px}
+.preset.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+@media(prefers-color-scheme:dark){.preset.active{background:#4ade80;color:#0a0f0b;border-color:#4ade80}}
+.ctrl{margin-bottom:16px}
+.ctrl-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ctrl-head label{font-weight:800;font-size:15px}
+.ctrl-head output{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--green);font-size:15px;white-space:nowrap}
+.ctrl small{color:var(--muted);display:block;font-size:13px;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--green);height:36px;cursor:pointer}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.toggle-row b{font-size:15px}
+.toggle-row small{display:block;color:var(--muted)}
+.switch{position:relative;width:56px;height:32px;flex:none;display:block}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#cbd5c4;border-radius:999px;pointer-events:none;transition:.2s}
+.switch i:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.switch input:checked + i{background:var(--green2)}
+.switch input:checked + i:after{left:28px}
+.total-box{background:var(--dark);color:#fff;border-radius:18px;padding:20px}
+.total-box small{color:#a7b8a9;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:11px}
+.total-big{font-size:clamp(36px,6vw,54px);font-weight:900;line-height:1;margin:6px 0 2px}
+.total-big span{color:#4ade80}
+.breakdown{margin-top:16px;display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
+.brow .bar{grid-column:1/-1;height:9px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.brow .fill{height:100%;border-radius:99px;transition:width .35s}
+.brow span{color:#cbd5c4}
+.brow b{font-family:"JetBrains Mono",monospace}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.total-box .note{color:#9db0a1}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:600px){.ladder{grid-template-columns:1fr}}
+.lad{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.lad small{font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--muted)}
+.lad div{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;margin-top:2px}
+/* ORG */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:800;font-family:inherit;cursor:pointer;min-height:38px;font-size:14px}
+.fbtn.active{background:var(--green);color:#fff;border-color:var(--green)}
+.org{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.org{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.org{grid-template-columns:1fr}}
+.front{border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:18px;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer;width:100%;box-shadow:var(--shadow)}
+.front:hover{border-color:var(--green)}
+.front .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;margin-bottom:10px}
+.front h3{margin:0 0 6px;font-size:19px}
+.front .val{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:18px;color:var(--green)}
+.front p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.front .cta{margin-top:12px;font-weight:800;font-size:13px;color:var(--green)}
+.tag.main{background:#dcfce7;color:#14532d}.tag.rec{background:#dbeafe;color:#1e3a8a}.tag.hip{background:var(--amberbg);color:#92400e}.tag.pat{background:#ede9fe;color:#4c1d95}.tag.res{background:#ffe4e6;color:#881337}
+@media(prefers-color-scheme:dark){.tag.main{background:#14532d;color:#bbf7d0}.tag.rec{background:#1e3a8a;color:#bfdbfe}.tag.hip{background:#451a03;color:#fcd34d}.tag.pat{background:#4c1d95;color:#ddd6fe}.tag.res{background:#881337;color:#fecdd3}}
+.detail{margin-top:14px;display:none}
+.detail.open{display:block}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:640px){.detail-grid{grid-template-columns:1fr}}
+.detail-grid div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.detail-grid b{display:block;margin-bottom:4px}
+.detail-grid span{color:var(--muted);font-size:14px}
+/* ROUTINE */
+.routine{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.routine{grid-template-columns:1fr}}
+.clock-wrap{text-align:center}
+.clock-wrap svg{max-width:300px;width:100%;height:auto}
+.seg{cursor:pointer;stroke:var(--card);stroke-width:2}
+.seg.sel{stroke:var(--ink);stroke-width:3}
+.clock-detail{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;text-align:left;min-height:96px}
+.clock-detail b{font-size:16px}
+.clock-detail p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.timeline{display:grid;gap:4px}
+.tl-item{display:grid;grid-template-columns:82px 14px 1fr;gap:10px;cursor:pointer;padding:11px 10px;border-radius:12px;border:1px solid transparent;background:none;width:100%;text-align:left;font-family:inherit;color:var(--ink);align-items:start}
+.tl-item:hover,.tl-item.sel{background:var(--card2);border-color:var(--line)}
+.tl-item .time{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;padding-top:2px}
+.tl-item .dot{width:12px;height:12px;border-radius:50%;margin-top:5px;justify-self:center}
+.tl-item b{font-size:15px;display:block}
+.tl-item span{color:var(--muted);font-size:13.5px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px;justify-content:center}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+/* DECISION */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+@media(max-width:760px){.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg);justify-self:center}}
+.flow .step{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.flow .step.win{border-color:var(--green)}
+.flow .step h3{margin:0 0 6px;font-size:16px}
+.flow .step p{margin:0;color:var(--muted);font-size:14px}
+.arrow{align-self:center;font-size:22px;font-weight:900;color:var(--green)}
+/* CRONO */
+.crono-item{display:grid;grid-template-columns:150px 22px 1fr;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.crono-item:last-child{border-bottom:none}
+@media(max-width:600px){.crono-item{grid-template-columns:1fr;padding-left:34px;position:relative}.crono-item .cdot{position:absolute;left:2px;top:20px}}
+.when{font-weight:900;font-size:14px}
+.when span{color:var(--muted);font-weight:600;display:block;font-size:13px}
+.cdot{width:14px;height:14px;border-radius:50%;background:var(--green);margin-top:4px;box-shadow:0 0 0 5px color-mix(in srgb,var(--green) 18%,transparent)}
+.crono-item h3{margin:0 0 4px;font-size:17px}
+.crono-item p{margin:0;color:var(--muted);font-size:14.5px}
+.crono-item .status{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+/* PATRIMONIO */
+.pat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.pat-grid{grid-template-columns:1fr}}
+.dest{display:grid;gap:10px}
+.dest div{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.dest b{display:block}
+.dest span{color:var(--muted);font-size:14px}
+.range-vis{display:flex;align-items:flex-end;gap:6px;height:90px;margin:16px 0 6px}
+.range-vis i{flex:1;background:linear-gradient(180deg,var(--green2),var(--green));border-radius:8px 8px 0 0;display:block}
+.range-labels{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px}
+/* PLACEHOLDER FUTURO */
+.soon-card{border:2px dashed var(--line);border-radius:var(--radius);padding:34px 22px;text-align:center;background:var(--card)}
+.soon-card .big-emoji{font-size:44px}
+.soon-card h3{margin:10px 0 6px;font-size:22px}
+.soon-card p{margin:0 auto;color:var(--muted);max-width:520px}
+.soon-card .badge{display:inline-block;margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--amberbg);color:#92400e}
+@media(prefers-color-scheme:dark){.soon-card .badge{color:#fcd34d}}
+footer{margin-top:36px;color:var(--muted);font-size:13.5px;text-align:center;padding:0 10px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top"><span class="pill solid">Sua vida num lugar só</span><span class="pill">Plano 2026 → 2027</span><span class="pill">Guarulhos · SP</span></div>
+    <h1>Plano de Renda<br/><em>2026–2027</em></h1>
+    <p class="lead">Fechar 2026 com o caminhão rodando e os dois carros alugados — e em 2027 trabalhar no mínimo <b style="color:#fff">16 horas por dia</b> somando todas as frentes. Tudo organizado em abas, para você abrir e entender na hora — e ir crescendo junto com o plano.</p>
+    <div class="hero-strip">
+      <div><small>Base mensal · caminhão + carros</small><b>R$ <span id="heroBase">20.800</span>/mês</b><span>R$ 15.600 do frete + R$ 5.200 dos aluguéis</span></div>
+      <div><small>Com tráfego pago · mar/2027</small><b>R$ 21.600/mês</b><span>+ R$ 800/mês do cliente de tráfego</span></div>
+      <div><small>Por cima da base</small><b>Prestamista · Moto · Vendas</b><span>Hipóteses e extras — mexa na aba Contas</span></div>
+    </div>
+  </div>
+  <nav class="tabbar" aria-label="Abas do plano"><div class="tabbar-in" role="tablist">
+    <button class="tab active" role="tab" data-tab="norte">🎯 Norte</button>
+    <button class="tab" role="tab" data-tab="organograma">🧭 Organograma</button>
+    <button class="tab" role="tab" data-tab="contas">💰 Contas</button>
+    <button class="tab" role="tab" data-tab="rotina">🕐 Rotina</button>
+    <button class="tab" role="tab" data-tab="cronograma">📅 Cronograma</button>
+    <button class="tab" role="tab" data-tab="custos">🧾 Custos <span class="soon">Em breve</span></button>
+    <button class="tab" role="tab" data-tab="conta">🏦 Na conta <span class="soon">Em breve</span></button>
+    <button class="tab" role="tab" data-tab="investimentos">📈 Investimentos <span class="soon">Em breve</span></button>
+  </div></nav>
+</header>
+
+<div class="wrap">
+
+<!-- ============ ABA NORTE ============ -->
+<div class="panel active" id="panel-norte" role="tabpanel">
+  <section>
+    <div class="sec-head"><div class="kicker">Aba 1 · Para onde você está indo</div><h2>O norte do plano</h2><p>Duas metas que mandam em todas as outras. Tudo o que entra nas outras abas serve a uma delas.</p></div>
+    <div class="grid2">
+      <div class="dual"><h3>🎯 Meta 1 — Fechar 2026 com a base rodando</h3><div class="val">R$ 20.800/mês de base</div><p>Caminhão trabalhando na coleta da meia-noite + dois carros alugados, até o fim de 2026 — no máximo, comecinho de 2027. É a base que sustenta todo o resto.</p></div>
+      <div class="dual"><h3>🕐 Meta 2 — 2027 com 16h de trabalho por dia</h3><div class="val">16h+ ativo · 7h de sono</div><p>Turno do caminhão de madrugada + segunda jornada à tarde com as outras frentes. Sono principal protegido: das 16h às 23h, em casa. Veja a aba Rotina.</p></div>
+      <div class="dual"><h3>⚖️ Expansão — as frentes do TJ</h3><p>Recuperação de seguro prestamista (hipótese: 3–4 contratos/mês) e compra e venda de veículos alienados. São as frentes novas para fazer a renda crescer em 2027 — detalhes na aba Organograma.</p></div>
+      <div class="dual"><h3>🏍️ Reserva — a moto pronta na garagem</h3><p>Meta secundária: comprar a moto e deixar parada, pronta para rodar de Uber Moto só quando não houver tarefa de maior valor. Complemento, nunca prioridade.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="kicker">Regra prática</div><h2>Como decidir o dia: a moto é o plano B</h2><p>A regra que você mesmo definiu — a moto nunca compete com as tarefas que valem mais.</p></div>
+    <div class="flow">
+      <div class="step"><h3>1 · Acabou o turno do caminhão</h3><p>Em casa por volta de 12h–13h. Abre a janela da segunda jornada, das 13h às 16h (e os encaixes do dia).</p></div>
+      <div class="arrow">→</div>
+      <div class="step win"><h3>2 · Tem tarefa de maior valor?</h3><p>Contrato de prestamista para fechar, veículo alienado para negociar, carro para vender ou cliente de tráfego para atender? <b>Faz isso primeiro.</b></p></div>
+      <div class="arrow">→</div>
+      <div class="step"><h3>3 · Não tem nada? Vai de moto 🏍️</h3><p>~3h de Uber Moto mirando R$ 100–150 no dia. Sem contrato na semana = semana de moto. Melhor rodando do que parado.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="kicker">Não é renda do mês — é patrimônio</div><h2>Veículos alienados: como essa frente funciona</h2><p>Você compra veículos alienados no TJ negociando mais barato com o banco. Já adquiriu por R$ 3 mil, R$ 6 mil, R$ 10 mil e R$ 15 mil. Não aparece sempre — e quando aparece, o dinheiro volta por um destes caminhos:</p></div>
+    <div class="pat-grid">
+      <div class="card">
+        <b>Faixa de aquisição que você já praticou</b>
+        <div class="range-vis"><i style="height:22%"></i><i style="height:42%"></i><i style="height:68%"></i><i style="height:100%"></i></div>
+        <div class="range-labels"><span>R$ 3 mil</span><span>R$ 6 mil</span><span>R$ 10 mil</span><span>R$ 15 mil</span></div>
+        <p class="note">Cada compra é um aporte esporádico. Por isso essa frente <b>não entra no total mensal</b> da aba Contas — ela constrói patrimônio por fora.</p>
+      </div>
+      <div class="dest">
+        <div><b>🔑 Virar locação</b><span>O veículo entra para alugar — aí sim vira renda: aumenta a quantidade de carros na aba Contas e o aluguel do mês cresce junto.</span></div>
+        <div><b>⏸️ Ficar parado</b><span>Pode simplesmente ficar guardado como patrimônio, esperando o momento certo.</span></div>
+        <div><b>🚛 Virar ferramenta de trabalho</b><span>Se aparecer um caminhão, ele pode entrar para trabalhar — uma segunda frente de frete.</span></div>
+        <div><b>💰 Sair na quitação + venda</b><span>O retorno vem depois de um tempo: quita por menos com o banco e vende — o ganho fecha no ciclo completo, não no mês da compra.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="kicker">Este site cresce com você</div><h2>As próximas abas já estão reservadas</h2><p>A estrutura está pronta para virar o painel da sua vida inteira. Quando você passar os números, cada aba abaixo é preenchida — por enquanto, nenhuma tem valor inventado.</p></div>
+    <div class="road">
+      <div><b>🧾 Custos</b><span>Combustível, manutenção e despesas de cada frente, para sair do bruto e chegar no lucro de verdade.</span><span class="st">Estrutura pronta</span></div>
+      <div><b>🏦 Na conta</b><span>Quanto você tem guardado e como o dinheiro está andando, mês a mês.</span><span class="st">Estrutura pronta</span></div>
+      <div><b>📈 Investimentos</b><span>Onde o dinheiro que sobra está aplicado e quanto está rendendo.</span><span class="st">Estrutura pronta</span></div>
+      <div><b>➕ O que mais vier</b><span>Novas frentes, novos veículos, novos planos — cada um ganha a sua aba aqui, no mesmo lugar.</span><span class="st">Sempre aberto</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ ABA ORGANOGRAMA ============ -->
+<div class="panel" id="panel-organograma" role="tabpanel">
+  <section>
+    <div class="sec-head"><div class="kicker">Aba 2 · Organograma</div><h2>Todas as frentes, por prioridade</h2><p>Toque em uma frente para abrir os detalhes. Use os filtros para ver só um tipo de renda.</p></div>
+    <div class="filters">
+      <button class="fbtn active" data-filter="all">Todas</button>
+      <button class="fbtn" data-filter="main">Principal</button>
+      <button class="fbtn" data-filter="rec">Recorrente</button>
+      <button class="fbtn" data-filter="hip">Hipótese / volátil</button>
+      <button class="fbtn" data-filter="pat">Patrimônio</button>
+      <button class="fbtn" data-filter="res">Reserva</button>
+    </div>
+    <div class="org" id="orgGrid"></div>
+    <div class="card detail" id="frontDetail"></div>
+  </section>
+</div>
+
+<!-- ============ ABA CONTAS ============ -->
+<div class="panel" id="panel-contas" role="tabpanel">
+  <section>
+    <div class="sec-head"><div class="kicker">Aba 3 · Contas · Interativo</div><h2>Simulador de renda mensal</h2><p>Arraste os controles com os seus números reais. Tudo aqui é <b>bruto, antes dos custos</b> — os custos ganham a aba própria deles depois, como você pediu.</p></div>
+    <div class="presets" role="group" aria-label="Cenários">
+      <button class="preset" data-preset="base">Base fechada</button>
+      <button class="preset active" data-preset="meta">Meta 2027</button>
+      <button class="preset" data-preset="cheio">Mês cheio</button>
+    </div>
+    <div class="sim">
+      <div class="card">
+        <div class="ctrl"><div class="ctrl-head"><label for="frete">🚛 Frete do caminhão / dia</label><output id="freteOut">R$ 600</output></div><input type="range" id="frete" min="300" max="1000" step="50" value="600"><small>Valor que o frete gira por dia trabalhado.</small></div>
+        <div class="ctrl"><div class="ctrl-head"><label for="dias">Dias de caminhão / mês</label><output id="diasOut">26 dias</output></div><input type="range" id="dias" min="10" max="30" step="1" value="26"></div>
+        <div class="ctrl"><div class="ctrl-head"><label for="carrosQtd">🚗 Carros alugados</label><output id="carrosQtdOut">2 carros</output></div><input type="range" id="carrosQtd" min="0" max="6" step="1" value="2"><small>Se comprar mais veículo para locação, é aqui que o aluguel cresce.</small></div>
+        <div class="ctrl"><div class="ctrl-head"><label for="carroSem">Aluguel por carro / semana</label><output id="carroSemOut">R$ 650</output></div><input type="range" id="carroSem" min="300" max="1000" step="50" value="650"><small>Conta do mês = valor da semana × 4 semanas.</small></div>
+        <div class="ctrl"><div class="ctrl-head"><label for="contratos">⚖️ Contratos de prestamista / mês</label><output id="contratosOut">3 contratos</output></div><input type="range" id="contratos" min="0" max="8" step="1" value="3"><small><b>Hipótese volátil:</b> sua meta é fechar de 3 a 4 por mês. Pode fechar — ou não.</small></div>
+        <div class="ctrl"><div class="ctrl-head"><label for="contratoVal">Valor por contrato</label><output id="contratoValOut">R$ 1.500</output></div><input type="range" id="contratoVal" min="1000" max="2500" step="100" value="1500"><small>Você citou a faixa de R$ 1.500 a R$ 2.000 por contrato.</small></div>
+        <div class="ctrl"><div class="ctrl-head"><label for="motoDias">🏍️ Dias de moto / mês</label><output id="motoDiasOut">8 dias</output></div><input type="range" id="motoDias" min="0" max="26" step="1" value="8"><small>Só nos dias sem prestamista, negociação ou venda para fazer.</small></div>
+        <div class="ctrl"><div class="ctrl-head"><label for="motoVal">Ganho de moto / dia (~3h)</label><output id="motoValOut">R$ 125</output></div><input type="range" id="motoVal" min="80" max="180" step="5" value="125"><small>Sua meta: R$ 100–150 em ~3h. R$ 150 é dia bom (pico, chuva, rush) — o comum fica entre R$ 100 e R$ 135.</small></div>
+        <div class="toggle-row"><div><b>📣 Tráfego pago — R$ 800/mês</b><small>Cliente já fechado e pago até março. Liga a partir de março/2027.</small></div><label class="switch"><input type="checkbox" id="trafego" checked><i></i></label></div>
+      </div>
+      <div>
+        <div class="total-box">
+          <small>Total do cenário · por mês</small>
+          <div class="total-big">R$ <span id="totalBig">0</span></div>
+          <div style="color:#cbd5c4;font-size:14px" id="totalAno"></div>
+          <div class="breakdown" id="breakdown"></div>
+          <p class="note">⚠️ Valores brutos, sem custos — do jeito que você pediu por enquanto. Venda de carros (quando aparece) não entra na conta: é extra, sem valor fixo.</p>
+        </div>
+        <div class="ladder">
+          <div class="lad"><small>Só a base</small><div id="ladBase">—</div></div>
+          <div class="lad"><small>Base + tráfego</small><div id="ladTraf">—</div></div>
+          <div class="lad"><small>Potencial c/ hipóteses</small><div id="ladFull" style="color:var(--green)">—</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ ABA ROTINA ============ -->
+<div class="panel" id="panel-rotina" role="tabpanel">
+  <section>
+    <div class="sec-head"><div class="kicker">Aba 4 · Seu dia, hora a hora</div><h2>Rotina de 16h — o relógio do plano</h2><p>Toque num bloco do relógio ou da linha do tempo. O sono principal é em casa, das 16h às 23h — a cama do caminhão é o descanso extra da madrugada.</p></div>
+    <div class="card"><div class="routine">
+      <div class="clock-wrap">
+        <svg viewBox="0 0 200 200" id="clockSvg" role="img" aria-label="Relógio de 24 horas com a rotina"></svg>
+        <div class="legend"><span><i style="background:#0f7a3e"></i>Caminhão</span><span><i style="background:#1e3a5f"></i>Sono</span><span><i style="background:#d97706"></i>2ª jornada</span><span><i style="background:#94a3b8"></i>Casa / desloc.</span></div>
+        <div class="clock-detail" id="clockDetail"></div>
+      </div>
+      <div><div class="timeline" id="timeline"></div>
+      <p class="note">🛏️ <b>Projeto cama no caminhão:</b> montar uma cama decente na cabine para aproveitar as ~4h ociosas da madrugada esperando o carregamento — dormir ou adiantar coisas pelo celular, sem queimar o sono principal em casa.</p></div>
+    </div></div>
+  </section>
+</div>
+
+<!-- ============ ABA CRONOGRAMA ============ -->
+<div class="panel" id="panel-cronograma" role="tabpanel">
+  <section>
+    <div class="sec-head"><div class="kicker">Aba 5 · Linha do tempo</div><h2>Cronograma 2026 → 2027</h2><p>Da base fechada até a operação completa, na ordem em que as coisas entram.</p></div>
+    <div class="card"><div>
+      <div class="crono-item"><div class="when">Fim de 2026<span>no máximo comecinho de 2027</span></div><div class="cdot"></div><div><h3>Base rodando: caminhão + 2 carros alugados</h3><p>Fechar o ano com o caminhão trabalhando na coleta da meia-noite e os dois carros alugados gerando R$ 5.200/mês. Base de R$ 20.800/mês no papel.</p><span class="status">🎯 A META Nº 1</span></div></div>
+      <div class="crono-item"><div class="when">Junto com a base</div><div class="cdot"></div><div><h3>Cama no caminhão</h3><p>Montar a cama na cabine para descansar nas ~4h ociosas da madrugada, enquanto espera o carregamento em Guarulhos.</p><span class="status">🛏️ Qualidade da rotina</span></div></div>
+      <div class="crono-item"><div class="when">2027</div><div class="cdot"></div><div><h3>Rotina de 16h/dia valendo</h3><p>Caminhão de madrugada + segunda jornada à tarde: prestamista, alienados, tráfego, vendas e gestão dos carros alugados.</p><span class="status">🕐 Ritmo do ano</span></div></div>
+      <div class="crono-item"><div class="when">2027 · expansão</div><div class="cdot"></div><div><h3>Frentes do TJ: prestamista + alienados</h3><p>Começar e expandir a recuperação de seguro prestamista (meta: 3–4 contratos/mês) e a compra e venda de veículos alienados — os dois dentro do TJ.</p><span class="status">⚖️ Hipótese: R$ 4.500–6.000/mês no prestamista</span></div></div>
+      <div class="crono-item"><div class="when">Março / 2027</div><div class="cdot"></div><div><h3>Tráfego pago volta a pingar: R$ 800/mês</h3><p>O cliente já está fechado e pago até março. A partir daí, os R$ 800 mensais dele voltam a entrar — e a frente pode crescer com novos clientes.</p><span class="status">📣 Fixo, mas volátil</span></div></div>
+      <div class="crono-item"><div class="when">2027 · secundária</div><div class="cdot"></div><div><h3>Comprar a moto e deixar pronta</h3><p>Moto parada em casa, pronta para rodar de Uber Moto nos dias e fins de semana sem tarefa de maior valor — complemento de renda e junção de dinheiro.</p><span class="status">🏍️ Meta secundária</span></div></div>
+      <div class="crono-item"><div class="when">Quando aparecer</div><div class="cdot"></div><div><h3>Oportunidades de veículos alienados</h3><p>Sem data e sem pressa: apareceu veículo bom entre R$ 3 mil e R$ 15 mil, avalia. É patrimônio, não renda do mês.</p><span class="status">🏦 Esporádico</span></div></div>
+    </div></div>
+  </section>
+</div>
+
+<!-- ============ ABAS FUTURAS (estrutura pronta, sem dados) ============ -->
+<div class="panel" id="panel-custos" role="tabpanel">
+  <section><div class="soon-card"><div class="big-emoji">🧾</div><h3>Aba de Custos — reservada</h3><p>Esta aba já existe na estrutura do site e entra quando você passar os custos de cada frente. Aí o plano sai do bruto e mostra o lucro de verdade, frente por frente. Nenhum valor foi colocado aqui ainda.</p><span class="badge">Estrutura pronta · aguardando seus números</span></div></section>
+</div>
+<div class="panel" id="panel-conta" role="tabpanel">
+  <section><div class="soon-card"><div class="big-emoji">🏦</div><h3>Aba Na Conta — reservada</h3><p>Esta aba já existe na estrutura do site e entra quando você quiser acompanhar quanto tem guardado e como o dinheiro anda, mês a mês. Nenhum saldo foi colocado aqui ainda.</p><span class="badge">Estrutura pronta · aguardando seus números</span></div></section>
+</div>
+<div class="panel" id="panel-investimentos" role="tabpanel">
+  <section><div class="soon-card"><div class="big-emoji">📈</div><h3>Aba de Investimentos — reservada</h3><p>Esta aba já existe na estrutura do site e entra quando você começar a registrar onde o dinheiro que sobra está aplicado. Nenhuma aplicação foi colocada aqui ainda.</p><span class="badge">Estrutura pronta · aguardando seus números</span></div></section>
+</div>
+
+<footer>Plano montado com os números que você passou: frete ~R$ 600/dia × 26 dias · carros R$ 650/semana cada · tráfego R$ 800/mês a partir de março/2027 · prestamista como hipótese de 3–4 × R$ 1.500 · moto R$ 100–150/dia em ~3h. Valores brutos — os custos entram na aba própria quando você passar. Quando qualquer número mudar, é só atualizar aqui.</footer>
+</div>
+
+<script>
+var fmt=function(v){return Math.round(v).toLocaleString('pt-BR');};
+
+/* ---------- ABAS ---------- */
+var tabNames=['norte','organograma','contas','rotina','cronograma','custos','conta','investimentos'];
+function openTab(name){
+  if(tabNames.indexOf(name)<0)name='norte';
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===name);});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+name);});
+  window.scrollTo({top:0,behavior:'smooth'});
+  try{history.replaceState(null,'','#'+name);}catch(e){}
+}
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){openTab(t.dataset.tab);});});
+var startTab=(location.hash||'').replace('#','');
+if(tabNames.indexOf(startTab)>=0){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===startTab);});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+startTab);});
+}
+
+/* ---------- SIMULADOR ---------- */
+var els={};
+['frete','dias','carrosQtd','carroSem','contratos','contratoVal','motoDias','motoVal','trafego'].forEach(function(id){els[id]=document.getElementById(id);});
+var rows=[
+ {key:'caminhao',label:'🚛 Caminhão (frete)',color:'#16a34a'},
+ {key:'carros',label:'🚗 Carros alugados',color:'#2563eb'},
+ {key:'trafego',label:'📣 Tráfego pago',color:'#7c3aed'},
+ {key:'prestamista',label:'⚖️ Prestamista (hipótese)',color:'#d97706'},
+ {key:'moto',label:'🏍️ Moto (complemento)',color:'#ea580c'}
+];
+var bd=document.getElementById('breakdown');
+rows.forEach(function(r){
+  var d=document.createElement('div');d.className='brow';d.id='row-'+r.key;
+  d.innerHTML='<span>'+r.label+'</span><b>R$ 0</b><div class="bar"><div class="fill" style="background:'+r.color+';width:0%"></div></div>';
+  bd.appendChild(d);
+});
+function calc(){
+  var caminhao=+els.frete.value*+els.dias.value;
+  var carros=+els.carrosQtd.value*+els.carroSem.value*4;
+  var trafego=els.trafego.checked?800:0;
+  var prestamista=+els.contratos.value*+els.contratoVal.value;
+  var moto=+els.motoDias.value*+els.motoVal.value;
+  var vals={caminhao:caminhao,carros:carros,trafego:trafego,prestamista:prestamista,moto:moto};
+  var total=caminhao+carros+trafego+prestamista+moto;
+  document.getElementById('freteOut').textContent='R$ '+fmt(els.frete.value);
+  document.getElementById('diasOut').textContent=els.dias.value+' dias';
+  document.getElementById('carrosQtdOut').textContent=els.carrosQtd.value+(+els.carrosQtd.value===1?' carro':' carros');
+  document.getElementById('carroSemOut').textContent='R$ '+fmt(els.carroSem.value);
+  document.getElementById('contratosOut').textContent=els.contratos.value+(+els.contratos.value===1?' contrato':' contratos');
+  document.getElementById('contratoValOut').textContent='R$ '+fmt(els.contratoVal.value);
+  document.getElementById('motoDiasOut').textContent=els.motoDias.value+(+els.motoDias.value===1?' dia':' dias');
+  document.getElementById('motoValOut').textContent='R$ '+fmt(els.motoVal.value);
+  document.getElementById('totalBig').textContent=fmt(total);
+  document.getElementById('totalAno').textContent='≈ R$ '+fmt(total*12)+' no ano, se o mês se repetir';
+  rows.forEach(function(r){
+    var row=document.getElementById('row-'+r.key);
+    row.querySelector('b').textContent='R$ '+fmt(vals[r.key]);
+    row.querySelector('.fill').style.width=(total>0?(vals[r.key]/total*100):0)+'%';
+    row.style.opacity=vals[r.key]===0?.45:1;
+  });
+  document.getElementById('ladBase').textContent='R$ '+fmt(caminhao+carros);
+  document.getElementById('ladTraf').textContent='R$ '+fmt(caminhao+carros+trafego);
+  document.getElementById('ladFull').textContent='R$ '+fmt(total);
+  document.getElementById('heroBase').textContent=fmt(caminhao+carros);
+}
+function setActivePreset(name){document.querySelectorAll('.preset').forEach(function(b){b.classList.toggle('active',b.dataset.preset===name);});}
+Object.keys(els).forEach(function(k){els[k].addEventListener('input',function(){setActivePreset(null);calc();});els[k].addEventListener('change',calc);});
+var presets={
+ base:{frete:600,dias:26,carrosQtd:2,carroSem:650,contratos:0,contratoVal:1500,motoDias:0,motoVal:125,trafego:false},
+ meta:{frete:600,dias:26,carrosQtd:2,carroSem:650,contratos:3,contratoVal:1500,motoDias:8,motoVal:125,trafego:true},
+ cheio:{frete:600,dias:26,carrosQtd:2,carroSem:650,contratos:4,contratoVal:1500,motoDias:12,motoVal:150,trafego:true}
+};
+document.querySelectorAll('.preset').forEach(function(b){b.addEventListener('click',function(){
+  var p=presets[b.dataset.preset];if(!p)return;
+  Object.keys(p).forEach(function(k){if(k==='trafego'){els[k].checked=p[k];}else{els[k].value=p[k];}});
+  setActivePreset(b.dataset.preset);calc();
+});});
+calc();
+
+/* ---------- FRENTES ---------- */
+var fronts=[
+ {id:'caminhao',cat:'main',tag:'Principal',cls:'main',icon:'🚛',name:'Caminhão — frete',val:'R$ 15.600/mês',desc:'A maior frente. Coleta à meia-noite em Guarulhos, ~R$ 600 por dia, 26 dias por mês.',como:'Coleta sempre à meia-noite. O caminhão está carregado em até umas 10h e você está em casa por volta de 12h–13h. Uma segunda coleta no dia é caso esporádico.',obs:'É valor de frete (bruto): combustível, manutenção e demais custos saem daqui — e ganham a aba Custos quando você passar os números.'},
+ {id:'carros',cat:'rec',tag:'Recorrente',cls:'main',icon:'🚗',name:'2 carros alugados',val:'R$ 5.200/mês',desc:'R$ 650 por semana por carro: R$ 1.300/semana os dois, R$ 5.200 no mês.',como:'Renda que pinga toda semana, enquanto os carros estiverem alugados.',obs:'Pode crescer: cada veículo alienado que você colocar para locação aumenta essa frente (mexa na aba Contas).'},
+ {id:'trafego',cat:'hip',tag:'Fixo, mas volátil',cls:'rec',icon:'📣',name:'Tráfego pago',val:'R$ 800/mês',desc:'Cliente já fechado, pago até março. A partir de março/2027, os R$ 800 mensais voltam a entrar.',como:'Gestão de tráfego pago do cliente atual — e a frente pode crescer com novos clientes e outras métricas de tráfego.',obs:'Entra como fixo, mas volátil: depende do cliente continuar e de novos fechamentos.'},
+ {id:'prestamista',cat:'hip',tag:'Hipótese · Expansão TJ',cls:'hip',icon:'⚖️',name:'Recuperação de seguro prestamista',val:'R$ 4.500–6.000/mês*',desc:'*Hipótese: fechar 3 a 4 contratos por mês a R$ 1.500 cada. Trabalho feito dentro do TJ.',como:'Negócio novo para expandir em 2027. A meta é 3–4 contratos/mês, na faixa de R$ 1.500 a R$ 2.000 por contrato — no plano entra R$ 1.500, o pé no chão.',obs:'Volátil por natureza: pode fechar ou não fechar. Semana sem contrato = semana de moto.'},
+ {id:'vendas',cat:'hip',tag:'Volátil · Quando aparece',cls:'hip',icon:'🔑',name:'Venda de carros',val:'Extra, sem valor fixo',desc:'Suas vendas de carro quando aparece oportunidade. Entra por cima de tudo, sem entrar na conta do mês.',como:'Apareceu carro bom para girar? Vende. Não apareceu? O mês não depende disso.',obs:'Por ser imprevisível, fica fora dos totais — é bônus, não base.'},
+ {id:'alienados',cat:'pat',tag:'Patrimônio · TJ',cls:'pat',icon:'🏦',name:'Veículos alienados',val:'R$ 3–15 mil por aquisição',desc:'Compra esporádica de veículos alienados no TJ, negociando mais barato com o banco. Junção de patrimônio.',como:'O retorno vem pela locação, pela quitação mais barata + venda depois de um tempo, ou colocando o veículo (até um caminhão) para trabalhar.',obs:'Não é renda mensal — por isso está fora do simulador. Veja a seção na aba Norte.'},
+ {id:'moto',cat:'res',tag:'Reserva · Meta secundária',cls:'res',icon:'🏍️',name:'Moto — Uber Moto',val:'R$ 100–150/dia',desc:'Meta secundária: comprar a moto e deixar parada, pronta. Roda ~3h nos dias sem tarefa de maior valor.',como:'Dia de semana ou fim de semana: se não tem prestamista, negociação ou venda para fazer, é dia de moto para complementar a renda e juntar dinheiro.',obs:'R$ 150 em 3h é dia bom (pico/dinâmica); o comum é R$ 100–135. Vale confirmar no app se o Uber Moto está liberado onde você vai rodar.'}
+];
+var grid=document.getElementById('orgGrid');
+fronts.forEach(function(f){
+  var b=document.createElement('button');b.className='front';b.dataset.cat=f.cat;b.dataset.id=f.id;b.type='button';
+  b.innerHTML='<span class="tag '+f.cls+'">'+f.tag+'</span><h3>'+f.icon+' '+f.name+'</h3><div class="val">'+f.val+'</div><p>'+f.desc+'</p><div class="cta">Ver detalhes ↓</div>';
+  b.addEventListener('click',function(){showFront(f.id);});
+  grid.appendChild(b);
+});
+function showFront(id){
+  var f=fronts.filter(function(x){return x.id===id;})[0];if(!f)return;
+  var d=document.getElementById('frontDetail');
+  d.innerHTML='<span class="tag '+f.cls+'">'+f.tag+'</span><h3 style="margin:8px 0 4px;font-size:22px">'+f.icon+' '+f.name+' — <span style="color:var(--green)">'+f.val+'</span></h3><p style="color:var(--muted);margin:0">'+f.desc+'</p><div class="detail-grid"><div><b>Como funciona</b><span>'+f.como+'</span></div><div><b>⚠️ Fique de olho</b><span>'+f.obs+'</span></div></div>';
+  d.classList.add('open');
+}
+document.querySelectorAll('.fbtn').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('active');});b.classList.add('active');
+  var f=b.dataset.filter;
+  document.querySelectorAll('.front').forEach(function(c){c.classList.toggle('hidden',!(f==='all'||c.dataset.cat===f));});
+});});
+showFront('caminhao');
+
+/* ---------- ROTINA / RELÓGIO ---------- */
+var segs=[
+ {from:16,to:23,color:'#1e3a5f',time:'16h–23h',title:'😴 Sono principal — em casa',desc:'7 horas de sono em casa. É esse bloco que sustenta a rotina inteira: sem ele, não tem 16h de trabalho que aguente.'},
+ {from:23,to:24,color:'#94a3b8',time:'23h–00h',title:'🌙 Acorda e sai para Guarulhos',desc:'Acorda às 23h e leva 30 minutos até Guarulhos, a tempo da coleta da meia-noite.'},
+ {from:0,to:12,color:'#0f7a3e',time:'00h–12h',title:'🚛 Turno do caminhão — coleta à meia-noite',desc:'Coleta à meia-noite em Guarulhos. Dentro do turno, ~4h ociosas na madrugada esperando o carregamento: dormir na cama do caminhão ou adiantar coisas pelo celular. Carregado em até umas 10h; segunda coleta no dia é esporádica.'},
+ {from:12,to:13,color:'#94a3b8',time:'12h–13h',title:'🏠 De volta para casa',desc:'Fim do turno: em casa por volta de meio-dia / 13h.'},
+ {from:13,to:16,color:'#d97706',time:'13h–16h',title:'⚡ Segunda jornada — as outras frentes',desc:'Prestamista, veículos alienados, tráfego pago, vendas e gestão dos carros alugados. Se nada pedir o seu tempo, é aqui (e nos encaixes) que entra a moto por ~3h. Às 16h encerra: hora de dormir.'}
+];
+function polar(cx,cy,r,ang){var a=(ang-90)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arcPath(cx,cy,r0,r1,a0,a1){
+  var p1=polar(cx,cy,r1,a0),p2=polar(cx,cy,r1,a1),p3=polar(cx,cy,r0,a1),p4=polar(cx,cy,r0,a0);
+  var large=(a1-a0)>180?1:0;
+  return 'M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A'+r1+' '+r1+' 0 '+large+' 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' L'+p3[0].toFixed(1)+' '+p3[1].toFixed(1)+' A'+r0+' '+r0+' 0 '+large+' 0 '+p4[0].toFixed(1)+' '+p4[1].toFixed(1)+' Z';
+}
+var svg=document.getElementById('clockSvg');
+var NS='http://www.w3.org/2000/svg';
+segs.forEach(function(s,i){
+  var p=document.createElementNS(NS,'path');
+  var a0=s.from*15,a1=s.to*15;if(a1<=a0)a1+=360;
+  p.setAttribute('d',arcPath(100,100,58,92,a0+0.7,a1-0.7));
+  p.setAttribute('fill',s.color);p.setAttribute('class','seg');p.dataset.idx=i;
+  p.addEventListener('click',function(){selectSeg(i);});
+  svg.appendChild(p);
+});
+[0,6,12,18].forEach(function(h){
+  var pt=polar(100,100,104,h*15);var t=document.createElementNS(NS,'text');
+  t.setAttribute('x',pt[0]);t.setAttribute('y',pt[1]+4);t.setAttribute('text-anchor','middle');
+  t.setAttribute('font-size','11');t.setAttribute('font-weight','700');t.setAttribute('fill','currentColor');
+  t.textContent=h+'h';svg.appendChild(t);
+});
+var ct=document.createElementNS(NS,'text');
+ct.setAttribute('x',100);ct.setAttribute('y',96);ct.setAttribute('text-anchor','middle');ct.setAttribute('font-size','15');ct.setAttribute('font-weight','800');ct.setAttribute('fill','currentColor');ct.textContent='24h';
+var ct2=document.createElementNS(NS,'text');
+ct2.setAttribute('x',100);ct2.setAttribute('y',113);ct2.setAttribute('text-anchor','middle');ct2.setAttribute('font-size','9.5');ct2.setAttribute('fill','currentColor');ct2.textContent='7h de sono · 16h+ ativo';
+svg.appendChild(ct);svg.appendChild(ct2);
+var tl=document.getElementById('timeline');
+segs.forEach(function(s,i){
+  var btn=document.createElement('button');btn.className='tl-item';btn.type='button';
+  btn.innerHTML='<div class="time">'+s.time+'</div><div class="dot" style="background:'+s.color+'"></div><div><b>'+s.title+'</b><span>'+s.desc+'</span></div>';
+  btn.addEventListener('click',function(){selectSeg(i);});
+  tl.appendChild(btn);
+});
+function selectSeg(i){
+  var s=segs[i];
+  document.querySelectorAll('.seg').forEach(function(p){p.classList.toggle('sel',+p.dataset.idx===i);});
+  var items=tl.children;for(var j=0;j<items.length;j++){items[j].classList.toggle('sel',j===i);}
+  document.getElementById('clockDetail').innerHTML='<b>'+s.time+' · '+s.title+'</b><p>'+s.desc+'</p>';
+}
+selectSeg(2);
+</script>
+</body>
+</html>
