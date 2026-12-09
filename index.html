@@ -20,7 +20,6 @@
 <style>
 :root{--bg:#f3f5f3;--card:#fff;--field:#f4f6f4;--track:#e8ede8;--line:#e3e9e3;--ink:#131a15;--muted:#7b8a80;--green:#059669;--green2:#0da678;--green-bg:#e3f6ec;--amber:#f59e0b;--amber-bg:#fdf2dc;--red:#ef4444;--red-bg:#fdecec;--side:#0a0d0b;--shadow:0 1px 2px rgba(16,24,20,.04),0 10px 28px -14px rgba(16,24,20,.12);--radius:18px}
 :root[data-theme="dark"]{--bg:#0b100d;--card:#141b16;--field:#1b251e;--track:#232e26;--line:#26312a;--ink:#edf4ee;--muted:#93a69a;--green-bg:#123527;--amber-bg:#3a2c10;--red-bg:#3d1d1d;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.5)}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0b100d;--card:#141b16;--field:#1b251e;--track:#232e26;--line:#26312a;--ink:#edf4ee;--muted:#93a69a;--green-bg:#123527;--amber-bg:#3a2c10;--red-bg:#3d1d1d}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;min-height:44px}svg.ic{width:22px;height:22px;flex:none}svg.ic.sm{width:18px;height:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
@@ -46,6 +45,14 @@ button,input,select,textarea{font:inherit;min-height:44px}svg.ic{width:22px;heig
 /* Topo */
 .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .greet h1{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:0}.greet p{margin:3px 0 0;color:var(--muted);font-size:13.5px;text-transform:capitalize}
+.brand-logo{display:flex;align-items:center;gap:11px}
+.brand-mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#0ebb8b,#059669);display:grid;place-items:center;color:#fff;flex:none}
+.brand-mark svg{width:24px;height:24px}
+.brand-name{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.brand-logo.lg{margin-bottom:16px}
+.brand-logo.lg .brand-mark{width:52px;height:52px;border-radius:15px}
+.brand-logo.lg .brand-mark svg{width:27px;height:27px}
+.brand-logo.lg .brand-name{font-size:25px}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .period-btn{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 16px 4px 14px;box-shadow:var(--shadow);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
 .avatar-wrap{position:relative}
@@ -196,7 +203,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
   .side-btn span{opacity:1;font-size:10px}
   .side-btn[data-view="ranking"],.side-btn[data-view="cadastros"]{display:none}
   .main{margin-left:0}.wrap{padding:16px 14px 130px}
-  .greet h1{font-size:20px}.field input,.field select,.field textarea{font-size:16px;min-height:50px}
+  .greet h1{font-size:20px}.brand-name{font-size:20px}.brand-mark{width:38px;height:38px;border-radius:11px}.brand-mark svg{width:21px;height:21px}.field input,.field select,.field textarea{font-size:16px;min-height:50px}
   .toast{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .period-backdrop{padding-top:70px}
 }
@@ -214,8 +221,6 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 .auth-gate{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow-y:auto}
 .auth-gate[hidden]{display:none}
 .auth-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 24px}
-.auth-logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,#0ebb8b,#059669);display:grid;place-items:center;color:#fff;margin-bottom:16px}
-.auth-logo svg{width:27px;height:27px}
 .auth-card h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
 .auth-card .auth-sub{color:var(--muted);font-size:14px;line-height:1.55;margin:6px 0 20px}
 .auth-form{display:flex;flex-direction:column;gap:12px}
@@ -232,7 +237,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 <body>
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
-    <div class="auth-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></div>
+    <div class="brand-logo lg" role="img" aria-label="Facilita"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></span><span class="brand-name">Facilita</span></div>
     <h1 id="authTitle">Entrar no Sistema de Frota</h1>
     <p class="auth-sub" id="authSub">Use seu e-mail e senha para acessar os dados da sua frota.</p>
     <form class="auth-form" id="authForm">
@@ -262,7 +267,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
 <div class="main"><main class="wrap">
   <div class="topbar">
-    <div class="greet"><h1 id="greetTitle">Olá</h1><p id="greetDate"></p></div>
+    <div class="greet"><div class="brand-logo" role="img" aria-label="Facilita"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></span><span class="brand-name">Facilita</span></div><h1 id="greetTitle" hidden>Olá</h1><p id="greetDate"></p></div>
     <div class="top-actions">
       <button class="period-btn" id="globalPeriodBtn" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="avatar-wrap">
@@ -568,7 +573,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     </div>
   </section>
 
-  <footer>Sistema de Frota • andrewss.site/sistema<br>Seus lançamentos ficam salvos na sua conta e aparecem em qualquer aparelho quando você entrar.</footer>
+  <footer>Sistema criado e desenvolvido por Andrew.</footer>
 </main></div>
 
 <!-- Folha "+" -->
@@ -681,7 +686,7 @@ function go(view){
 document.querySelectorAll('.side-btn[data-view]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.view);});});
 /* Tema */
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',t);var l=document.getElementById('themeLabel');if(l)l.textContent=t==='dark'?'Tema diurno':'Tema noturno';}
-applyTheme(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+applyTheme('light');
 document.getElementById('themeToggle').addEventListener('click',function(){var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(n);toast(n==='dark'?'Tema noturno ativado.':'Tema diurno ativado.');});
 var avBtn=document.getElementById('avatarBtn'),avMenu=document.getElementById('avatarMenu');
 avBtn.addEventListener('click',function(e){e.stopPropagation();avMenu.hidden=!avMenu.hidden;});
