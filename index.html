@@ -228,6 +228,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 .auth-error[hidden]{display:none}
 .auth-switch{margin-top:16px;text-align:center;color:var(--muted);font-size:14px}
 .auth-switch button{background:none;border:0;color:var(--green);font-weight:700;cursor:pointer;padding:4px;min-height:0;font-size:14px}
+.auth-credit{margin-top:18px;text-align:center;color:var(--muted);font-size:12.5px}
 .auth-user{padding:9px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .auth-user small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .auth-user span{display:block;font-weight:700;font-size:14px;margin-top:2px;word-break:break-all}
@@ -253,13 +254,14 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     <div class="brand-logo lg" role="img" aria-label="Facilita"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></span><span class="brand-name">Facilita</span></div>
     <h1 id="authTitle">Entrar no Sistema de Frota</h1>
     <p class="auth-sub" id="authSub">Use seu e-mail e senha para acessar os dados da sua frota.</p>
-    <form class="auth-form" id="authForm">
-      <div class="field"><label>E-mail</label><input type="text" id="authEmail" required autocomplete="email" placeholder="voce@empresa.com.br"></div>
+    <form class="auth-form" id="authForm" autocomplete="off">
+      <div class="field"><label>E-mail</label><input type="text" id="authEmail" required autocomplete="off" autocapitalize="none" spellcheck="false" value="" placeholder="voce@empresa.com.br"></div>
       <div class="field"><label>Senha</label><input type="password" id="authPassword" required autocomplete="current-password" placeholder="Sua senha"></div>
       <div class="auth-error" id="authError" hidden></div>
       <button class="btn primary" type="submit" id="authSubmit" style="min-height:50px;font-size:15px">Entrar</button>
     </form>
     <div class="auth-switch"><span id="authSwitchText">Ainda não tem conta?</span> <button type="button" id="authSwitchBtn">Criar conta</button></div>
+    <p class="auth-credit">Sistema criado e desenvolvido por Andrew.</p>
   </div>
 </div>
 <nav class="sidebar" aria-label="Navegação do sistema">
@@ -1170,6 +1172,9 @@ async function loadAllData(){
   renderAll();
 }
 var authGate=document.getElementById('authGate'),authFormEl=document.getElementById('authForm'),authErrorEl=document.getElementById('authError');
+function clearAuthFields(){var e=document.getElementById('authEmail');if(e)e.value='';var p=document.getElementById('authPassword');if(p)p.value='';}
+try{localStorage.removeItem('frotaLastUser');}catch(e){}
+clearAuthFields();
 function showAuthError(msg){authErrorEl.textContent=msg;authErrorEl.hidden=!msg;}
 function setAuthMode(mode){authMode=mode;var login=mode==='login';document.getElementById('authTitle').textContent=login?'Entrar no Sistema de Frota':'Criar sua conta';document.getElementById('authSub').textContent=login?'Use seu e-mail e senha para acessar os dados da sua frota.':'Crie sua conta para salvar os dados da sua frota e acessar de qualquer aparelho.';document.getElementById('authSubmit').textContent=login?'Entrar':'Criar conta';document.getElementById('authSwitchText').textContent=login?'Ainda não tem conta?':'Já tem conta?';document.getElementById('authSwitchBtn').textContent=login?'Criar conta':'Entrar';document.getElementById('authPassword').setAttribute('autocomplete',login?'current-password':'new-password');showAuthError('');}
 document.getElementById('authSwitchBtn').addEventListener('click',function(){setAuthMode(authMode==='login'?'signup':'login');});
@@ -1177,7 +1182,7 @@ function friendlyAuthError(msg){if(!msg)return 'Algo deu errado. Tente de novo.'
 function isAdminUser(){return !!(currentProfile&&currentProfile.is_admin===true);}
 function datePlusStr(days){var d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fmtDateBR(v){if(!v)return '—';var p=String(v).slice(0,10).split('-');if(p.length!==3)return String(v);return p[2]+'/'+p[1]+'/'+p[0];}
-async function denyAccess(msg){if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;var ab=document.getElementById('adminMenuBtn');if(ab)ab.hidden=true;setAuthMode('login');authGate.hidden=false;showAuthError(msg);}
+async function denyAccess(msg){if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;var ab=document.getElementById('adminMenuBtn');if(ab)ab.hidden=true;setAuthMode('login');clearAuthFields();authGate.hidden=false;showAuthError(msg);}
 async function onSignedIn(user){currentUser=user;var prof=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!prof.data){await denyAccess('Não encontramos o cadastro desta conta. Fale com o administrador para liberar o seu acesso.');return;}currentProfile=prof.data;if(!isAdminUser()){var blocked=currentProfile.status==='blocked';var until=currentProfile.access_until?String(currentProfile.access_until).slice(0,10):'';if(blocked||(until&&until<todayStr())){await denyAccess('Seu acesso ao sistema expirou. Fale com o administrador para liberar o seu acesso novamente.');return;}}authGate.hidden=true;var em=document.getElementById('authUserEmail');if(em)em.textContent=user.email||'';var av=document.getElementById('avatarBtn');if(av)av.textContent=(user.email||'U').charAt(0).toUpperCase();var ab2=document.getElementById('adminMenuBtn');if(ab2)ab2.hidden=!isAdminUser();await loadAllData();document.getElementById('greetTitle').textContent='Olá, '+userDisplayName();}
 authFormEl.addEventListener('submit',async function(ev){ev.preventDefault();if(!sb){showAuthError('Conexão com o banco indisponível. Verifique sua internet e recarregue a página.');return;}var email=document.getElementById('authEmail').value.trim();if(email.indexOf('@')===-1&&email.toLowerCase()==='andrew'){email='andrew2001bryan@gmail.com';}var pass=document.getElementById('authPassword').value;var btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='Aguarde…';showAuthError('');
   try{
@@ -1185,7 +1190,7 @@ authFormEl.addEventListener('submit',async function(ev){ev.preventDefault();if(!
     else{var r2=await sb.auth.signInWithPassword({email:email,password:pass});if(r2.error)throw r2.error;await onSignedIn(r2.data.user);}
   }catch(e){showAuthError(friendlyAuthError(e&&e.message?e.message:''));}
   btn.disabled=false;btn.textContent=authMode==='login'?'Entrar':'Criar conta';});
-document.getElementById('logoutBtn').addEventListener('click',async function(){avMenu.hidden=true;document.getElementById('adminScreen').hidden=true;var ab=document.getElementById('adminMenuBtn');if(ab)ab.hidden=true;if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;state.frotas=[];state.motoristas=[];state.vehicles=[];state.fretes=[];state.abastecimentos=[];state.despesas=[];state.categoriasCustom=[];renderAll();setAuthMode('login');authGate.hidden=false;toast('Você saiu da conta.');});
+document.getElementById('logoutBtn').addEventListener('click',async function(){avMenu.hidden=true;document.getElementById('adminScreen').hidden=true;var ab=document.getElementById('adminMenuBtn');if(ab)ab.hidden=true;if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;state.frotas=[];state.motoristas=[];state.vehicles=[];state.fretes=[];state.abastecimentos=[];state.despesas=[];state.categoriasCustom=[];renderAll();setAuthMode('login');clearAuthFields();authGate.hidden=false;toast('Você saiu da conta.');});
 /* ===== Administrador: usuários, liberação e exclusão ===== */
 var adminUsers=[];
 function adminStatusTag(u){if(u.is_admin)return '<span class="tag interno">Administrador</span>';if(u.status==='blocked')return '<span class="tag aberto">Bloqueado</span>';var un=u.access_until?String(u.access_until).slice(0,10):'';if(un&&un<todayStr())return '<span class="tag aberto">Acesso expirado</span>';return '<span class="tag pago">Liberado</span>';}
