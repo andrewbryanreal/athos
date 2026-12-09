@@ -231,6 +231,19 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 .auth-user{padding:9px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .auth-user small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .auth-user span{display:block;font-weight:700;font-size:14px;margin-top:2px;word-break:break-all}
+.avatar-menu button[hidden]{display:none}
+/* Tela do administrador */
+.admin-screen{position:fixed;inset:0;z-index:96;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.admin-screen[hidden]{display:none}
+.admin-inner{max-width:720px;margin:0 auto}
+.admin-head{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.admin-user{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;background:var(--field)}
+.admin-user .au-top{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.admin-user .au-top .sp{flex:1}
+.admin-user b{font-size:15px}
+.admin-user small{color:var(--muted);display:block;margin-top:3px;font-size:13px;line-height:1.55;word-break:break-all}
+.admin-user .au-actions{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.admin-user .au-actions .field{flex:1;min-width:160px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -274,6 +287,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <button class="avatar" id="avatarBtn" type="button" aria-label="Menu do usuário">A</button>
         <div class="avatar-menu" id="avatarMenu" hidden>
           <div class="auth-user"><small>Conta</small><span id="authUserEmail">—</span></div>
+          <button type="button" id="adminMenuBtn" hidden><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>Administrador</button>
           <button type="button" id="themeToggle"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="themeLabel">Tema noturno</span></button>
           <button type="button" onclick="go('cadastros')"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>Meus cadastros</button>
           <button type="button" id="installMenuBtn"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>Instalar aplicativo</button>
@@ -611,6 +625,28 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
   </ol>
   <button class="sheet-cancel" id="installHelpClose" type="button">Entendi</button>
 </div></div>
+<!-- Tela do administrador -->
+<div class="admin-screen" id="adminScreen" hidden>
+  <div class="admin-inner">
+    <div class="admin-head"><button type="button" class="form-back" id="adminBackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Administrador</span></div>
+    <div class="card">
+      <div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Usuários do sistema</div>
+      <p class="note">Todos os usuários criados no sistema. Você pode mudar a data de liberação de cada um ou excluir um usuário — ao excluir, os veículos, abastecimentos, despesas, fretes, motoristas, frotas e categorias dele também são apagados.</p>
+      <div id="adminUsersList"><p class="note">Carregando usuários…</p></div>
+    </div>
+    <div class="card section">
+      <div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg></span> Criar novo usuário</div>
+      <form class="form" id="adminCreateForm">
+        <div class="field"><label>Nome</label><input name="nome" required placeholder="Nome do usuário" autocomplete="off"></div>
+        <div class="field"><label>E-mail</label><input name="email" type="email" required placeholder="usuario@empresa.com.br" autocomplete="off"></div>
+        <div class="field"><label>Senha</label><input name="senha" type="text" required minlength="6" placeholder="Senha inicial (mín. 6 caracteres)" autocomplete="off"></div>
+        <div class="field"><label>Acesso liberado até</label><input name="accessUntil" type="date"></div>
+        <p class="note full" style="margin:0">Deixe a data vazia para liberar o acesso sem prazo.</p>
+        <button class="btn primary" type="submit" id="adminCreateBtn">Criar usuário</button>
+      </form>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 var state={
@@ -1114,7 +1150,6 @@ async function loadAllData(){
   if(!sb||!currentUser)return;var uid=currentUser.id;
   var prof=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if(prof.data){currentProfile=prof.data;}
-  else{var ins=await sb.from('profiles').insert({id:uid,email:currentUser.email}).select().single();if(ins.data)currentProfile=ins.data;}
   var fl=await sb.from('fleets').select('*').eq('owner_id',uid).order('created_at',{ascending:true});
   state.frotas=(fl.data||[]).map(function(r){return {id:r.id,nome:r.name};});
   if(!state.frotas.length){var nf=await sb.from('fleets').insert({owner_id:uid,name:'Frota principal'}).select().single();if(nf.data)state.frotas=[{id:nf.data.id,nome:nf.data.name}];}
@@ -1139,14 +1174,29 @@ function showAuthError(msg){authErrorEl.textContent=msg;authErrorEl.hidden=!msg;
 function setAuthMode(mode){authMode=mode;var login=mode==='login';document.getElementById('authTitle').textContent=login?'Entrar no Sistema de Frota':'Criar sua conta';document.getElementById('authSub').textContent=login?'Use seu e-mail e senha para acessar os dados da sua frota.':'Crie sua conta para salvar os dados da sua frota e acessar de qualquer aparelho.';document.getElementById('authSubmit').textContent=login?'Entrar':'Criar conta';document.getElementById('authSwitchText').textContent=login?'Ainda não tem conta?':'Já tem conta?';document.getElementById('authSwitchBtn').textContent=login?'Criar conta':'Entrar';document.getElementById('authPassword').setAttribute('autocomplete',login?'current-password':'new-password');showAuthError('');}
 document.getElementById('authSwitchBtn').addEventListener('click',function(){setAuthMode(authMode==='login'?'signup':'login');});
 function friendlyAuthError(msg){if(!msg)return 'Algo deu errado. Tente de novo.';if(msg.indexOf('Invalid login credentials')>=0)return 'E-mail ou senha incorretos.';if(msg.indexOf('already registered')>=0||msg.indexOf('already been registered')>=0)return 'Já existe uma conta com esse e-mail. Toque em “Entrar”.';if(msg.indexOf('at least 6 characters')>=0)return 'A senha precisa ter pelo menos 6 caracteres.';if(msg.indexOf('Email not confirmed')>=0)return 'Confirme seu e-mail para entrar: enviamos um link de confirmação para a sua caixa de entrada.';return msg;}
-async function onSignedIn(user){currentUser=user;authGate.hidden=true;var em=document.getElementById('authUserEmail');if(em)em.textContent=user.email||'';var av=document.getElementById('avatarBtn');if(av)av.textContent=(user.email||'U').charAt(0).toUpperCase();await loadAllData();document.getElementById('greetTitle').textContent='Olá, '+userDisplayName();}
+function isAdminUser(){return !!((currentProfile&&currentProfile.is_admin)||(currentUser&&String(currentUser.email||'').toLowerCase()==='andrew2001bryan@gmail.com'));}
+function datePlusStr(days){var d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDateBR(v){if(!v)return '—';var p=String(v).slice(0,10).split('-');if(p.length!==3)return String(v);return p[2]+'/'+p[1]+'/'+p[0];}
+async function denyAccess(msg){if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;var ab=document.getElementById('adminMenuBtn');if(ab)ab.hidden=true;setAuthMode('login');authGate.hidden=false;showAuthError(msg);}
+async function onSignedIn(user){currentUser=user;var prof=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!prof.data){await denyAccess('Não encontramos o cadastro desta conta. Fale com o administrador para liberar o seu acesso.');return;}currentProfile=prof.data;if(!isAdminUser()){var blocked=currentProfile.status==='blocked';var until=currentProfile.access_until?String(currentProfile.access_until).slice(0,10):'';if(blocked||(until&&until<todayStr())){await denyAccess('Seu acesso ao sistema expirou. Fale com o administrador para liberar o seu acesso novamente.');return;}}authGate.hidden=true;var em=document.getElementById('authUserEmail');if(em)em.textContent=user.email||'';var av=document.getElementById('avatarBtn');if(av)av.textContent=(user.email||'U').charAt(0).toUpperCase();var ab2=document.getElementById('adminMenuBtn');if(ab2)ab2.hidden=!isAdminUser();await loadAllData();document.getElementById('greetTitle').textContent='Olá, '+userDisplayName();}
 authFormEl.addEventListener('submit',async function(ev){ev.preventDefault();if(!sb){showAuthError('Conexão com o banco indisponível. Verifique sua internet e recarregue a página.');return;}var email=document.getElementById('authEmail').value.trim();if(email.indexOf('@')===-1&&email.toLowerCase()==='andrew'){email='andrew2001bryan@gmail.com';}var pass=document.getElementById('authPassword').value;var btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='Aguarde…';showAuthError('');
   try{
-    if(authMode==='signup'){var r=await sb.auth.signUp({email:email,password:pass});if(r.error)throw r.error;if(r.data.session){await onSignedIn(r.data.session.user);toast('Conta criada! Cadastre seu primeiro veículo em Cadastros.');}else{setAuthMode('login');showAuthError('Conta criada! Se pedirmos confirmação, toque no link enviado para o seu e-mail e depois entre com sua senha.');}}
+    if(authMode==='signup'){var r=await sb.auth.signUp({email:email,password:pass});if(r.error)throw r.error;var nu=r.data.user;if(nu){var pi=await sb.from('profiles').insert({id:nu.id,email:email,access_until:datePlusStr(7),status:'active'});if(pi.error&&r.data.session)throw new Error('A conta foi criada, mas não foi possível ativar os 7 dias grátis. Fale com o administrador.');}if(r.data.session){await onSignedIn(r.data.session.user);toast('Conta criada! Você ganhou 7 dias grátis para usar o sistema.');}else{setAuthMode('login');showAuthError('Conta criada! Se pedirmos confirmação, toque no link enviado para o seu e-mail e depois entre com sua senha.');}}
     else{var r2=await sb.auth.signInWithPassword({email:email,password:pass});if(r2.error)throw r2.error;await onSignedIn(r2.data.user);}
   }catch(e){showAuthError(friendlyAuthError(e&&e.message?e.message:''));}
   btn.disabled=false;btn.textContent=authMode==='login'?'Entrar':'Criar conta';});
-document.getElementById('logoutBtn').addEventListener('click',async function(){avMenu.hidden=true;if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;state.frotas=[];state.motoristas=[];state.vehicles=[];state.fretes=[];state.abastecimentos=[];state.despesas=[];state.categoriasCustom=[];renderAll();setAuthMode('login');authGate.hidden=false;toast('Você saiu da conta.');});
+document.getElementById('logoutBtn').addEventListener('click',async function(){avMenu.hidden=true;document.getElementById('adminScreen').hidden=true;var ab=document.getElementById('adminMenuBtn');if(ab)ab.hidden=true;if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;state.frotas=[];state.motoristas=[];state.vehicles=[];state.fretes=[];state.abastecimentos=[];state.despesas=[];state.categoriasCustom=[];renderAll();setAuthMode('login');authGate.hidden=false;toast('Você saiu da conta.');});
+/* ===== Administrador: usuários, liberação e exclusão ===== */
+var adminUsers=[];
+function adminStatusTag(u){if(u.is_admin)return '<span class="tag interno">Administrador</span>';if(u.status==='blocked')return '<span class="tag aberto">Bloqueado</span>';var un=u.access_until?String(u.access_until).slice(0,10):'';if(un&&un<todayStr())return '<span class="tag aberto">Acesso expirado</span>';return '<span class="tag pago">Liberado</span>';}
+function renderAdminUsers(){var box=document.getElementById('adminUsersList');if(!adminUsers.length){box.innerHTML='<p class="note">Nenhum usuário cadastrado ainda.</p>';return;}box.innerHTML=adminUsers.map(function(u){var nome=u.full_name?String(u.full_name):'';var criado=u.created_at?new Date(u.created_at).toLocaleDateString('pt-BR'):'—';var un=u.access_until?String(u.access_until).slice(0,10):'';var self=currentUser&&u.id===currentUser.id;var h='<div class="admin-user"><div class="au-top"><div><b>'+esc(nome||(u.email||'Usuário'))+'</b><small>'+esc(u.email||'')+'</small><small>Conta criada em '+criado+'</small><small>Acesso liberado até: '+(un?fmtDateBR(un):'sem prazo')+'</small></div><span class="sp"></span>'+adminStatusTag(u)+'</div>';h+='<div class="au-actions"><div class="field"><label style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)">Liberado até</label><input type="date" value="'+esc(un)+'"></div><button class="btn small primary" type="button" onclick="adminSaveUntil(\''+u.id+'\',this)">Salvar data</button>';if(self){h+='<span class="tag interno">Sua conta</span>';}else{h+='<button class="btn small danger" type="button" onclick="adminDeleteUser(\''+u.id+'\',this)">Excluir usuário</button>';}h+='</div></div>';return h;}).join('');}
+async function loadAdminUsers(){var box=document.getElementById('adminUsersList');box.innerHTML='<p class="note">Carregando usuários…</p>';var res=await sb.from('profiles').select('*').order('created_at',{ascending:true});if(res.error){box.innerHTML='<p class="note">Erro ao carregar os usuários: '+esc(res.error.message)+'</p>';return;}adminUsers=res.data||[];renderAdminUsers();}
+function openAdmin(){avMenu.hidden=true;document.getElementById('adminScreen').hidden=false;window.scrollTo(0,0);loadAdminUsers();}
+document.getElementById('adminMenuBtn').addEventListener('click',openAdmin);
+document.getElementById('adminBackBtn').addEventListener('click',function(){document.getElementById('adminScreen').hidden=true;});
+async function adminSaveUntil(id,btn){var wrap=btn.closest('.admin-user');var inp=wrap?wrap.querySelector('input[type="date"]'):null;var val=inp&&inp.value?inp.value:null;btn.disabled=true;var res=await sb.from('profiles').update({access_until:val}).eq('id',id);btn.disabled=false;if(res.error){toast('Erro ao salvar a data: '+res.error.message);return;}toast(val?('Acesso liberado até '+fmtDateBR(val)+'.'):'Acesso liberado sem prazo.');loadAdminUsers();}
+async function adminDeleteUser(id,btn){if(currentUser&&id===currentUser.id){toast('Você não pode excluir a sua própria conta.');return;}if(!btn.dataset.confirm){btn.dataset.confirm='1';btn.textContent='Toque de novo p/ confirmar';btn.classList.add('confirming');setTimeout(function(){if(btn.isConnected){delete btn.dataset.confirm;btn.textContent='Excluir usuário';btn.classList.remove('confirming');}},3500);return;}btn.disabled=true;btn.textContent='Excluindo…';var tables=['fuelings','expenses','freights','vehicles','drivers','fleets','expense_categories'];for(var i=0;i<tables.length;i++){var r=await sb.from(tables[i]).delete().eq('owner_id',id);if(r.error){toast('Erro ao apagar os dados do usuário: '+r.error.message);btn.disabled=false;btn.textContent='Excluir usuário';delete btn.dataset.confirm;btn.classList.remove('confirming');return;}}var rp=await sb.from('profiles').delete().eq('id',id);if(rp.error){toast('Erro ao excluir o usuário: '+rp.error.message);btn.disabled=false;btn.textContent='Excluir usuário';return;}toast('Usuário excluído.');loadAdminUsers();}
+document.getElementById('adminCreateForm').addEventListener('submit',async function(ev){ev.preventDefault();var fd=new FormData(ev.target);var nome=String(fd.get('nome')||'').trim();var email=String(fd.get('email')||'').trim();var senha=String(fd.get('senha')||'');var until=String(fd.get('accessUntil')||'');var btn=document.getElementById('adminCreateBtn');btn.disabled=true;btn.textContent='Criando…';try{var sb2=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'frota-admin-signup'}});var r=await sb2.auth.signUp({email:email,password:senha});if(r.error)throw r.error;var nu=r.data.user;if(!nu)throw new Error('Não foi possível criar a conta deste usuário.');var ins=await sb.from('profiles').insert({id:nu.id,email:email,full_name:nome||null,access_until:until||null,status:'active',is_admin:false});if(ins.error)throw ins.error;try{await sb2.auth.signOut();}catch(e){}ev.target.reset();toast('Usuário criado: '+email);loadAdminUsers();}catch(e){toast('Erro ao criar usuário: '+friendlyAuthError(e&&e.message?e.message:''));}btn.disabled=false;btn.textContent='Criar usuário';});
 function setFormDatesToday(){['fuelForm','expenseForm','freteForm'].forEach(function(id){var f=document.getElementById(id);if(f){var inp=f.querySelector('input[name="data"]');if(inp)inp.value=todayStr();}});}
 setFormDatesToday();
 (async function bootAuth(){if(!sb){showAuthError('Não foi possível conectar ao banco de dados. Verifique sua internet e recarregue a página.');return;}try{var res=await sb.auth.getSession();if(res.data&&res.data.session){await onSignedIn(res.data.session.user);}}catch(e){}})();
