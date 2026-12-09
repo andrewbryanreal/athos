@@ -16,6 +16,7 @@
 <title>Sistema de Frota — Andrew</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f3f5f3;--card:#fff;--field:#f4f6f4;--track:#e8ede8;--line:#e3e9e3;--ink:#131a15;--muted:#7b8a80;--green:#059669;--green2:#0da678;--green-bg:#e3f6ec;--amber:#f59e0b;--amber-bg:#fdf2dc;--red:#ef4444;--red-bg:#fdecec;--side:#0a0d0b;--shadow:0 1px 2px rgba(16,24,20,.04),0 10px 28px -14px rgba(16,24,20,.12);--radius:18px}
 :root[data-theme="dark"]{--bg:#0b100d;--card:#141b16;--field:#1b251e;--track:#232e26;--line:#26312a;--ink:#edf4ee;--muted:#93a69a;--green-bg:#123527;--amber-bg:#3a2c10;--red-bg:#3d1d1d;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.5)}
@@ -210,10 +211,39 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 .install-steps{margin:10px 2px 0;padding-left:20px;color:var(--ink);font-size:15px;line-height:1.65}
 .install-steps li{margin-bottom:2px}
 @media(max-width:760px){.install-banner{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+.auth-gate{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow-y:auto}
+.auth-gate[hidden]{display:none}
+.auth-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 24px}
+.auth-logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,#0ebb8b,#059669);display:grid;place-items:center;color:#fff;margin-bottom:16px}
+.auth-logo svg{width:27px;height:27px}
+.auth-card h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.auth-card .auth-sub{color:var(--muted);font-size:14px;line-height:1.55;margin:6px 0 20px}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-error{background:var(--red-bg);color:var(--red);border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600;line-height:1.45}
+.auth-error[hidden]{display:none}
+.auth-switch{margin-top:16px;text-align:center;color:var(--muted);font-size:14px}
+.auth-switch button{background:none;border:0;color:var(--green);font-weight:700;cursor:pointer;padding:4px;min-height:0;font-size:14px}
+.auth-user{padding:9px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.auth-user small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.auth-user span{display:block;font-weight:700;font-size:14px;margin-top:2px;word-break:break-all}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div class="auth-gate" id="authGate">
+  <div class="auth-card">
+    <div class="auth-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></div>
+    <h1 id="authTitle">Entrar no Sistema de Frota</h1>
+    <p class="auth-sub" id="authSub">Use seu e-mail e senha para acessar os dados da sua frota.</p>
+    <form class="auth-form" id="authForm">
+      <div class="field"><label>E-mail</label><input type="email" id="authEmail" required autocomplete="email" placeholder="voce@empresa.com.br"></div>
+      <div class="field"><label>Senha</label><input type="password" id="authPassword" required autocomplete="current-password" placeholder="Sua senha"></div>
+      <div class="auth-error" id="authError" hidden></div>
+      <button class="btn primary" type="submit" id="authSubmit" style="min-height:50px;font-size:15px">Entrar</button>
+    </form>
+    <div class="auth-switch"><span id="authSwitchText">Ainda não tem conta?</span> <button type="button" id="authSwitchBtn">Criar conta</button></div>
+  </div>
+</div>
 <nav class="sidebar" aria-label="Navegação do sistema">
   <div class="side-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></div>
   <div class="side-group">OPERAÇÃO</div>
@@ -232,16 +262,18 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 
 <div class="main"><main class="wrap">
   <div class="topbar">
-    <div class="greet"><h1 id="greetTitle">Olá, Andrew</h1><p id="greetDate"></p></div>
+    <div class="greet"><h1 id="greetTitle">Olá</h1><p id="greetDate"></p></div>
     <div class="top-actions">
       <button class="period-btn" id="globalPeriodBtn" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="avatar-wrap">
         <button class="avatar" id="avatarBtn" type="button" aria-label="Menu do usuário">A</button>
         <div class="avatar-menu" id="avatarMenu" hidden>
+          <div class="auth-user"><small>Conta</small><span id="authUserEmail">—</span></div>
           <button type="button" id="themeToggle"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="themeLabel">Tema noturno</span></button>
           <button type="button" onclick="go('cadastros')"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>Meus cadastros</button>
           <button type="button" id="installMenuBtn"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>Instalar aplicativo</button>
           <button type="button" onclick="exportCSV()"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Exportar CSV</button>
+          <button type="button" id="logoutBtn"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sair da conta</button>
         </div>
       </div>
     </div>
@@ -279,7 +311,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
       <div class="card-head"><div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span> Ranking da frota</div><button class="btn small" type="button" onclick="go('ranking')">Ver ranking completo</button></div>
       <div id="quickRank"></div>
     </div>
-    <div class="section"><div class="card-head" style="padding:0 2px"><div class="card-title" style="font-size:13px">Últimos lançamentos</div><button class="btn small" onclick="clearExamples()">Limpar exemplos</button></div><div class="list" id="recentList"></div></div>
+    <div class="section"><div class="card-head" style="padding:0 2px"><div class="card-title" style="font-size:13px">Últimos lançamentos</div></div><div class="list" id="recentList"></div></div>
   </section>
 
   <!-- ============ ABASTECIMENTOS ============ -->
@@ -309,7 +341,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
       <div class="form-screen-head"><button type="button" class="form-back" onclick="closeFormScreen('fuelFormCard','fuelFormHint')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Novo abastecimento</span></div>
       <form class="form" id="fuelForm">
         <div class="field full"><label>Tipo</label><div class="radio-cards"><label class="rcard"><input type="radio" name="tipo" value="Diesel" checked>DIESEL</label><label class="rcard"><input type="radio" name="tipo" value="ARLA">ARLA</label></div></div>
-        <div class="field"><label>Data</label><input type="date" name="data" required value="2026-12-08"></div>
+        <div class="field"><label>Data</label><input type="date" name="data" required></div>
         <div class="field"><label>Caminhão *</label><select name="vehicleId" class="vehicleSelect" required></select></div>
         <div class="field"><label>Motorista *</label><select name="motorista" class="motoristaSelect" required></select></div>
         <div class="field full"><label>KM referência</label><p class="payer-hint" id="kmRefHint" style="margin:0;color:var(--muted);font-size:13px">Último KM registrado: —. Confirme o novo KM abaixo.</p></div>
@@ -366,7 +398,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="field full"><label class="switch-row"><span><b>Despesa geral da frota?</b><small>Sem caminhão vinculado (aluguel, contador, escritório...)</small></span><input type="checkbox" name="geral" id="expGeral"><span class="switch"></span></label></div>
         <div class="field exp-veh-field"><label>Caminhão *</label><select name="vehicleId" class="vehicleSelect"></select></div>
         <div class="field exp-veh-field"><label>Motorista *</label><select name="motorista" class="motoristaSelect"></select></div>
-        <div class="field"><label id="expDateLabel">Data *</label><input type="date" name="data" required value="2026-12-08"></div>
+        <div class="field"><label id="expDateLabel">Data *</label><input type="date" name="data" required></div>
         <div class="field"><label>Valor R$ *</label><input type="number" name="valor" step="0.01" min="0" inputmode="decimal" required placeholder="0,00"></div>
         <div class="field"><label>Categoria *</label><select name="categoria" id="expenseCategoria"></select></div>
         <div class="field"><label>&nbsp;</label><button class="btn" type="button" id="newCatBtn">Criar nova categoria</button></div>
@@ -427,7 +459,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
       <div class="form-screen-head"><button type="button" class="form-back" onclick="closeFormScreen('freteFormCard','freteFormHint')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Novo frete</span></div>
       <form class="form" id="freteForm">
         <div class="field"><label>Caminhão *</label><select name="vehicleId" class="vehicleSelect" required></select></div>
-        <div class="field"><label>Data *</label><input type="date" name="data" required value="2026-12-08"></div>
+        <div class="field"><label>Data *</label><input type="date" name="data" required></div>
         <div class="field"><label>Motorista *</label><select name="motorista" class="motoristaSelect" required></select></div>
         <div class="field"><label>Cliente (opcional)</label><input name="cliente" placeholder="Nome do cliente"></div>
         <div class="field"><label>Origem — Cidade *</label><input name="origemCidade" required placeholder="Cidade de origem"></div>
@@ -536,7 +568,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     </div>
   </section>
 
-  <footer>Sistema de Frota • andrewss.site/sistema<br>Os lançamentos começam como exemplos do seu plano (frete de R$ 600/dia e aluguel de R$ 650/semana) e valem enquanto esta página está aberta — a versão com servidor vai salvá-los entre acessos.</footer>
+  <footer>Sistema de Frota • andrewss.site/sistema<br>Seus lançamentos ficam salvos na sua conta e aparecem em qualquer aparelho quando você entrar.</footer>
 </main></div>
 
 <!-- Folha "+" -->
@@ -577,43 +609,15 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 <div class="toast" id="toast"></div>
 <script>
 var state={
-  showAllMonths:false, monthKey:'2026-12',
-  frotas:[{id:'fr1',nome:'Frota principal'}],
-  motoristas:[{id:'m1',nome:'Andrew'}],
+  showAllMonths:false, monthKey:curMonthKey(),
+  frotas:[],
+  motoristas:[],
   categoriasPadrao:['Manutenção','Revisão','Salário','Outros'],
   categoriasCustom:['Pedágio','Seguro','Documento / IPVA','Pneus','Estacionamento','Alimentação na rota'],
-  vehicles:[
-    {id:'v1',nome:'Caminhão Baú',tipo:'Caminhão Truck',placa:'',frota:'Frota principal',obs:'Coleta da meia-noite • frete base R$ 600/dia',kmInicial:0,marca:'',modelo:'',ano:''},
-    {id:'v2',nome:'Carro 1 — Alugado',tipo:'Veículo passeio',placa:'',frota:'Frota principal',obs:'Aluguel R$ 650/semana',kmInicial:0,marca:'',modelo:'',ano:''},
-    {id:'v3',nome:'Carro 2 — Alugado',tipo:'Veículo passeio',placa:'',frota:'Frota principal',obs:'Aluguel R$ 650/semana',kmInicial:0,marca:'',modelo:'',ano:''}
-  ],
-  fretes:[
-    {id:'f1',vehicleId:'v1',motorista:'Andrew',data:'2026-09-10',cliente:'',origemCidade:'Coleta',origemUF:'SP',destinoCidade:'São Paulo',destinoUF:'SP',km:90,valor:1200,recebido:true,valorRecebido:1200,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f2',vehicleId:'v1',motorista:'Andrew',data:'2026-10-12',cliente:'',origemCidade:'Coleta',origemUF:'SP',destinoCidade:'Campinas',destinoUF:'SP',km:180,valor:2400,recebido:true,valorRecebido:2400,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f3',vehicleId:'v1',motorista:'Andrew',data:'2026-11-09',cliente:'',origemCidade:'Coleta',origemUF:'SP',destinoCidade:'São Paulo',destinoUF:'SP',km:270,valor:3600,recebido:true,valorRecebido:3600,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f4',vehicleId:'v1',motorista:'Andrew',data:'2026-12-01',cliente:'',origemCidade:'Coleta',origemUF:'SP',destinoCidade:'São Paulo',destinoUF:'SP',km:45,valor:600,recebido:false,valorRecebido:0,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f5',vehicleId:'v1',motorista:'Andrew',data:'2026-12-02',cliente:'',origemCidade:'Coleta',origemUF:'SP',destinoCidade:'Osasco',destinoUF:'SP',km:62,valor:600,recebido:false,valorRecebido:0,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f6',vehicleId:'v1',motorista:'Andrew',data:'2026-12-03',cliente:'',origemCidade:'Coleta',origemUF:'SP',destinoCidade:'São Paulo',destinoUF:'SP',km:48,valor:600,recebido:true,valorRecebido:600,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f7',vehicleId:'v1',motorista:'Andrew',data:'2026-12-04',cliente:'',origemCidade:'Coleta',origemUF:'SP',destinoCidade:'Entrega local',destinoUF:'SP',km:30,valor:600,recebido:true,valorRecebido:600,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f8',vehicleId:'v1',motorista:'Andrew',data:'2026-12-05',cliente:'',origemCidade:'Coleta',origemUF:'SP',destinoCidade:'São Paulo',destinoUF:'SP',km:52,valor:600,recebido:true,valorRecebido:600,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f9',vehicleId:'v2',motorista:'Andrew',data:'2026-12-07',cliente:'',origemCidade:'Aluguel semanal',origemUF:'',destinoCidade:'',destinoUF:'',km:0,valor:650,recebido:true,valorRecebido:650,calcTipo:'fechado',descricao:'',doc:'',ex:true},
-    {id:'f10',vehicleId:'v3',motorista:'Andrew',data:'2026-12-07',cliente:'',origemCidade:'Aluguel semanal',origemUF:'',destinoCidade:'',destinoUF:'',km:0,valor:650,recebido:true,valorRecebido:650,calcTipo:'fechado',descricao:'',doc:'',ex:true}
-  ],
-  abastecimentos:[
-    {id:'a1',vehicleId:'v1',motorista:'Andrew',data:'2026-09-10',tipo:'Diesel',litros:60,precoLitro:6.2,valor:372,kmAtual:0,posto:'Posto exemplo',cidade:'São Paulo',uf:'SP',doc:'',pago:true,ex:true},
-    {id:'a2',vehicleId:'v1',motorista:'Andrew',data:'2026-10-12',tipo:'Diesel',litros:110,precoLitro:6.2,valor:682,kmAtual:0,posto:'Posto exemplo',cidade:'Campinas',uf:'SP',doc:'',pago:true,ex:true},
-    {id:'a3',vehicleId:'v1',motorista:'Andrew',data:'2026-11-09',tipo:'Diesel',litros:150,precoLitro:6.2,valor:930,kmAtual:0,posto:'Posto exemplo',cidade:'São Paulo',uf:'SP',doc:'',pago:true,ex:true},
-    {id:'a4',vehicleId:'v1',motorista:'Andrew',data:'2026-12-02',tipo:'Diesel',litros:85,precoLitro:6.2,valor:527,kmAtual:0,posto:'Posto exemplo',cidade:'São Paulo',uf:'SP',doc:'',pago:true,ex:true},
-    {id:'a5',vehicleId:'v1',motorista:'Andrew',data:'2026-12-05',tipo:'ARLA',litros:20,precoLitro:3.9,valor:78,kmAtual:0,posto:'Posto exemplo',cidade:'São Paulo',uf:'SP',doc:'',pago:true,ex:true}
-  ],
-  despesas:[
-    {id:'d1',vehicleId:'v1',motorista:'Andrew',data:'2026-09-15',categoria:'Pedágio',descricao:'Pedágios do mês (exemplo)',valor:180,pagoPor:'interno',pago:true,geral:false,doc:'',ex:true},
-    {id:'d2',vehicleId:'v1',motorista:'Andrew',data:'2026-10-18',categoria:'Manutenção',descricao:'Revisão (exemplo)',valor:450,pago:true,geral:false,doc:'',ex:true},
-    {id:'d3',vehicleId:'v1',motorista:'Andrew',data:'2026-11-20',categoria:'Pedágio',descricao:'Pedágios do mês (exemplo)',valor:260,pagoPor:'interno',pago:true,geral:false,doc:'',ex:true},
-    {id:'d4',vehicleId:'v1',motorista:'Andrew',data:'2026-12-03',categoria:'Pedágio',descricao:'Pedágios da semana (exemplo)',valor:96,pagoPor:'interno',pago:true,geral:false,doc:'',ex:true},
-    {id:'d5',vehicleId:'v1',motorista:'Andrew',data:'2026-12-04',categoria:'Manutenção',descricao:'Troca de óleo (exemplo)',valor:380,pago:true,geral:false,doc:'',ex:true},
-    {id:'d6',vehicleId:'v2',motorista:'Andrew',data:'2026-12-05',categoria:'Manutenção',descricao:'Revisão carro 1 (exemplo)',valor:120,pago:true,geral:false,doc:'',ex:true}
-  ],
+  vehicles:[],
+  fretes:[],
+  abastecimentos:[],
+  despesas:[],
   rankSort:'lucro', rankQuery:'', freteQuery:'', expandedRank:{},
   relFilters:{tipos:['frete','Diesel','ARLA','despesa'],vehicle:'all',motorista:'all',min:0,max:0,doc:''}
 };
@@ -671,7 +675,7 @@ function go(view){
   document.querySelectorAll('.side-btn[data-view]').forEach(function(b){b.classList.toggle('active',b.dataset.view===view);});
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
   document.getElementById('view-'+view).classList.add('active');
-  document.getElementById('greetTitle').textContent = view==='painel' ? 'Olá, Andrew' : VIEW_TITLES[view];
+  document.getElementById('greetTitle').textContent = view==='painel' ? ('Olá, '+userDisplayName()) : VIEW_TITLES[view];
   window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.side-btn[data-view]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.view);});});
@@ -683,8 +687,8 @@ var avBtn=document.getElementById('avatarBtn'),avMenu=document.getElementById('a
 avBtn.addEventListener('click',function(e){e.stopPropagation();avMenu.hidden=!avMenu.hidden;});
 document.addEventListener('click',function(e){if(!avMenu.hidden&&!avMenu.contains(e.target))avMenu.hidden=true;});
 (function(){var d=new Date();var s=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('greetDate').textContent=s;})();
-function delItem(kind,id){state[kind]=state[kind].filter(function(x){return x.id!==id;});renderAll();toast('Lançamento removido.');}
-function clearExamples(){['fretes','abastecimentos','despesas'].forEach(function(k){state[k]=state[k].filter(function(x){return !x.ex;});});renderAll();toast('Exemplos limpos. Lance seus dados reais.');}
+async function delItem(kind,id){var table={fretes:'freights',abastecimentos:'fuelings',despesas:'expenses'}[kind];if(table&&sb&&currentUser){var res=await sb.from(table).delete().eq('id',id);if(res.error){toast('Erro ao excluir: '+res.error.message);return;}}state[kind]=state[kind].filter(function(x){return x.id!==id;});renderAll();toast('Lançamento removido.');}
+function clearExamples(){toast('Não há exemplos para limpar.');}
 function itemActions(kind,id){return '<button class="btn small danger" style="margin-top:6px" onclick="delItem(\''+kind+'\',\''+id+'\')">Excluir</button>';}
 function renderAll(){
   /* selects */
@@ -839,7 +843,7 @@ function renderReports(T){
   document.getElementById('relConsumo').innerHTML=T.kml?'<div style="font-size:26px;font-weight:800">'+fmtN(T.kml,2)+' km/l</div><p class="note">Base: '+fmtN(T.kmRod,0)+' km rodados e '+fmtN(T.litrosD,1)+' L de diesel no período. O ARLA não entra na média.</p>':'<p class="note">Informe o KM nos abastecimentos diesel para calcular a média de consumo.</p>';
   document.getElementById('relCustoKm').innerHTML=T.kmRod>0?'<div class="veh-stats"><div>Faturamento/km<br><strong>'+fmt(T.fat/T.kmRod)+'</strong></div><div>Custo/km<br><strong>'+fmt((T.comb+T.desp)/T.kmRod)+'</strong></div><div>Lucro/km<br><strong>'+fmt(T.lucro/T.kmRod)+'</strong></div><div>KM rodados<br><strong>'+fmtN(T.kmRod,0)+'</strong></div></div>':'<p class="note">Informe o KM nos abastecimentos para ver seu custo por km.</p>';
   document.getElementById('relTable').innerHTML=rows.length?'<table><thead><tr><th>Data</th><th>Tipo</th><th>Caminhão</th><th>Motorista</th><th>Categoria</th><th>Litros</th><th>Valor</th><th>KM</th><th>KM rod.</th><th>Média</th><th>Documento</th><th>Saldo</th><th></th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r.data.split('-').reverse().join('/')+'</td><td>'+esc(r.tipo)+'</td><td>'+esc(vName(r.vehicleId))+'</td><td>'+esc(r.motorista)+'</td><td>'+esc(r.categoria)+'</td><td>'+(r.litros!==''?fmtN(r.litros,1):'—')+'</td><td><strong class="'+(r.valor>=0?'pos':'neg')+'">'+fmt(r.valor)+'</strong></td><td>'+(r.km!==''?fmtN(r.km,0):'—')+'</td><td>'+(r.kmRod!==''?r.kmRod:'—')+'</td><td>'+(r.media!==''?r.media:'—')+'</td><td>'+esc(r.doc||'—')+'</td><td>'+(r.saldo!==''?fmt(r.saldo):'—')+'</td><td><button class="icon-btn" title="Excluir" onclick="delItem(\''+r.kind+'\',\''+r.id+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td></tr>';}).join('')+'</tbody></table>':'<p class="note">Nenhum lançamento com esses filtros neste período.</p>';
-  var months=[];var base=new Date(2026,11,1);
+  var months=[];var base=new Date();base.setDate(1);
   for(var i=5;i>=0;i--){var d=new Date(base.getFullYear(),base.getMonth()-i,1);var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');var lab=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
     var f=state.fretes.filter(function(x){return x.data.slice(0,7)===key;}).reduce(function(s,x){return s+x.valor;},0);
     var c=state.abastecimentos.filter(function(x){return x.data.slice(0,7)===key;}).reduce(function(s,x){return s+x.valor;},0);
@@ -852,7 +856,7 @@ function renderReports(T){
   document.getElementById('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Gráfico de evolução do lucro"><line x1="0" y1="150" x2="'+W+'" y2="150" stroke="currentColor" opacity="0.15"/>'+bars+'</svg>';
   document.getElementById('chartLegend').innerHTML='<span>■ Verde: lucro</span><span style="opacity:.75">■ Verde claro: faturamento</span>';
 }
-function removeVehicle(btn,id){if(!btn.dataset.confirm){btn.dataset.confirm='1';btn.textContent='Toque de novo p/ confirmar';btn.classList.add('confirming');setTimeout(function(){if(btn.isConnected){delete btn.dataset.confirm;btn.textContent='Excluir veículo';btn.classList.remove('confirming');}},3500);return;}state.vehicles=state.vehicles.filter(function(v){return v.id!==id;});renderAll();toast('Veículo excluído. Os lançamentos dele ficam como “Veículo removido”.');}
+function removeVehicle(btn,id){if(!btn.dataset.confirm){btn.dataset.confirm='1';btn.textContent='Toque de novo p/ confirmar';btn.classList.add('confirming');setTimeout(function(){if(btn.isConnected){delete btn.dataset.confirm;btn.textContent='Excluir veículo';btn.classList.remove('confirming');}},3500);return;}sb.from('vehicles').delete().eq('id',id).then(function(res){if(res.error){toast('Erro ao excluir veículo: '+res.error.message);return;}state.vehicles=state.vehicles.filter(function(v){return v.id!==id;});renderAll();toast('Veículo excluído. Os lançamentos dele ficam como “Veículo removido”.');});}
 function exportCSV(){
   var rows=[['tipo','data','veiculo','motorista','descricao','quem_paga','doc','valor']];
   state.fretes.forEach(function(x){rows.push(['receita',x.data,vName(x.vehicleId),x.motorista||'',(x.origemCidade+' '+(x.destinoCidade||'')),'' ,x.doc||'',x.valor]);});
@@ -884,6 +888,7 @@ function saveRecebimento(id,integral){
   if(integral){f.valorRecebido=f.valor;f.recebido=true;}
   else{var v=parseFloat(document.getElementById('recvParcial').value)||0;f.valorRecebido=Math.min(f.valor,(Number(f.valorRecebido)||0)+v);f.recebido=f.valorRecebido>=f.valor;}
   var pv=document.getElementById('recvPrevisao');if(pv)f.previsao=pv.value;
+  if(sb&&currentUser){sb.from('freights').update({status:f.recebido?'recebido':'a_receber'}).eq('id',id).then(function(res){if(res.error)toast('Erro ao salvar recebimento: '+res.error.message);});}
   closeModal();renderAll();toast(f.recebido?'Frete marcado como recebido.':'Adiantamento registrado.');
 }
 function openCatModal(){
@@ -895,23 +900,23 @@ function promptInModal(){toast('Use o botão "Criar nova categoria" no formulár
 function renameCat(c,padrao){toast('Categoria "'+c+'" — renomear fica para a edição no formulário.');}
 function delCat(c,padrao){
   if(padrao)state.categoriasPadrao=state.categoriasPadrao.filter(function(x){return x!==c;});
-  else state.categoriasCustom=state.categoriasCustom.filter(function(x){return x!==c;});
+  else{state.categoriasCustom=state.categoriasCustom.filter(function(x){return x!==c;});if(sb&&currentUser)sb.from('expense_categories').delete().eq('owner_id',currentUser.id).eq('name',c).then(function(){});}
   openCatModal();renderAll();toast('Categoria "'+c+'" excluída.');
 }
 function openMaint(){document.getElementById('maintView').hidden=false;document.getElementById('maintView').scrollIntoView({behavior:'smooth'});}
 function closeMaint(){document.getElementById('maintView').hidden=true;}
 /* Cadastros CRUD */
 function twoTap(btn,label){if(!btn.dataset.confirm){btn.dataset.confirm='1';setTimeout(function(){delete btn.dataset.confirm;},3000);toast('Toque de novo no excluir para confirmar.');return false;}return true;}
-function delFrota(btn,id){if(!twoTap(btn))return;state.frotas=state.frotas.filter(function(f){return f.id!==id;});renderAll();toast('Frota excluída.');}
-function delMotorista(btn,id){if(!twoTap(btn))return;state.motoristas=state.motoristas.filter(function(m){return m.id!==id;});renderAll();toast('Motorista excluído.');}
+function delFrota(btn,id){if(!twoTap(btn))return;sb.from('fleets').delete().eq('id',id).then(function(res){if(res.error){toast('Erro ao excluir frota: '+res.error.message);return;}state.frotas=state.frotas.filter(function(f){return f.id!==id;});renderAll();toast('Frota excluída.');});}
+function delMotorista(btn,id){if(!twoTap(btn))return;sb.from('drivers').delete().eq('id',id).then(function(res){if(res.error){toast('Erro ao excluir motorista: '+res.error.message);return;}state.motoristas=state.motoristas.filter(function(m){return m.id!==id;});renderAll();toast('Motorista excluído.');});}
 function editFrota(id){var f=state.frotas.find(function(x){return x.id===id;});openModal('Editar frota','<form class="form" style="grid-template-columns:1fr" onsubmit="saveFrota(event,\''+id+'\')"><div class="field"><label>Nome da frota *</label><input name="nome" required value="'+esc(f.nome)+'"></div><button class="btn primary" type="submit">Salvar</button></form>');}
-function saveFrota(ev,id){ev.preventDefault();var f=state.frotas.find(function(x){return x.id===id;});f.nome=new FormData(ev.target).get('nome');closeModal();renderAll();toast('Frota atualizada.');}
+function saveFrota(ev,id){ev.preventDefault();var f=state.frotas.find(function(x){return x.id===id;});f.nome=new FormData(ev.target).get('nome');sb.from('fleets').update({name:f.nome}).eq('id',id).then(function(res){if(res.error)toast('Erro ao atualizar frota: '+res.error.message);});closeModal();renderAll();toast('Frota atualizada.');}
 document.getElementById('frotaAddBtn').addEventListener('click',function(){openModal('Nova frota','<form class="form" style="grid-template-columns:1fr" onsubmit="saveNewFrota(event)"><div class="field"><label>Nome da frota *</label><input name="nome" required placeholder="Ex.: Frota principal"></div><button class="btn primary" type="submit">Adicionar frota</button></form>');});
-function saveNewFrota(ev){ev.preventDefault();state.frotas.push({id:nid('fr'),nome:new FormData(ev.target).get('nome')});closeModal();renderAll();toast('Frota adicionada.');}
+async function saveNewFrota(ev){ev.preventDefault();var nome=new FormData(ev.target).get('nome');var res=await sb.from('fleets').insert({owner_id:currentUser.id,name:nome}).select().single();if(res.error){toast('Erro ao salvar frota: '+res.error.message);return;}state.frotas.push({id:res.data.id,nome:res.data.name});closeModal();renderAll();toast('Frota adicionada.');}
 function editMotorista(id){var m=state.motoristas.find(function(x){return x.id===id;});openModal('Editar motorista','<form class="form" style="grid-template-columns:1fr" onsubmit="saveMotorista(event,\''+id+'\')"><div class="field"><label>Nome do motorista *</label><input name="nome" required value="'+esc(m.nome)+'"></div><button class="btn primary" type="submit">Salvar</button></form>');}
-function saveMotorista(ev,id){ev.preventDefault();var m=state.motoristas.find(function(x){return x.id===id;});var old=m.nome;m.nome=new FormData(ev.target).get('nome');['fretes','abastecimentos','despesas'].forEach(function(k){state[k].forEach(function(x){if(x.motorista===old)x.motorista=m.nome;});});closeModal();renderAll();toast('Motorista atualizado.');}
+function saveMotorista(ev,id){ev.preventDefault();var m=state.motoristas.find(function(x){return x.id===id;});var old=m.nome;m.nome=new FormData(ev.target).get('nome');['fretes','abastecimentos','despesas'].forEach(function(k){state[k].forEach(function(x){if(x.motorista===old)x.motorista=m.nome;});});sb.from('drivers').update({name:m.nome}).eq('id',id).then(function(res){if(res.error)toast('Erro ao atualizar motorista: '+res.error.message);});closeModal();renderAll();toast('Motorista atualizado.');}
 document.getElementById('motoristaAddBtn').addEventListener('click',function(){openModal('Novo motorista','<form class="form" style="grid-template-columns:1fr" onsubmit="saveNewMotorista(event)"><div class="field"><label>Nome do motorista *</label><input name="nome" required placeholder="Nome completo"></div><button class="btn primary" type="submit">Adicionar motorista</button></form>');});
-function saveNewMotorista(ev){ev.preventDefault();state.motoristas.push({id:nid('m'),nome:new FormData(ev.target).get('nome')});closeModal();renderAll();toast('Motorista adicionado.');}
+async function saveNewMotorista(ev){ev.preventDefault();var nome=new FormData(ev.target).get('nome');var res=await sb.from('drivers').insert({owner_id:currentUser.id,name:nome}).select().single();if(res.error){toast('Erro ao salvar motorista: '+res.error.message);return;}state.motoristas.push({id:res.data.id,nome:res.data.name});closeModal();renderAll();toast('Motorista adicionado.');}
 function editVehicle(id){
   var v=state.vehicles.find(function(x){return x.id===id;});if(!v)return;
   openModal('Editar caminhão','<form class="form" style="grid-template-columns:1fr 1fr" onsubmit="saveVehicle(event,\''+id+'\')">'
@@ -933,7 +938,7 @@ function saveVehicle(ev,id){ev.preventDefault();var fd=new FormData(ev.target);v
   if(placa&&!validPlate(placa)){toast('Placa inválida. Use ABC-1234 ou ABC1D23.');return;}
   if(placa&&state.vehicles.some(function(x){return x.id!==id&&(x.placa||'').replace(/[^A-Z0-9]/g,'')===placa.replace(/[^A-Z0-9]/g,'');})){toast('Já existe um veículo com a placa '+placa+'.');return;}
   v.placa=placa;v.nome=String(fd.get('nome')||'').trim()||v.nome;v.frota=fd.get('frota');v.tipo=fd.get('tipo');v.kmInicial=fd.get('semKm')?0:(parseFloat(fd.get('kmInicial'))||0);v.marca=fd.get('marca')||'';v.modelo=fd.get('modelo')||'';v.ano=fd.get('ano')||'';v.obs=fd.get('obs')||'';
-  closeModal();renderAll();toast('Caminhão atualizado.');}
+  sb.from('vehicles').update({plate:v.placa||null,type:v.tipo,fleet_id:fleetIdByName(v.frota)}).eq('id',id).then(function(res){if(res.error)toast('Erro ao atualizar veículo: '+res.error.message);});closeModal();renderAll();toast('Caminhão atualizado.');}
 /* ===== Abas internas ===== */
 function bindTabs(attr,prefix){document.querySelectorAll('[data-'+attr+']').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-'+attr+']').forEach(function(x){x.classList.toggle('active',x===b);});var k=b.dataset[attr];['resumo','apagar','pagos','faturamento','areceber','recebidos','lanc','comp'].forEach(function(t){var el=document.getElementById(prefix+'-'+t);if(el)el.hidden=t!==k;});});});}
 bindTabs('ftab','fuelTab');bindTabs('etab','expTab');bindTabs('ttab','freteTab');bindTabs('rtab','relTab');
@@ -971,10 +976,10 @@ document.getElementById('fuelForm').precoLitro.addEventListener('input',calcFuel
 document.querySelector('#fuelForm select[name="vehicleId"]').addEventListener('change',updateKmRef);
 document.getElementById('fuelForm').addEventListener('submit',function(ev){ev.preventDefault();var fd=new FormData(ev.target);
   var litros=parseFloat(fd.get('litros'))||0,preco=parseFloat(fd.get('precoLitro'))||0,tipo=fd.get('tipo');
-  state.abastecimentos.unshift({id:nid('a'),vehicleId:fd.get('vehicleId'),motorista:fd.get('motorista'),data:fd.get('data'),tipo:tipo,litros:litros,precoLitro:preco,valor:litros*preco,kmAtual:tipo==='ARLA'?0:(parseFloat(fd.get('kmAtual'))||0),tanqueCheio:!!fd.get('tanqueCheio'),kmCorreto:!!fd.get('kmCorreto'),posto:fd.get('posto'),cidade:fd.get('cidade'),uf:String(fd.get('uf')||'').toUpperCase(),doc:fd.get('doc')||'',viagemId:fd.get('viagemId')||'',pago:fd.get('pago')==='1',ex:false});
-  ev.target.reset();ev.target.querySelector('input[name="data"]').value='2026-12-08';syncFuelForm();
+  var novoAb={id:nid('a'),vehicleId:fd.get('vehicleId'),motorista:fd.get('motorista'),data:fd.get('data'),tipo:tipo,litros:litros,precoLitro:preco,valor:litros*preco,kmAtual:tipo==='ARLA'?0:(parseFloat(fd.get('kmAtual'))||0),tanqueCheio:!!fd.get('tanqueCheio'),kmCorreto:!!fd.get('kmCorreto'),posto:fd.get('posto'),cidade:fd.get('cidade'),uf:String(fd.get('uf')||'').toUpperCase(),doc:fd.get('doc')||'',viagemId:fd.get('viagemId')||'',pago:fd.get('pago')==='1',ex:false};state.abastecimentos.unshift(novoAb);persistFuel(novoAb);
+  ev.target.reset();ev.target.querySelector('input[name="data"]').value=todayStr();syncFuelForm();
   closeFormScreen('fuelFormCard','fuelFormHint');
-  renderAll();toast('Abastecimento salvo nesta sessão.');go('abastecimentos');});
+  renderAll();toast('Abastecimento salvo.');go('abastecimentos');});
 /* ===== Despesa: condicionais ===== */
 function syncPedagioPayer(){var cat=document.getElementById('expenseCategoria');var f=document.getElementById('pedagioPayerField');if(cat&&f)f.style.display=cat.value==='Pedágio'?'flex':'none';}
 document.getElementById('expenseCategoria').addEventListener('change',syncPedagioPayer);
@@ -984,16 +989,16 @@ document.querySelectorAll('#expenseForm input[name="durTipo"]').forEach(function
 document.getElementById('newCatBtn').addEventListener('click',function(){
   openModal('Criar nova categoria','<form class="form" style="grid-template-columns:1fr" onsubmit="saveNewCat(event)"><div class="field"><label>Nome da categoria *</label><input name="nome" required placeholder="Ex.: Lavagem"></div><button class="btn primary" type="submit">Criar categoria</button></form>');
 });
-function saveNewCat(ev){ev.preventDefault();var nome=String(new FormData(ev.target).get('nome')||'').trim();if(!nome)return;if(allCats().indexOf(nome)>=0){toast('Essa categoria já existe.');return;}state.categoriasCustom.push(nome);closeModal();renderAll();var s=document.getElementById('expenseCategoria');if(s){s.value=nome;syncPedagioPayer();}toast('Categoria "'+nome+'" criada.');}
+async function saveNewCat(ev){ev.preventDefault();var nome=String(new FormData(ev.target).get('nome')||'').trim();if(!nome)return;if(allCats().indexOf(nome)>=0){toast('Essa categoria já existe.');return;}var res=await sb.from('expense_categories').insert({owner_id:currentUser.id,name:nome}).select().single();if(res.error){toast('Erro ao salvar categoria: '+res.error.message);return;}state.categoriasCustom.push(nome);closeModal();renderAll();var s=document.getElementById('expenseCategoria');if(s){s.value=nome;syncPedagioPayer();}toast('Categoria "'+nome+'" criada.');}
 document.getElementById('expenseForm').addEventListener('submit',function(ev){ev.preventDefault();var fd=new FormData(ev.target);
   var geral=!!fd.get('geral'),cat=fd.get('categoria'),valor=parseFloat(fd.get('valor'))||0,data=fd.get('data');
   var base={vehicleId:geral?'':fd.get('vehicleId'),motorista:geral?'':fd.get('motorista'),categoria:cat,descricao:fd.get('descricao')||cat,valor:valor,pagoPor:cat==='Pedágio'?(fd.get('pagoPor')||'interno'):'interno',pago:fd.get('pago')==='1',geral:geral,doc:fd.get('doc')||'',ex:false};
   if(fd.get('pagTipo')==='recorrente'&&fd.get('durTipo')==='parcelas'){
     var n=Math.max(2,parseInt(fd.get('parcelas'))||2);var p=data.split('-');var y=Number(p[0]),m=Number(p[1]);
-    for(var i=0;i<n;i++){var d=new Date(y,m-1+i,Number(p[2]));var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');var o=Object.assign({},base);o.id=nid('d');o.data=key;o.descricao=(base.descricao||cat)+' ('+(i+1)+'/'+n+')';o.pago=i===0?base.pago:false;state.despesas.unshift(o);}
+    for(var i=0;i<n;i++){var d=new Date(y,m-1+i,Number(p[2]));var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');var o=Object.assign({},base);o.id=nid('d');o.data=key;o.descricao=(base.descricao||cat)+' ('+(i+1)+'/'+n+')';o.pago=i===0?base.pago:false;state.despesas.unshift(o);persistExpense(o);}
     toast(n+' parcelas mensais criadas a partir da data inicial.');
-  }else{base.id=nid('d');base.data=data;state.despesas.unshift(base);toast('Despesa salva nesta sessão.');}
-  ev.target.reset();ev.target.querySelector('input[name="data"]').value='2026-12-08';document.getElementById('recorrFields').hidden=true;syncPedagioPayer();
+  }else{base.id=nid('d');base.data=data;state.despesas.unshift(base);persistExpense(base);toast('Despesa salva.');}
+  ev.target.reset();ev.target.querySelector('input[name="data"]').value=todayStr();document.getElementById('recorrFields').hidden=true;syncPedagioPayer();
   closeFormScreen('expenseFormCard','expenseFormHint');
   renderAll();go('despesas');});
 /* ===== Frete: condicionais ===== */
@@ -1019,10 +1024,10 @@ document.getElementById('freteForm').addEventListener('submit',function(ev){ev.p
   if(t==='tonelada')valor=(parseFloat(fd.get('toneladas'))||0)*(parseFloat(fd.get('precoTon'))||0);
   if(t==='km'){valor=(parseFloat(fd.get('distCalc'))||0)*(parseFloat(fd.get('precoKm'))||0);if(!km)km=parseFloat(fd.get('distCalc'))||0;}
   var recebido=!!fd.get('recebido');
-  state.fretes.unshift({id:nid('f'),vehicleId:fd.get('vehicleId'),motorista:fd.get('motorista'),data:fd.get('data'),cliente:fd.get('cliente')||'',origemCidade:fd.get('origemCidade'),origemUF:String(fd.get('origemUF')||'').toUpperCase(),destinoCidade:fd.get('destinoCidade'),destinoUF:String(fd.get('destinoUF')||'').toUpperCase(),km:km,valor:valor,calcTipo:t,toneladas:parseFloat(fd.get('toneladas'))||0,precoTon:parseFloat(fd.get('precoTon'))||0,precoKm:parseFloat(fd.get('precoKm'))||0,descricao:fd.get('descricao')||'',doc:fd.get('doc')||'',recebido:recebido,valorRecebido:recebido?valor:0,comissaoPct:fd.get('comissaoOn')?(parseFloat(fd.get('comissaoPct'))||0):0,bonus:fd.get('bonusOn')?(parseFloat(fd.get('bonusValor'))||0):0,ex:false});
-  ev.target.reset();ev.target.querySelector('input[name="data"]').value='2026-12-08';syncFreteForm();document.getElementById('comissaoField').hidden=true;document.getElementById('bonusField').hidden=true;
+  var novoFr={id:nid('f'),vehicleId:fd.get('vehicleId'),motorista:fd.get('motorista'),data:fd.get('data'),cliente:fd.get('cliente')||'',origemCidade:fd.get('origemCidade'),origemUF:String(fd.get('origemUF')||'').toUpperCase(),destinoCidade:fd.get('destinoCidade'),destinoUF:String(fd.get('destinoUF')||'').toUpperCase(),km:km,valor:valor,calcTipo:t,toneladas:parseFloat(fd.get('toneladas'))||0,precoTon:parseFloat(fd.get('precoTon'))||0,precoKm:parseFloat(fd.get('precoKm'))||0,descricao:fd.get('descricao')||'',doc:fd.get('doc')||'',recebido:recebido,valorRecebido:recebido?valor:0,comissaoPct:fd.get('comissaoOn')?(parseFloat(fd.get('comissaoPct'))||0):0,bonus:fd.get('bonusOn')?(parseFloat(fd.get('bonusValor'))||0):0,ex:false};state.fretes.unshift(novoFr);persistFrete(novoFr);
+  ev.target.reset();ev.target.querySelector('input[name="data"]').value=todayStr();syncFreteForm();document.getElementById('comissaoField').hidden=true;document.getElementById('bonusField').hidden=true;
   closeFormScreen('freteFormCard','freteFormHint');
-  renderAll();toast('Frete salvo nesta sessão.');go('fretes');});
+  renderAll();toast('Frete salvo.');go('fretes');});
 /* ===== Veículo: cadastro pela placa ===== */
 document.getElementById('placaInput').addEventListener('input',function(e){e.target.value=formatPlate(e.target.value);});
 document.getElementById('vehicleForm').addEventListener('submit',function(ev){ev.preventDefault();var fd=new FormData(ev.target);
@@ -1031,7 +1036,7 @@ document.getElementById('vehicleForm').addEventListener('submit',function(ev){ev
   var key=placa.replace(/[^A-Z0-9]/g,'');
   if(state.vehicles.some(function(v){return (v.placa||'').replace(/[^A-Z0-9]/g,'')===key;})){toast('Já existe um veículo cadastrado com a placa '+placa+'.');return;}
   var nome=String(fd.get('nome')||'').trim()||('Veículo '+placa);
-  state.vehicles.push({id:nid('v'),nome:nome,tipo:fd.get('tipo'),placa:placa,frota:fd.get('frota')||'Frota principal',marca:fd.get('marca')||'',modelo:fd.get('modelo')||'',ano:fd.get('ano')||'',kmInicial:parseFloat(fd.get('kmInicial'))||0,obs:String(fd.get('obs')||'').trim()});
+  var novoVe={id:nid('v'),nome:nome,tipo:fd.get('tipo'),placa:placa,frota:fd.get('frota')||'Frota principal',marca:fd.get('marca')||'',modelo:fd.get('modelo')||'',ano:fd.get('ano')||'',kmInicial:parseFloat(fd.get('kmInicial'))||0,obs:String(fd.get('obs')||'').trim()};state.vehicles.push(novoVe);persistVehicle(novoVe);
   ev.target.reset();closeFormScreen('vehicleFormCard','vehicleFormHint');renderAll();toast('Veículo '+placa+' incluído na frota.');go('cadastros');});
 /* ===== Relatórios: filtros ===== */
 document.getElementById('relFilterForm').addEventListener('submit',function(ev){ev.preventDefault();
@@ -1080,6 +1085,66 @@ sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.hidden=true
 document.querySelectorAll('.sheet-opt[data-add]').forEach(function(b){b.addEventListener('click',function(){sheet.hidden=true;var v=b.dataset.add;if(v==='abastecimentos')openFuelForm();else if(v==='despesas')openExpenseForm();else if(v==='fretes')openFreteForm();else if(v==='cadastros')openVehicleForm();else go(v);});});
 syncFuelForm();syncFreteForm();syncPedagioPayer();
 renderAll();
+
+/* ===== Supabase: login, sessão e dados na nuvem ===== */
+var SUPABASE_URL='https://wxmvzaktqqqntaskmfqq.supabase.co';
+var SUPABASE_KEY='sb_publishable_iRKORNLe3x7K4CMAO2DfHg_mlPPadYB';
+var sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+var currentUser=null,currentProfile=null,authMode='login';
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function userDisplayName(){if(currentProfile&&currentProfile.full_name)return String(currentProfile.full_name).split(' ')[0];if(currentUser&&currentUser.email)return currentUser.email.split('@')[0];return 'você';}
+function fleetIdByName(nome){var f=state.frotas.find(function(x){return x.nome===nome;});return f?f.id:null;}
+function fleetNameById(id){var f=state.frotas.find(function(x){return x.id===id;});return f?f.nome:'';}
+function driverIdByName(nome){var d=state.motoristas.find(function(x){return x.nome===nome;});return d?d.id:null;}
+function driverNameById(id){var d=state.motoristas.find(function(x){return x.id===id;});return d?d.nome:'';}
+function mapCalcToDb(t){return t==='fechado'?'fixo':(t||'fixo');}
+function mapCalcFromDb(t){return t==='fixo'?'fechado':(t||'fechado');}
+function splitCityUF(v){var v=String(v||'');var i=v.lastIndexOf('/');if(i>0&&v.slice(i+1).trim().length<=3)return {cidade:v.slice(0,i).trim(),uf:v.slice(i+1).trim()};return {cidade:v,uf:''};}
+function joinCityUF(cidade,uf){return String(cidade||'')+(uf?'/'+uf:'');}
+function persistFuel(x){if(!sb||!currentUser)return;sb.from('fuelings').insert({owner_id:currentUser.id,vehicle_id:x.vehicleId||null,date:x.data,fuel_type:x.tipo,liters:x.litros,price_per_liter:x.precoLitro,total:x.valor,km:x.kmAtual||null,status:x.pago?'pago':'a_pagar'}).select().single().then(function(res){if(res.error){toast('Erro ao salvar abastecimento: '+res.error.message);loadAllData();}else{x.id=res.data.id;renderAll();}});}
+function persistExpense(x){if(!sb||!currentUser)return;var m=/\((\d+)\/(\d+)\)/.exec(x.descricao||'');sb.from('expenses').insert({owner_id:currentUser.id,vehicle_id:x.geral?null:(x.vehicleId||null),date:x.data,category:x.categoria,description:x.descricao||x.categoria,amount:x.valor,status:x.pago?'pago':'a_pagar',toll_payer:x.categoria==='Pedágio'?(x.pagoPor||'interno'):null,installments_total:m?Number(m[2]):null,installment_number:m?Number(m[1]):null}).select().single().then(function(res){if(res.error){toast('Erro ao salvar despesa: '+res.error.message);loadAllData();}else{x.id=res.data.id;renderAll();}});}
+function persistFrete(x){if(!sb||!currentUser)return;sb.from('freights').insert({owner_id:currentUser.id,vehicle_id:x.vehicleId||null,driver_id:driverIdByName(x.motorista),date:x.data,origin:joinCityUF(x.origemCidade,x.origemUF),destination:joinCityUF(x.destinoCidade,x.destinoUF),amount:x.valor,status:x.recebido?'recebido':'a_receber',calc_type:mapCalcToDb(x.calcTipo),commission:(x.comissaoPct?x.valor*x.comissaoPct/100:0)+(x.bonus||0)}).select().single().then(function(res){if(res.error){toast('Erro ao salvar frete: '+res.error.message);loadAllData();}else{x.id=res.data.id;renderAll();}});}
+function persistVehicle(x){if(!sb||!currentUser)return;sb.from('vehicles').insert({owner_id:currentUser.id,fleet_id:fleetIdByName(x.frota),plate:x.placa,type:x.tipo}).select().single().then(function(res){if(res.error){toast('Erro ao salvar veículo: '+res.error.message);state.vehicles=state.vehicles.filter(function(v){return v!==x;});renderAll();}else{x.id=res.data.id;renderAll();}});}
+async function loadAllData(){
+  if(!sb||!currentUser)return;var uid=currentUser.id;
+  var prof=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
+  if(prof.data){currentProfile=prof.data;}
+  else{var ins=await sb.from('profiles').insert({id:uid,email:currentUser.email}).select().single();if(ins.data)currentProfile=ins.data;}
+  var fl=await sb.from('fleets').select('*').eq('owner_id',uid).order('created_at',{ascending:true});
+  state.frotas=(fl.data||[]).map(function(r){return {id:r.id,nome:r.name};});
+  if(!state.frotas.length){var nf=await sb.from('fleets').insert({owner_id:uid,name:'Frota principal'}).select().single();if(nf.data)state.frotas=[{id:nf.data.id,nome:nf.data.name}];}
+  var dr=await sb.from('drivers').select('*').eq('owner_id',uid).order('created_at',{ascending:true});
+  state.motoristas=(dr.data||[]).map(function(r){return {id:r.id,nome:r.name,phone:r.phone||''};});
+  var ve=await sb.from('vehicles').select('*').eq('owner_id',uid).order('created_at',{ascending:true});
+  state.vehicles=(ve.data||[]).map(function(r){return {id:r.id,nome:r.type,tipo:r.type,placa:r.plate,frota:fleetNameById(r.fleet_id),obs:'',kmInicial:0,marca:'',modelo:'',ano:''};});
+  var cat=await sb.from('expense_categories').select('*').eq('owner_id',uid).order('name',{ascending:true});
+  if(cat.data&&cat.data.length){state.categoriasCustom=cat.data.map(function(r){return r.name;}).filter(function(n){return state.categoriasPadrao.indexOf(n)<0;});}
+  else{var defaults=['Pedágio','Seguro','Documento / IPVA','Pneus','Estacionamento','Alimentação na rota'];for(var ci=0;ci<defaults.length;ci++){await sb.from('expense_categories').insert({owner_id:uid,name:defaults[ci]});}state.categoriasCustom=defaults.slice();}
+  var firstDriver=state.motoristas.length?state.motoristas[0].nome:'';
+  var fu=await sb.from('fuelings').select('*').eq('owner_id',uid).order('date',{ascending:false});
+  state.abastecimentos=(fu.data||[]).map(function(r){return {id:r.id,vehicleId:r.vehicle_id,motorista:firstDriver,data:r.date,tipo:r.fuel_type,litros:Number(r.liters)||0,precoLitro:Number(r.price_per_liter)||0,valor:Number(r.total)||0,kmAtual:Number(r.km)||0,posto:'',cidade:'',uf:'',doc:'',pago:r.status==='pago',ex:false};});
+  var ex=await sb.from('expenses').select('*').eq('owner_id',uid).order('date',{ascending:false});
+  state.despesas=(ex.data||[]).map(function(r){return {id:r.id,vehicleId:r.vehicle_id||'',motorista:'',data:r.date,categoria:r.category,descricao:r.description||r.category,valor:Number(r.amount)||0,pagoPor:r.toll_payer||'interno',pago:r.status==='pago',geral:!r.vehicle_id,doc:'',ex:false};});
+  var fr=await sb.from('freights').select('*').eq('owner_id',uid).order('date',{ascending:false});
+  state.fretes=(fr.data||[]).map(function(r){var o=splitCityUF(r.origin),d=splitCityUF(r.destination);var rec=r.status==='recebido';return {id:r.id,vehicleId:r.vehicle_id||'',motorista:driverNameById(r.driver_id),data:r.date,cliente:'',origemCidade:o.cidade,origemUF:o.uf,destinoCidade:d.cidade,destinoUF:d.uf,km:0,valor:Number(r.amount)||0,recebido:rec,valorRecebido:rec?(Number(r.amount)||0):0,calcTipo:mapCalcFromDb(r.calc_type),descricao:'',doc:'',comissaoPct:0,bonus:0,ex:false};});
+  renderAll();
+}
+var authGate=document.getElementById('authGate'),authFormEl=document.getElementById('authForm'),authErrorEl=document.getElementById('authError');
+function showAuthError(msg){authErrorEl.textContent=msg;authErrorEl.hidden=!msg;}
+function setAuthMode(mode){authMode=mode;var login=mode==='login';document.getElementById('authTitle').textContent=login?'Entrar no Sistema de Frota':'Criar sua conta';document.getElementById('authSub').textContent=login?'Use seu e-mail e senha para acessar os dados da sua frota.':'Crie sua conta para salvar os dados da sua frota e acessar de qualquer aparelho.';document.getElementById('authSubmit').textContent=login?'Entrar':'Criar conta';document.getElementById('authSwitchText').textContent=login?'Ainda não tem conta?':'Já tem conta?';document.getElementById('authSwitchBtn').textContent=login?'Criar conta':'Entrar';document.getElementById('authPassword').setAttribute('autocomplete',login?'current-password':'new-password');showAuthError('');}
+document.getElementById('authSwitchBtn').addEventListener('click',function(){setAuthMode(authMode==='login'?'signup':'login');});
+function friendlyAuthError(msg){if(!msg)return 'Algo deu errado. Tente de novo.';if(msg.indexOf('Invalid login credentials')>=0)return 'E-mail ou senha incorretos.';if(msg.indexOf('already registered')>=0||msg.indexOf('already been registered')>=0)return 'Já existe uma conta com esse e-mail. Toque em “Entrar”.';if(msg.indexOf('at least 6 characters')>=0)return 'A senha precisa ter pelo menos 6 caracteres.';if(msg.indexOf('Email not confirmed')>=0)return 'Confirme seu e-mail para entrar: enviamos um link de confirmação para a sua caixa de entrada.';return msg;}
+async function onSignedIn(user){currentUser=user;authGate.hidden=true;var em=document.getElementById('authUserEmail');if(em)em.textContent=user.email||'';var av=document.getElementById('avatarBtn');if(av)av.textContent=(user.email||'U').charAt(0).toUpperCase();await loadAllData();document.getElementById('greetTitle').textContent='Olá, '+userDisplayName();}
+authFormEl.addEventListener('submit',async function(ev){ev.preventDefault();if(!sb){showAuthError('Conexão com o banco indisponível. Verifique sua internet e recarregue a página.');return;}var email=document.getElementById('authEmail').value.trim(),pass=document.getElementById('authPassword').value;var btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='Aguarde…';showAuthError('');
+  try{
+    if(authMode==='signup'){var r=await sb.auth.signUp({email:email,password:pass});if(r.error)throw r.error;if(r.data.session){await onSignedIn(r.data.session.user);toast('Conta criada! Cadastre seu primeiro veículo em Cadastros.');}else{setAuthMode('login');showAuthError('Conta criada! Se pedirmos confirmação, toque no link enviado para o seu e-mail e depois entre com sua senha.');}}
+    else{var r2=await sb.auth.signInWithPassword({email:email,password:pass});if(r2.error)throw r2.error;await onSignedIn(r2.data.user);}
+  }catch(e){showAuthError(friendlyAuthError(e&&e.message?e.message:''));}
+  btn.disabled=false;btn.textContent=authMode==='login'?'Entrar':'Criar conta';});
+document.getElementById('logoutBtn').addEventListener('click',async function(){avMenu.hidden=true;if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;state.frotas=[];state.motoristas=[];state.vehicles=[];state.fretes=[];state.abastecimentos=[];state.despesas=[];state.categoriasCustom=[];renderAll();setAuthMode('login');authGate.hidden=false;toast('Você saiu da conta.');});
+function setFormDatesToday(){['fuelForm','expenseForm','freteForm'].forEach(function(id){var f=document.getElementById(id);if(f){var inp=f.querySelector('input[name="data"]');if(inp)inp.value=todayStr();}});}
+setFormDatesToday();
+(async function bootAuth(){if(!sb){showAuthError('Não foi possível conectar ao banco de dados. Verifique sua internet e recarregue a página.');return;}try{var res=await sb.auth.getSession();if(res.data&&res.data.session){await onSignedIn(res.data.session.user);}}catch(e){}})();
 /* ===== Instalar como aplicativo (PWA) ===== */
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
 var deferredInstallPrompt=null;
