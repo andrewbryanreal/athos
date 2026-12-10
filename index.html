@@ -1031,8 +1031,7 @@ async function editVehicle(id){
   +'<div class="field"><label>Apelido *</label><input name="nome" required value="'+esc(v.nome)+'"></div>'
   +'<div class="field"><label>Frota *</label><select name="frota">'+state.frotas.map(function(f){return '<option'+(f.nome===v.frota?' selected':'')+'>'+esc(f.nome)+'</option>';}).join('')+'</select></div>'
   +'<div class="field"><label>Tipo</label><select name="tipo">'+['Caminhão VUC','HR e Bongo','Fiorino e Partner','Caminhão 3/4','Caminhão Truck','Carreta','Veículo passeio'].map(function(t){return '<option'+(t===v.tipo?' selected':'')+'>'+t+'</option>';}).join('')+'</select></div>'
-  +'<div class="field"><label>KM inicial do cálculo da média</label><input name="kmInicial" type="number" min="0" step="1" value="'+(v.kmInicial||'')+'" oninput="if(parseFloat(this.value)>0){var c=this.form.elements.semKm;if(c)c.checked=false;}"></div>'
-  +'<div class="field"><label>&nbsp;</label><label class="switch-row"><span><b>Não sei o KM</b></span><input type="checkbox" name="semKm"'+(v.kmInicial?'':' checked')+'><span class="switch"></span></label></div>'
+  +'<div class="field"><label>KM inicial do cálculo da média (opcional — deixe em branco se não souber)</label><input name="kmInicial" type="number" min="0" step="1" value="'+(v.kmInicial||'')+'"></div>'
   +'<div class="field" style="grid-column:1/-1"><label>Informações adicionais (opcional)</label></div>'
   +'<div class="field"><label>Marca</label><input name="marca" value="'+esc(v.marca||'')+'"></div>'
   +'<div class="field"><label>Modelo</label><input name="modelo" value="'+esc(v.modelo||'')+'"></div>'
@@ -1057,9 +1056,7 @@ async function saveVehicle(ev,id){ev.preventDefault();var form=ev.target;var fd=
   var before=null;
   try{var bres=await sb.from('vehicles').select('*').eq('id',id).maybeSingle();if(bres.error)throw bres.error;before=bres.data;}catch(e){toast('Erro ao consultar o veículo no banco: '+((e&&e.message)||e));liberaBtn();return;}
   if(!before){toast('Veículo não encontrado no banco. Nada foi salvo.');liberaBtn();return;}
-  var kmDigitado=parseFloat(fd.get('kmInicial'))||0;
-  var kmFinal=kmDigitado;
-  if(kmDigitado<=0&&fd.get('semKm')){var kmBanco=Number(before.km_inicial)||0;if(kmBanco>0)kmFinal=kmBanco;}
+  var kmFinal=parseFloat(fd.get('kmInicial'))||0;
   var novo={placa:placa,nome:String(fd.get('nome')||'').trim()||v.nome,frota:fd.get('frota'),tipo:fd.get('tipo'),kmInicial:kmFinal,marca:fd.get('marca')||'',modelo:fd.get('modelo')||'',ano:fd.get('ano')||'',obs:fd.get('obs')||'',combustivel:fd.get('combustivel')||'',cor:fd.get('cor')||'',cidade:fd.get('cidade')||'',uf:String(fd.get('uf')||'').toUpperCase(),fipePrice:parseFloat(fd.get('fipePrice'))||0,fipeReference:fd.get('fipeReference')||''};
   var upd={plate:novo.placa||null,type:novo.tipo,fleet_id:fleetIdByName(novo.frota),km_inicial:novo.kmInicial||null,marca:novo.marca||null,modelo:novo.modelo||null,ano:novo.ano||null,fipe_price:novo.fipePrice||null,fipe_reference:novo.fipeReference||null};
   var res;
