@@ -620,7 +620,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     </div>
   </section>
 
-  <footer>Sistema criado e desenvolvido por Andrew.</footer>
+  <footer>Sistema criado e desenvolvido por Andrew.<br><span id="appVersionLabel">Versão 2026-12-10-4</span></footer>
 </main></div>
 
 <!-- Folha "+" -->
@@ -682,6 +682,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 </div>
 <div class="toast" id="toast"></div>
 <script>
+var APP_VERSION='2026-12-10-4';
 var state={
   showAllMonths:false, monthKey:curMonthKey(),
   frotas:[],
@@ -1532,8 +1533,25 @@ document.getElementById('adminCreateForm').addEventListener('submit',async funct
 function setFormDatesToday(){['fuelForm','expenseForm','freteForm'].forEach(function(id){var f=document.getElementById(id);if(f){var inp=f.querySelector('input[name="data"]');if(inp)inp.value=todayStr();}});}
 setFormDatesToday();
 (async function bootAuth(){if(!sb){showAuthError('Não foi possível conectar ao banco de dados. Verifique sua internet e recarregue a página.');return;}try{var res=await sb.auth.getSession();if(res.data&&res.data.session){await onSignedIn(res.data.session.user);}}catch(e){}})();
+/* ===== Verificação de nova versão ===== */
+var versionLabel=document.getElementById('appVersionLabel');if(versionLabel)versionLabel.textContent='Versão '+APP_VERSION;
+var versionReloading=false;
+function checkAppVersion(){
+  if(versionReloading)return;
+  fetch('./version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||!d.version||d.version===APP_VERSION)return;
+    var last=0;try{last=Number(sessionStorage.getItem('frotaVersionReloadAt')||0);}catch(e){}
+    if(Date.now()-last<15000)return;
+    try{sessionStorage.setItem('frotaVersionReloadAt',String(Date.now()));}catch(e){}
+    versionReloading=true;
+    toast('Nova versão disponível, atualizando...');
+    setTimeout(function(){location.reload();},1200);
+  }).catch(function(){});
+}
+checkAppVersion();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkAppVersion();});
 /* ===== Instalar como aplicativo (PWA) ===== */
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(function(){});});}
 var deferredInstallPrompt=null;
 var installBanner=document.getElementById('installBanner');
 var installHelpBackdrop=document.getElementById('installHelpBackdrop');

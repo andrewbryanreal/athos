@@ -1,5 +1,5 @@
 /* Service worker do Sistema de Frota: guarda a casca do app para abrir rapido e funcionar offline. */
-var CACHE = 'frota-app-v3';
+var CACHE = 'frota-app-v4';
 var CORE = [
   './',
   './index.html',
@@ -24,6 +24,10 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.indexOf('version.json') !== -1) {
+    e.respondWith(fetch(e.request));
+    return;
+  }
   if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request).then(function (r) {
