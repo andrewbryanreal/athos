@@ -491,7 +491,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="field"><label>Origem — UF *</label><input name="origemUF" required maxlength="2" placeholder="SP" style="text-transform:uppercase"></div>
         <div class="field"><label>Destino — Cidade *</label><input name="destinoCidade" required placeholder="Cidade de destino"></div>
         <div class="field"><label>Destino — UF *</label><input name="destinoUF" required maxlength="2" placeholder="SP" style="text-transform:uppercase"></div>
-        <div class="field full calc-tipo-field"><label>Tipo de cálculo</label><div class="radio-cards three"><label class="rcard"><input type="radio" name="calcTipo" value="fechado" checked>Valor fechado</label><label class="rcard"><input type="radio" name="calcTipo" value="tonelada">Por tonelada</label><label class="rcard"><input type="radio" name="calcTipo" value="km">Por quilômetro</label></div></div>
+        <div class="field full"><label>Tipo de cálculo</label><div class="radio-cards three"><label class="rcard"><input type="radio" name="calcTipo" value="fechado" checked>Valor fechado</label><label class="rcard"><input type="radio" name="calcTipo" value="tonelada">Por tonelada</label><label class="rcard"><input type="radio" name="calcTipo" value="km">Por quilômetro</label></div></div>
         <div class="field calc-fechado"><label>Valor do frete R$ *</label><input type="number" name="valorFechado" step="0.01" min="0" inputmode="decimal" placeholder="600"></div>
         <div class="field calc-ton" hidden><label>Toneladas *</label><input type="number" name="toneladas" step="0.01" min="0" inputmode="decimal" placeholder="10"></div>
         <div class="field calc-ton" hidden><label>R$/tonelada *</label><input type="number" name="precoTon" step="0.01" min="0" inputmode="decimal" placeholder="60"></div>
@@ -1053,12 +1053,10 @@ document.getElementById('expenseForm').addEventListener('submit',function(ev){ev
 function freteCalcTipo(){var r=document.querySelector('#freteForm input[name="calcTipo"]:checked');return r?r.value:'fechado';}
 function syncFreteForm(){
   var t=freteCalcTipo(),f=document.getElementById('freteForm');
-  var dev=freteTipoSel()==='devolucao';
-  document.querySelector('.calc-tipo-field').hidden=dev;
-  document.querySelectorAll('.calc-fechado').forEach(function(el){el.style.display=(!dev&&t==='fechado')?'':'none';});
-  document.querySelectorAll('.calc-ton').forEach(function(el){el.hidden=dev||t!=='tonelada';});
-  document.querySelectorAll('.calc-km').forEach(function(el){el.hidden=dev||t!=='km';});
-  document.querySelector('.calc-total-box').hidden=dev||t==='fechado';
+  document.querySelectorAll('.calc-fechado').forEach(function(el){el.style.display=t==='fechado'?'':'none';});
+  document.querySelectorAll('.calc-ton').forEach(function(el){el.hidden=t!=='tonelada';});
+  document.querySelectorAll('.calc-km').forEach(function(el){el.hidden=t!=='km';});
+  document.querySelector('.calc-total-box').hidden=t==='fechado';
   var total=0;
   if(t==='tonelada')total=(parseFloat(f.toneladas.value)||0)*(parseFloat(f.precoTon.value)||0);
   if(t==='km')total=(parseFloat(f.distCalc.value)||0)*(parseFloat(f.precoKm.value)||0);
@@ -1068,7 +1066,7 @@ document.querySelectorAll('#freteForm input[name="calcTipo"]').forEach(function(
 /* ===== Frete: tipo (comum x devolução) ===== */
 function freteTipoSel(){var r=document.querySelector('#freteForm input[name="tipoFrete"]:checked');return r?r.value:'comum';}
 function fillReturnFreightOptions(){var sel=document.getElementById('returnOfSelect');if(!sel)return;var cur=sel.value;sel.innerHTML='<option value="">Selecione o frete original</option>'+state.fretes.filter(function(f){return !f.returnOf;}).map(function(f){return '<option value="'+f.id+'">'+esc((f.origemCidade||'Frete')+(f.destinoCidade?' → '+f.destinoCidade:'')+' • '+f.data.split('-').reverse().join('/')+' • '+esc(vName(f.vehicleId))+' • '+fmt(f.valor))+'</option>';}).join('');if(cur)sel.value=cur;}
-function syncFreteTipo(){var dev=freteTipoSel()==='devolucao';document.querySelectorAll('#freteForm .dev-field').forEach(function(el){el.hidden=!dev;});var f=document.getElementById('freteForm');['origemCidade','origemUF','destinoCidade','destinoUF'].forEach(function(n){var inp=f.elements[n];if(!inp)return;inp.required=!dev;var lab=inp.closest('.field').querySelector('label');if(lab){var t=lab.textContent.replace(/\s*\*$/,'');lab.textContent=dev?t:(t+' *');}});if(dev)fillReturnFreightOptions();syncFreteForm();}
+function syncFreteTipo(){var dev=freteTipoSel()==='devolucao';document.querySelectorAll('#freteForm .dev-field').forEach(function(el){el.hidden=!dev;});var f=document.getElementById('freteForm');['origemCidade','origemUF','destinoCidade','destinoUF'].forEach(function(n){var inp=f.elements[n];if(!inp)return;inp.required=!dev;var lab=inp.closest('.field').querySelector('label');if(lab){var t=lab.textContent.replace(/\s*\*$/,'');lab.textContent=dev?t:(t+' *');}});if(dev)fillReturnFreightOptions();}
 document.querySelectorAll('#freteForm input[name="tipoFrete"]').forEach(function(r){r.addEventListener('change',syncFreteTipo);});
 ['toneladas','precoTon','distCalc','precoKm'].forEach(function(n){document.getElementById('freteForm')[n].addEventListener('input',syncFreteForm);});
 document.getElementById('comissaoOn').addEventListener('change',function(e){document.getElementById('comissaoField').hidden=!e.target.checked;});
