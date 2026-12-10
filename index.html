@@ -375,7 +375,6 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
           <button type="button" id="plansMenuBtn" hidden><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Planos</button>
           <button type="button" id="themeToggle"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="themeLabel">Tema noturno</span></button>
           <button type="button" onclick="go('cadastros')"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>Meus cadastros</button>
-          <button type="button" id="fipeSettingsBtn"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configurações</button>
           <button type="button" id="installMenuBtn"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>Instalar aplicativo</button>
           <button type="button" onclick="exportCSV()"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Exportar CSV</button>
           <button type="button" id="logoutBtn"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sair da conta</button>
@@ -769,7 +768,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 </div>
 <div class="toast" id="toast"></div>
 <script>
-var APP_VERSION='2026-12-10-14';
+var APP_VERSION='2026-12-10-15';
 var state={
   showAllMonths:false, monthKey:curMonthKey(),
   frotas:[],
@@ -1297,9 +1296,8 @@ document.getElementById('vehicleForm').addEventListener('submit',function(ev){ev
   var nome=String(fd.get('nome')||'').trim()||('Veículo '+placa);
   var novoVe={id:nid('v'),nome:nome,tipo:fd.get('tipo'),placa:placa,frota:fd.get('frota')||'Frota principal',marca:fd.get('marca')||'',modelo:fd.get('modelo')||'',ano:fd.get('ano')||'',combustivel:fd.get('combustivel')||'',cor:fd.get('cor')||'',cidade:fd.get('cidade')||'',uf:String(fd.get('uf')||'').toUpperCase(),fipePrice:parseFloat(fd.get('fipePrice'))||0,fipeReference:fd.get('fipeReference')||'',kmInicial:parseFloat(fd.get('kmInicial'))||0,obs:String(fd.get('obs')||'').trim()};state.vehicles.push(novoVe);persistVehicle(novoVe);
   ev.target.reset();resetFipeArea(ev.target);closeFormScreen('vehicleFormCard','vehicleFormHint');renderAll();toast('Veículo '+placa+' incluído na frota.');go('cadastros');});
-/* ===== FIPE (fipe.api.br): busca pela placa, busca manual e chave nas configurações ===== */
-var FIPE_API='https://fipe.api.br/api/v2';
-var fipeKeyCache=null,fipePlateCache={},fipeBrandsCache={},fipeRefCache=null,fipeLastQuota=null;
+/* ===== FIPE: busca pela placa e busca manual, sempre com a chave do administrador, via Edge Function "fipe-lookup" ===== */
+var fipePlateCache={},fipeBrandsCache={},fipeRefCache=null,fipeLastQuota=null,fipeQuotaLimit=null;
 function fipeBlockHTML(v){
   var has=!!(v&&v.fipePrice);
   return '<p class="fipe-saved note" style="margin:0" '+(has?'':'hidden')+'>Preço FIPE salvo: <b style="color:var(--ink)">'+(has?fmt(v.fipePrice):'')+'</b>'+(has&&v.fipeReference?' — referência '+esc(v.fipeReference):'')+'</p>'
@@ -1317,30 +1315,28 @@ function fipeBlockHTML(v){
 }
 function resetFipeArea(form){if(!form)return;var area=form.querySelector('.fipe-area');if(area)area.innerHTML=fipeBlockHTML(null);}
 (function(){var a=document.querySelector('#vehicleForm .fipe-area');if(a)a.innerHTML=fipeBlockHTML(null);})();
-async function getFipeKey(force){
-  if(fipeKeyCache!==null&&!force)return fipeKeyCache;
-  fipeKeyCache='';
-  if(sb&&currentUser){try{var r=await sb.from('settings').select('fipe_api_key').eq('owner_id',currentUser.id).maybeSingle();if(!r.error&&r.data&&r.data.fipe_api_key)fipeKeyCache=String(r.data.fipe_api_key).trim();}catch(e){}}
-  return fipeKeyCache;
-}
-async function fipeFetch(path,key){
+async function fipeFetch(path){
   var res;
-  try{res=await fetch(FIPE_API+path,{headers:{'Authorization':'Bearer '+key,'Accept':'application/json'}});}
+  if(!sb)throw new Error('sem conexão com a FIPE. Verifique sua internet e tente de novo.');
+  try{res=await sb.functions.invoke('fipe-lookup',{body:{path:'/api/v2'+path}});}
   catch(e){throw new Error('sem conexão com a FIPE. Verifique sua internet e tente de novo.');}
-  var quota=res.headers.get('X-Plate-Quota-Remaining');
-  if(quota!==null&&quota!==undefined&&quota!=='')fipeLastQuota=quota;
-  var body=null;try{body=await res.json();}catch(e){}
-  if(!res.ok){var err=new Error((body&&(body.message||body.error))||('A FIPE respondeu com erro '+res.status+'.'));err.status=res.status;throw err;}
+  if(res.error||!res.data)throw new Error('sem conexão com a FIPE. Verifique sua internet e tente de novo.');
+  var out=res.data;
+  if(out.quota_remaining!==null&&out.quota_remaining!==undefined&&out.quota_remaining!=='')fipeLastQuota=out.quota_remaining;
+  if(out.quota_limit!==null&&out.quota_limit!==undefined&&out.quota_limit!=='')fipeQuotaLimit=out.quota_limit;
+  var body=out.data;
+  var status=Number(out.status)||0;
+  if(status<200||status>=300){var err=new Error((body&&(body.message||body.error))||('A FIPE respondeu com erro '+status+'.'));err.status=status;throw err;}
   return body;
 }
 function parseBRL(s){if(typeof s==='number')return s;if(!s)return 0;var n=parseFloat(String(s).replace(/[^\d.,-]/g,'').replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n;}
-function fipeQuotaText(){return fipeLastQuota!==null?' Consultas por placa restantes neste mês: '+fipeLastQuota+'.':'';}
+function fipeQuotaText(){return fipeLastQuota!==null?' Consultas por placa restantes neste mês: '+fipeLastQuota+(fipeQuotaLimit!==null?' de '+fipeQuotaLimit:'')+'.':'';}
 function setFipeStatus(area,msg){if(!area)return;var s=area.querySelector('.fipe-status');if(!s)return;s.hidden=!msg;if(msg)s.textContent=msg;}
 function showManualOffer(area){if(!area)return;var b=area.querySelector('.fipe-manual-btn');if(b)b.hidden=false;}
 function setFieldVal(form,name,val){if(val===undefined||val===null||val==='')return;var el=form.querySelector('[name="'+name+'"]');if(el)el.value=val;}
-async function fipeCurrentReference(key){
+async function fipeCurrentReference(){
   if(fipeRefCache)return fipeRefCache;
-  try{var arr=await fipeFetch('/references',key);if(Array.isArray(arr)&&arr.length&&arr[0].month)fipeRefCache=arr[0].month;}catch(e){}
+  try{var arr=await fipeFetch('/references');if(Array.isArray(arr)&&arr.length&&arr[0].month)fipeRefCache=arr[0].month;}catch(e){}
   return fipeRefCache;
 }
 function fillFromPlateData(form,d){
@@ -1377,8 +1373,6 @@ async function fipeLookupByPlate(btn){
   var placa=formatPlate(input.value||'');input.value=placa;
   var area=form.querySelector('.fipe-area');
   if(!validPlate(placa)){toast('Digite uma placa completa e válida (ABC-1234 ou ABC1D23) para buscar os dados.');input.focus();return;}
-  var key=await getFipeKey();
-  if(!key){toast('Você ainda não configurou a chave da FIPE. Cole a chave nas Configurações para buscar pela placa.');openFipeSettings();return;}
   var norm=placa.replace(/[^A-Z0-9]/g,'');
   var cached=fipePlateCache[norm];
   if(cached){
@@ -1391,17 +1385,17 @@ async function fipeLookupByPlate(btn){
   var oldLabel=btn.textContent;btn.disabled=true;btn.textContent='Buscando…';
   setFipeStatus(area,'Consultando a FIPE pela placa '+placa+'…');
   try{
-    var d=await fipeFetch('/plates/'+encodeURIComponent(norm),key);
+    var d=await fipeFetch('/plates/'+encodeURIComponent(norm));
     var prices=Array.isArray(d.fipePrices)?d.fipePrices:[];
     if(prices.length&&!(d.referenceMonth||d.reference||prices[0].reference||prices[0].referenceMonth)){
-      var m=await fipeCurrentReference(key);if(m)d.__ref=m;
+      var m=await fipeCurrentReference();if(m)d.__ref=m;
     }
     fipePlateCache[norm]=d;
     var ok=fillFromPlateData(form,d);
     if(ok){setFipeStatus(area,'Dados da placa '+placa+' preenchidos. Confira a versão na tabela FIPE — o preço será salvo ao salvar o veículo.'+fipeQuotaText());toast('Dados do veículo preenchidos pela placa.');}
     else{setFipeStatus(area,'A placa '+placa+' foi encontrada e os dados do veículo foram preenchidos, mas ela não trouxe preço FIPE. Use a busca manual por marca, modelo e ano para achar o preço.'+fipeQuotaText());showManualOffer(area);toast('Placa encontrada, mas sem preço FIPE. Use a busca manual.');}
   }catch(e){
-    if(e.status===401||e.status===403){setFipeStatus(area,'A chave da FIPE foi recusada. Confira a chave nas Configurações.');toast('Chave da FIPE inválida. Confira nas Configurações.');}
+    if(e.status===401||e.status===403){setFipeStatus(area,'A busca pela placa não foi autorizada no momento. Tente de novo mais tarde.');toast('Busca pela placa indisponível no momento.');}
     else if(e.status===404){setFipeStatus(area,'Placa '+placa+' não encontrada na FIPE. Confira a placa ou use a busca manual por marca, modelo e ano.');showManualOffer(area);toast('Placa não encontrada na FIPE.');}
     else if(e.status===429){setFipeStatus(area,'A cota mensal de consultas por placa acabou.'+fipeQuotaText()+' Você ainda pode usar a busca manual por marca, modelo e ano.');showManualOffer(area);toast('Cota de consultas por placa esgotada neste mês.');}
     else{setFipeStatus(area,'Erro na busca pela placa: '+e.message+' Você pode tentar a busca manual por marca, modelo e ano.');showManualOffer(area);toast('Erro na busca pela placa: '+e.message);}
@@ -1417,40 +1411,34 @@ async function fipeManualToggle(btn){
 }
 async function fipeLoadBrands(form){
   var sel=form.querySelector('.fm-brand');if(!sel)return;
-  var key=await getFipeKey();
-  if(!key){toast('Você ainda não configurou a chave da FIPE. Cole a chave nas Configurações.');openFipeSettings();return;}
   var type=fipeTypeForForm(form);
   if(fipeBrandsCache[type]){fillCodeOpts(sel,fipeBrandsCache[type],'Selecione a marca');return;}
   sel.innerHTML='<option value="">Carregando marcas…</option>';
-  try{var arr=await fipeFetch('/'+type+'/brands',key);fipeBrandsCache[type]=Array.isArray(arr)?arr:[];fillCodeOpts(sel,fipeBrandsCache[type],'Selecione a marca');}
+  try{var arr=await fipeFetch('/'+type+'/brands');fipeBrandsCache[type]=Array.isArray(arr)?arr:[];fillCodeOpts(sel,fipeBrandsCache[type],'Selecione a marca');}
   catch(e){sel.innerHTML='<option value="">Erro ao carregar</option>';toast('Erro ao buscar as marcas na FIPE: '+e.message);}
 }
 async function fipeManualBrand(sel){
   var form=sel.closest('form');var msel=form.querySelector('.fm-model'),ysel=form.querySelector('.fm-year');
   fillCodeOpts(ysel,[],'Selecione o ano');
   if(!sel.value){fillCodeOpts(msel,[],'Selecione o modelo');return;}
-  var key=await getFipeKey();if(!key)return;
   msel.innerHTML='<option value="">Carregando modelos…</option>';
-  try{var arr=await fipeFetch('/'+fipeTypeForForm(form)+'/brands/'+encodeURIComponent(sel.value)+'/models',key);fillCodeOpts(msel,Array.isArray(arr)?arr:[],'Selecione o modelo');}
+  try{var arr=await fipeFetch('/'+fipeTypeForForm(form)+'/brands/'+encodeURIComponent(sel.value)+'/models');fillCodeOpts(msel,Array.isArray(arr)?arr:[],'Selecione o modelo');}
   catch(e){fillCodeOpts(msel,[],'Selecione o modelo');toast('Erro ao buscar os modelos na FIPE: '+e.message);}
 }
 async function fipeManualModel(sel){
   var form=sel.closest('form');var ysel=form.querySelector('.fm-year');var bsel=form.querySelector('.fm-brand');
   if(!sel.value){fillCodeOpts(ysel,[],'Selecione o ano');return;}
-  var key=await getFipeKey();if(!key)return;
   ysel.innerHTML='<option value="">Carregando anos…</option>';
-  try{var arr=await fipeFetch('/'+fipeTypeForForm(form)+'/brands/'+encodeURIComponent(bsel.value)+'/models/'+encodeURIComponent(sel.value)+'/years',key);fillCodeOpts(ysel,Array.isArray(arr)?arr:[],'Selecione o ano');}
+  try{var arr=await fipeFetch('/'+fipeTypeForForm(form)+'/brands/'+encodeURIComponent(bsel.value)+'/models/'+encodeURIComponent(sel.value)+'/years');fillCodeOpts(ysel,Array.isArray(arr)?arr:[],'Selecione o ano');}
   catch(e){fillCodeOpts(ysel,[],'Selecione o ano');toast('Erro ao buscar os anos na FIPE: '+e.message);}
 }
 async function fipeManualPrice(btn){
   var form=btn.closest('form');var area=form.querySelector('.fipe-area');
   var b=form.querySelector('.fm-brand').value,m=form.querySelector('.fm-model').value,y=form.querySelector('.fm-year').value;
   if(!b||!m||!y){toast('Escolha a marca, o modelo e o ano para buscar o preço FIPE.');return;}
-  var key=await getFipeKey();
-  if(!key){toast('Você ainda não configurou a chave da FIPE. Cole a chave nas Configurações.');openFipeSettings();return;}
   var oldLabel=btn.textContent;btn.disabled=true;btn.textContent='Buscando…';
   try{
-    var d=await fipeFetch('/'+fipeTypeForForm(form)+'/brands/'+encodeURIComponent(b)+'/models/'+encodeURIComponent(m)+'/years/'+encodeURIComponent(y),key);
+    var d=await fipeFetch('/'+fipeTypeForForm(form)+'/brands/'+encodeURIComponent(b)+'/models/'+encodeURIComponent(m)+'/years/'+encodeURIComponent(y));
     setFieldVal(form,'marca',d.brand);setFieldVal(form,'modelo',d.model);
     setFieldVal(form,'ano',d.modelYear!=null?String(d.modelYear):'');
     var price=parseBRL(d.price);
@@ -1461,25 +1449,6 @@ async function fipeManualPrice(btn){
   }catch(e){toast('Erro ao buscar o preço FIPE: '+e.message);}
   btn.disabled=false;btn.textContent=oldLabel;
 }
-async function openFipeSettings(){
-  avMenu.hidden=true;
-  var key=await getFipeKey(true);
-  openModal('Configurações','<form class="form" style="grid-template-columns:1fr" onsubmit="saveFipeSettings(event)">'
-  +'<div class="field"><label>Chave da API FIPE (fipe.api.br)</label><input name="fipeKey" type="text" autocomplete="off" placeholder="Cole aqui a sua chave da FIPE" value="'+esc(key)+'"></div>'
-  +'<p class="note" style="margin:0">A chave fica salva na sua conta e é usada na busca de dados pela placa e nos preços da tabela FIPE no cadastro de veículos. Sem a chave, a busca pela placa não funciona.</p>'
-  +(fipeLastQuota!==null?'<p class="note" style="margin:0">Consultas por placa restantes neste mês: '+esc(String(fipeLastQuota))+'</p>':'')
-  +'<button class="btn primary" type="submit">Salvar chave</button></form>');
-}
-async function saveFipeSettings(ev){
-  ev.preventDefault();
-  var key=String(new FormData(ev.target).get('fipeKey')||'').trim();
-  if(!sb||!currentUser){toast('Entre na sua conta para salvar a chave.');return;}
-  var res=await sb.from('settings').upsert({owner_id:currentUser.id,fipe_api_key:key||null,updated_at:new Date().toISOString()},{onConflict:'owner_id'});
-  if(res.error){toast('Erro ao salvar a chave: '+res.error.message);return;}
-  fipeKeyCache=key;
-  closeModal();toast(key?'Chave da FIPE salva.':'Chave da FIPE removida.');
-}
-document.getElementById('fipeSettingsBtn').addEventListener('click',function(){openFipeSettings();});
 /* ===== Relatórios: filtros ===== */
 document.getElementById('relFilterForm').addEventListener('submit',function(ev){ev.preventDefault();
   state.relFilters.tipos=Array.prototype.slice.call(document.querySelectorAll('.relTipo:checked')).map(function(c){return c.value;});
