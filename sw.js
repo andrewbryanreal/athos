@@ -1,5 +1,5 @@
 /* Service worker do Sistema de Frota: guarda a casca do app para abrir rapido e funcionar offline. */
-var CACHE = 'frota-app-v16';
+var CACHE = 'frota-app-v17';
 var CORE = [
   './',
   './index.html',
