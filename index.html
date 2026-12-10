@@ -768,9 +768,28 @@ var avBtn=document.getElementById('avatarBtn'),avMenu=document.getElementById('a
 avBtn.addEventListener('click',function(e){e.stopPropagation();avMenu.hidden=!avMenu.hidden;});
 document.addEventListener('click',function(e){if(!avMenu.hidden&&!avMenu.contains(e.target))avMenu.hidden=true;});
 (function(){var d=new Date();var s=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('greetDate').textContent=s;})();
-async function delItem(kind,id){var table={fretes:'freights',abastecimentos:'fuelings',despesas:'expenses'}[kind];if(table&&sb&&currentUser){var res=await sb.from(table).delete().eq('id',id);if(res.error){toast('Erro ao excluir: '+res.error.message);return;}}state[kind]=state[kind].filter(function(x){return x.id!==id;});renderAll();toast('Lançamento removido.');}
+async function delItem(btn,kind,id){
+  if(btn&&!twoTap(btn))return;
+  var table={fretes:'freights',abastecimentos:'fuelings',despesas:'expenses'}[kind];
+  function fail(msg){if(btn&&btn.isConnected){btn.disabled=false;delete btn.dataset.confirm;btn.classList.remove('confirming');}toast(msg);}
+  if(!table){fail('Erro ao excluir: lançamento inválido.');return;}
+  if(!sb||!currentUser){fail('Erro ao excluir: sem conexão com o banco. Entre de novo e tente novamente.');return;}
+  if(btn)btn.disabled=true;
+  var res;
+  try{res=await sb.from(table).delete().eq('id',id);}
+  catch(e){fail('Erro ao excluir: '+(e&&e.message?e.message:'falha de conexão com o banco.'));return;}
+  if(res.error){fail('Erro ao excluir: '+res.error.message);return;}
+  var check;
+  try{check=await sb.from(table).select('id').eq('id',id).maybeSingle();}
+  catch(e){fail('Erro ao confirmar a exclusão: '+(e&&e.message?e.message:'falha de conexão com o banco.'));return;}
+  if(check.error){fail('Erro ao confirmar a exclusão: '+check.error.message);return;}
+  if(check.data){fail('Erro ao excluir: o lançamento ainda está no banco e não foi removido. Tente novamente.');return;}
+  state[kind]=state[kind].filter(function(x){return x.id!==id;});
+  await loadAllData();
+  toast('Lançamento removido.');
+}
 function clearExamples(){toast('Não há exemplos para limpar.');}
-function itemActions(kind,id){return '<button class="btn small danger" style="margin-top:6px" onclick="delItem(\''+kind+'\',\''+id+'\')">Excluir</button>';}
+function itemActions(kind,id){return '<button class="btn small danger" style="margin-top:6px" onclick="delItem(this,\''+kind+'\',\''+id+'\')">Excluir</button>';}
 function renderAll(){
   /* selects */
   document.querySelectorAll('.vehicleSelect').forEach(function(s){var sv=s.value;s.innerHTML=state.vehicles.map(function(v){return '<option value="'+v.id+'">'+esc(vLabel(v))+'</option>';}).join('');if(state.vehicles.some(function(v){return v.id===sv;}))s.value=sv;});
@@ -923,7 +942,7 @@ function renderReports(T){
   document.getElementById('relSummary').innerHTML=sumCard('Receitas +',fmt(rec),'v-green')+sumCard('Combustível −',fmt(combR),'v-amber')+sumCard('Despesas −',fmt(despR),'v-red')+sumCard('Resultado +',fmt(res),res>=0?'v-green':'v-red');
   document.getElementById('relConsumo').innerHTML=T.kml?'<div style="font-size:26px;font-weight:800">'+fmtN(T.kml,2)+' km/l</div><p class="note">Base: '+fmtN(T.kmRod,0)+' km rodados e '+fmtN(T.litrosD,1)+' L de diesel no período. O ARLA não entra na média.</p>':'<p class="note">'+(T.hasKm?'KM informado no período. Cadastre o KM inicial do veículo para completar a média de consumo.':'Informe o KM nos abastecimentos diesel para calcular a média de consumo.')+'</p>';
   document.getElementById('relCustoKm').innerHTML=T.kmRod>0?'<div class="veh-stats"><div>Faturamento/km<br><strong>'+fmt(T.fat/T.kmRod)+'</strong></div><div>Custo/km<br><strong>'+fmt((T.comb+T.desp)/T.kmRod)+'</strong></div><div>Lucro/km<br><strong>'+fmt(T.lucro/T.kmRod)+'</strong></div><div>KM rodados<br><strong>'+fmtN(T.kmRod,0)+'</strong></div></div>':'<p class="note">'+(T.hasKm?'KM informado no período. Cadastre o KM inicial do veículo para ver o custo por km.':'Informe o KM nos abastecimentos para ver seu custo por km.')+'</p>';
-  document.getElementById('relTable').innerHTML=rows.length?'<table><thead><tr><th>Data</th><th>Tipo</th><th>Caminhão</th><th>Motorista</th><th>Categoria</th><th>Litros</th><th>Valor</th><th>KM</th><th>KM rod.</th><th>Média</th><th>Documento</th><th>Saldo</th><th></th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r.data.split('-').reverse().join('/')+'</td><td>'+esc(r.tipo)+'</td><td>'+esc(vName(r.vehicleId))+'</td><td>'+esc(r.motorista)+'</td><td>'+esc(r.categoria)+'</td><td>'+(r.litros!==''?fmtN(r.litros,1):'—')+'</td><td><strong class="'+(r.valor>=0?'pos':'neg')+'">'+fmt(r.valor)+'</strong></td><td>'+(r.km!==''?fmtN(r.km,0):'—')+'</td><td>'+(r.kmRod!==''?r.kmRod:'—')+'</td><td>'+(r.media!==''?r.media:'—')+'</td><td>'+esc(r.doc||'—')+'</td><td>'+(r.saldo!==''?fmt(r.saldo):'—')+'</td><td><button class="icon-btn" title="Excluir" onclick="delItem(\''+r.kind+'\',\''+r.id+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td></tr>';}).join('')+'</tbody></table>':'<p class="note">Nenhum lançamento com esses filtros neste período.</p>';
+  document.getElementById('relTable').innerHTML=rows.length?'<table><thead><tr><th>Data</th><th>Tipo</th><th>Caminhão</th><th>Motorista</th><th>Categoria</th><th>Litros</th><th>Valor</th><th>KM</th><th>KM rod.</th><th>Média</th><th>Documento</th><th>Saldo</th><th></th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r.data.split('-').reverse().join('/')+'</td><td>'+esc(r.tipo)+'</td><td>'+esc(vName(r.vehicleId))+'</td><td>'+esc(r.motorista)+'</td><td>'+esc(r.categoria)+'</td><td>'+(r.litros!==''?fmtN(r.litros,1):'—')+'</td><td><strong class="'+(r.valor>=0?'pos':'neg')+'">'+fmt(r.valor)+'</strong></td><td>'+(r.km!==''?fmtN(r.km,0):'—')+'</td><td>'+(r.kmRod!==''?r.kmRod:'—')+'</td><td>'+(r.media!==''?r.media:'—')+'</td><td>'+esc(r.doc||'—')+'</td><td>'+(r.saldo!==''?fmt(r.saldo):'—')+'</td><td><button class="icon-btn" title="Excluir" onclick="delItem(this,\''+r.kind+'\',\''+r.id+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td></tr>';}).join('')+'</tbody></table>':'<p class="note">Nenhum lançamento com esses filtros neste período.</p>';
   var months=[];var base=new Date();base.setDate(1);
   for(var i=5;i>=0;i--){var d=new Date(base.getFullYear(),base.getMonth()-i,1);var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');var lab=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
     var f=state.fretes.filter(function(x){return x.data.slice(0,7)===key;}).reduce(function(s,x){return s+x.valor;},0);
