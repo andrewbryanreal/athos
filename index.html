@@ -73,9 +73,11 @@ button,input,select,textarea{font:inherit;min-height:44px}svg.ic{width:22px;heig
 @keyframes payspin{to{transform:rotate(360deg)}}
 /* Escolha Pix ou cartão */
 .backdrop.pay-method{z-index:230}
-/* Tela do Pix dentro do aplicativo */
-.pix-screen{position:fixed;inset:0;z-index:240;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* Painel do Pix: aparece dentro da tela de planos, logo abaixo do plano escolhido */
+.pix-screen{margin-top:12px;scroll-margin-top:10px}
 .pix-screen[hidden]{display:none}
+.pix-screen .card{border:1.5px solid var(--green)}
+.pix-gen-text{font-size:15px;font-weight:700;margin:0 2px 6px}
 .pix-qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;width:min(272px,78vw);margin:16px auto 4px}
 .pix-qr img{width:100%;height:auto;display:block}
 .pix-qr.expired{opacity:.35;filter:grayscale(1)}
@@ -707,7 +709,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     </div>
   </section>
 
-  <footer>Sistema criado e desenvolvido por Andrew.<br><span id="appVersionLabel">Versão 2026-12-10-18</span></footer>
+  <footer>Sistema criado e desenvolvido por Andrew.<br><span id="appVersionLabel">Versão 2026-12-10-19</span></footer>
 </main></div>
 
 <!-- Folha "+" -->
@@ -785,28 +787,31 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
   <button class="sheet-cancel" id="payMethodCancel" type="button">Cancelar</button>
 </div></div>
 <div class="pix-screen" id="pixScreen" hidden>
-  <div class="plans-inner">
-    <div class="admin-head"><button type="button" class="form-back" id="pixBackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Pagar com Pix</span></div>
     <div class="card" style="text-align:center">
       <div class="plan-name" id="pixPlanName">Plano</div>
       <div class="plan-price" id="pixAmount">R$ 0,00</div>
       <div class="plan-meta" id="pixPlanMeta"></div>
+      <div id="pixGenerating" hidden>
+        <div class="pay-spinner" style="margin-top:16px"></div>
+        <p class="pix-gen-text">Gerando código Pix…</p>
+      </div>
+      <div id="pixBody">
       <p class="note" style="margin-top:10px">Abra o aplicativo do seu banco e pague com o QR code abaixo ou com o código copia e cola.</p>
       <div class="pix-qr" id="pixQrWrap"><img id="pixQrImg" alt="QR code do Pix"></div>
       <div class="pix-timer">Este código expira em <b id="pixTimer">30:00</b></div>
       <div class="field" style="text-align:left;margin-top:16px"><label>Pix copia e cola</label><input type="text" id="pixCode" readonly></div>
       <button class="btn" id="pixCopyBtn" type="button" style="width:100%;margin-top:10px;min-height:50px;font-size:15px">Copiar código Pix</button>
+      </div>
       <p class="pix-status" id="pixStatus" role="status">Aguardando pagamento...</p>
       <button class="btn primary" id="pixVerifyBtn" type="button" style="width:100%;min-height:50px;font-size:15px">Já paguei — verificar</button>
       <button class="btn primary" id="pixNewBtn" type="button" hidden style="width:100%;min-height:50px;font-size:15px;margin-top:16px">Gerar novo código</button>
       <button class="sheet-cancel" id="pixCancelBtn" type="button">Cancelar</button>
     </div>
     <p class="plans-note">Assim que o pagamento for confirmado, seu acesso é liberado automaticamente — você não precisa sair desta tela.</p>
-  </div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
-var APP_VERSION='2026-12-10-18';
+var APP_VERSION='2026-12-10-19';
 var state={
   showAllMonths:false, monthKey:curMonthKey(),
   frotas:[],
@@ -1632,7 +1637,7 @@ var PLANS=[
   {key:'quarterly',name:'Trimestral',price:60,days:90,perMonth:'R$ 20,00/mês',save:'Economize R$ 15',best:false,extra:'Cartão só à vista (1x)'},
   {key:'annual',name:'Anual',price:180,days:365,perMonth:'R$ 15,00/mês',save:'Economize R$ 120',best:true,extra:'Cartão à vista ou em 2x com juros'}
 ];
-function planCardsHTML(){return PLANS.map(function(p){var h='<div class="plan-card'+(p.best?' best':'')+'">';if(p.best)h+='<span class="plan-best-tag">Melhor valor</span>';h+='<div class="plan-name">'+p.name+'</div><div class="plan-price">'+fmt(p.price)+'</div><div class="plan-meta">'+p.days+' dias de acesso &middot; '+p.perMonth+'<br>'+p.extra+'</div>';if(p.save)h+='<span class="plan-save">'+p.save+'</span>';h+='<button class="btn primary" type="button" onclick="choosePayMethod(\''+p.key+'\',this)">Assinar</button></div>';return h;}).join('');}
+function planCardsHTML(){return PLANS.map(function(p){var h='<div class="plan-card'+(p.best?' best':'')+'" data-plan="'+p.key+'">';if(p.best)h+='<span class="plan-best-tag">Melhor valor</span>';h+='<div class="plan-name">'+p.name+'</div><div class="plan-price">'+fmt(p.price)+'</div><div class="plan-meta">'+p.days+' dias de acesso &middot; '+p.perMonth+'<br>'+p.extra+'</div>';if(p.save)h+='<span class="plan-save">'+p.save+'</span>';h+='<button class="btn primary" type="button" onclick="choosePayMethod(\''+p.key+'\',this)">Assinar</button></div>';return h;}).join('');}
 function renderPlanCards(){var a=document.getElementById('plansCards');if(a)a.innerHTML=planCardsHTML();var b=document.getElementById('expiredPlans');if(b)b.innerHTML=planCardsHTML();}
 function showPlansError(msg){var e1=document.getElementById('plansError');if(e1){e1.textContent=msg;e1.hidden=!msg;}var e2=document.getElementById('expiredPlansError');if(e2){e2.textContent=msg;e2.hidden=!msg;}}
 function showPlansStatus(msg){var s1=document.getElementById('plansStatus');if(s1){s1.textContent=msg;s1.hidden=!msg;}var s2=document.getElementById('expiredPlansStatus');if(s2){s2.textContent=msg;s2.hidden=!msg;}}
@@ -1662,24 +1667,42 @@ function closePayMethod(){payMethodBackdrop.hidden=true;}
 document.getElementById('payMethodCancel').addEventListener('click',closePayMethod);
 payMethodBackdrop.addEventListener('click',function(e){if(e.target===payMethodBackdrop)closePayMethod();});
 document.getElementById('payMethodCard').addEventListener('click',function(){var k=pendingPayPlan,b=pendingPayBtn;closePayMethod();if(k)startCheckout(k,b);});
-document.getElementById('payMethodPix').addEventListener('click',function(){var k=pendingPayPlan;closePayMethod();if(k)startPix(k);});
+document.getElementById('payMethodPix').addEventListener('click',function(){var k=pendingPayPlan,b=pendingPayBtn;closePayMethod();if(k)startPix(k,b);});
 /* ===== Pix dentro do aplicativo (create-pix / check-pix) ===== */
 var pixState={active:false,checking:false,paymentId:null,planKey:null,expiresAt:0,pollTimer:null,countTimer:null};
 function pixSleep(ms){return new Promise(function(res){setTimeout(res,ms);});}
 function setPixStatus(msg){var el=document.getElementById('pixStatus');if(el)el.textContent=msg;}
 function stopPixTimers(){if(pixState.pollTimer){clearInterval(pixState.pollTimer);pixState.pollTimer=null;}if(pixState.countTimer){clearInterval(pixState.countTimer);pixState.countTimer=null;}}
 function stopPixScreen(){stopPixTimers();pixState.active=false;pixState.checking=false;pixState.paymentId=null;var s=document.getElementById('pixScreen');if(s)s.hidden=true;}
-function pixFail(msg,fromScreen){if(fromScreen){setPixStatus(msg);}else{showPlansError(msg);}}
-async function startPix(planKey){
+function pixFail(msg,fromScreen){var panel=document.getElementById('pixScreen');if(panel&&!panel.hidden){document.getElementById('pixGenerating').hidden=true;document.getElementById('pixBody').hidden=true;document.getElementById('pixVerifyBtn').hidden=true;document.getElementById('pixNewBtn').hidden=true;setPixStatus(msg);}else{showPlansError(msg);}}
+function findPlanCard(planKey,btn){if(btn&&btn.closest){var c=btn.closest('.plan-card');if(c)return c;}var plansHidden=document.getElementById('plansScreen').hidden;var scope=document.getElementById(plansHidden?'expiredPlans':'plansCards');if(scope){var c2=scope.querySelector('.plan-card[data-plan="'+planKey+'"]');if(c2)return c2;}return document.querySelector('.plan-card[data-plan="'+planKey+'"]');}
+function showPixGenerating(planKey,btn){
+  stopPixTimers();pixState.active=false;pixState.checking=false;pixState.paymentId=null;pixState.planKey=planKey;
+  var plan=null;for(var i=0;i<PLANS.length;i++){if(PLANS[i].key===planKey)plan=PLANS[i];}
+  document.getElementById('pixPlanName').textContent='Plano '+(plan?plan.name:'');
+  document.getElementById('pixAmount').textContent=fmt(plan?plan.price:0);
+  document.getElementById('pixPlanMeta').textContent=(plan?plan.days:0)+' dias de acesso';
+  document.getElementById('pixGenerating').hidden=false;
+  document.getElementById('pixBody').hidden=true;
+  document.getElementById('pixVerifyBtn').hidden=true;
+  document.getElementById('pixNewBtn').hidden=true;
+  setPixStatus('');
+  var panel=document.getElementById('pixScreen');
+  var card=findPlanCard(planKey,btn);
+  if(card&&card.parentNode)card.parentNode.insertBefore(panel,card.nextSibling);
+  panel.hidden=false;
+  if(panel.scrollIntoView)panel.scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function startPix(planKey,btn){
   var fromScreen=!document.getElementById('pixScreen').hidden;
-  if(!fromScreen){showPlansError('');showPlansStatus('Gerando código Pix…');}
+  showPlansError('');showPlansStatus('');
+  showPixGenerating(planKey,btn);
   if(!sb){pixFail('Conexão indisponível. Verifique sua internet e recarregue a página.',fromScreen);return;}
   if(isAdminUser()){pixFail('Conta de administrador não precisa de plano.',fromScreen);return;}
   if(currentProfile&&currentProfile.status==='blocked'){pixFail('Sua conta está bloqueada. Fale com o administrador para liberar o seu acesso.',fromScreen);return;}
   var user=currentUser;
   if(!user){try{var gs=await sb.auth.getSession();if(gs.data&&gs.data.session)user=gs.data.session.user;}catch(e){}}
   if(!user){pixFail('Entre na sua conta para assinar um plano.',fromScreen);return;}
-  if(fromScreen)setPixStatus('Gerando novo código…');
   try{try{localStorage.setItem('frotaPayBaseline',(currentProfile&&currentProfile.access_until)?String(currentProfile.access_until):'');localStorage.setItem('frotaPayStartedAt',String(Date.now()));}catch(e){}
     var res=await sb.functions.invoke('create-pix',{body:{plan:planKey}});
     if(res.error){pixFail(await extractInvokeError(res.error),fromScreen);return;}
@@ -1701,12 +1724,14 @@ function openPixScreen(planKey,d){
   var img=document.getElementById('pixQrImg');
   if(d.qr_code_base64){img.src='data:image/png;base64,'+d.qr_code_base64;wrap.hidden=false;}else{img.removeAttribute('src');wrap.hidden=true;}
   document.getElementById('pixCode').value=d.qr_code||'';
+  document.getElementById('pixGenerating').hidden=true;
+  document.getElementById('pixBody').hidden=false;
   document.getElementById('pixVerifyBtn').hidden=false;
   document.getElementById('pixNewBtn').hidden=true;
   setPixStatus('Aguardando pagamento...');
   showPlansStatus('');
-  document.getElementById('pixScreen').hidden=false;
-  window.scrollTo(0,0);
+  var pixPanel=document.getElementById('pixScreen');pixPanel.hidden=false;
+  if(pixPanel.scrollIntoView)pixPanel.scrollIntoView({behavior:'smooth',block:'start'});
   pixCountdownTick();
   pixState.countTimer=setInterval(pixCountdownTick,1000);
   pixState.pollTimer=setInterval(function(){pixPollTick(false);},3000);
@@ -1776,7 +1801,6 @@ async function confirmPixPayment(){
 document.getElementById('pixVerifyBtn').addEventListener('click',function(){pixPollTick(true);});
 document.getElementById('pixNewBtn').addEventListener('click',function(){if(pixState.planKey)startPix(pixState.planKey);});
 document.getElementById('pixCancelBtn').addEventListener('click',function(){stopPixScreen();});
-document.getElementById('pixBackBtn').addEventListener('click',function(){stopPixScreen();});
 document.getElementById('pixCopyBtn').addEventListener('click',function(){
   var inp=document.getElementById('pixCode');var code=inp.value||'';if(!code)return;
   var btn=document.getElementById('pixCopyBtn');
