@@ -980,7 +980,7 @@ function editVehicle(id){
   +'<div class="field"><label>Apelido *</label><input name="nome" required value="'+esc(v.nome)+'"></div>'
   +'<div class="field"><label>Frota *</label><select name="frota">'+state.frotas.map(function(f){return '<option'+(f.nome===v.frota?' selected':'')+'>'+esc(f.nome)+'</option>';}).join('')+'</select></div>'
   +'<div class="field"><label>Tipo</label><select name="tipo">'+['Caminhão VUC','HR e Bongo','Fiorino e Partner','Caminhão 3/4','Caminhão Truck','Carreta','Veículo passeio'].map(function(t){return '<option'+(t===v.tipo?' selected':'')+'>'+t+'</option>';}).join('')+'</select></div>'
-  +'<div class="field"><label>KM inicial do cálculo da média</label><input name="kmInicial" type="number" min="0" step="1" value="'+(v.kmInicial||'')+'"></div>'
+  +'<div class="field"><label>KM inicial do cálculo da média</label><input name="kmInicial" type="number" min="0" step="1" value="'+(v.kmInicial||'')+'" oninput="if(parseFloat(this.value)>0){var c=this.form.elements.semKm;if(c)c.checked=false;}"></div>'
   +'<div class="field"><label>&nbsp;</label><label class="switch-row"><span><b>Não sei o KM</b></span><input type="checkbox" name="semKm"'+(v.kmInicial?'':' checked')+'><span class="switch"></span></label></div>'
   +'<div class="field" style="grid-column:1/-1"><label>Informações adicionais (opcional)</label></div>'
   +'<div class="field"><label>Marca</label><input name="marca" value="'+esc(v.marca||'')+'"></div>'
@@ -993,7 +993,8 @@ function saveVehicle(ev,id){ev.preventDefault();var fd=new FormData(ev.target);v
   var placa=formatPlate(fd.get('placa')||'');
   if(placa&&!validPlate(placa)){toast('Placa inválida. Use ABC-1234 ou ABC1D23.');return;}
   if(placa&&state.vehicles.some(function(x){return x.id!==id&&(x.placa||'').replace(/[^A-Z0-9]/g,'')===placa.replace(/[^A-Z0-9]/g,'');})){toast('Já existe um veículo com a placa '+placa+'.');return;}
-  v.placa=placa;v.nome=String(fd.get('nome')||'').trim()||v.nome;v.frota=fd.get('frota');v.tipo=fd.get('tipo');v.kmInicial=fd.get('semKm')?0:(parseFloat(fd.get('kmInicial'))||0);v.marca=fd.get('marca')||'';v.modelo=fd.get('modelo')||'';v.ano=fd.get('ano')||'';v.obs=fd.get('obs')||'';
+  var kmDigitado=parseFloat(fd.get('kmInicial'))||0;
+  v.placa=placa;v.nome=String(fd.get('nome')||'').trim()||v.nome;v.frota=fd.get('frota');v.tipo=fd.get('tipo');v.kmInicial=kmDigitado>0?kmDigitado:(fd.get('semKm')?0:kmDigitado);v.marca=fd.get('marca')||'';v.modelo=fd.get('modelo')||'';v.ano=fd.get('ano')||'';v.obs=fd.get('obs')||'';
   sb.from('vehicles').update({plate:v.placa||null,type:v.tipo,fleet_id:fleetIdByName(v.frota),km_inicial:v.kmInicial||null}).eq('id',id).then(function(res){if(res.error)toast('Erro ao atualizar veículo: '+res.error.message);});closeModal();renderAll();toast('Caminhão atualizado.');}
 /* ===== Abas internas ===== */
 function bindTabs(attr,prefix){document.querySelectorAll('[data-'+attr+']').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-'+attr+']').forEach(function(x){x.classList.toggle('active',x===b);});var k=b.dataset[attr];['resumo','apagar','pagos','faturamento','areceber','recebidos','lanc','comp'].forEach(function(t){var el=document.getElementById(prefix+'-'+t);if(el)el.hidden=t!==k;});});});}
