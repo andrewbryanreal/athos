@@ -548,10 +548,39 @@ body.locked>:not(#loginScreen):not(script){display:none!important}
   <section><div class="soon-card"><div class="big-emoji">📈</div><h3>Aba de Investimentos — reservada</h3><p>Esta aba já existe na estrutura do site e entra quando você começar a registrar onde o dinheiro que sobra está aplicado. Nenhuma aplicação foi colocada aqui ainda.</p><span class="badge">Estrutura pronta · aguardando seus números</span></div></section>
 </div>
 
-<footer>Plano montado com os números que você passou: frete ~R$ 600/dia × 26 dias · carros R$ 650/semana cada · tráfego R$ 800/mês a partir de março/2027 · prestamista como hipótese de 3–4 × R$ 1.500 · moto R$ 100–150/dia em ~3h. Valores brutos — os custos entram na aba própria quando você passar. Quando qualquer número mudar, é só atualizar aqui.</footer>
+<footer>Plano montado com os números que você passou: frete ~R$ 600/dia × 26 dias · carros R$ 650/semana cada · tráfego R$ 800/mês a partir de março/2027 · prestamista como hipótese de 3–4 × R$ 1.500 · moto R$ 100–150/dia em ~3h. Valores brutos — os custos entram na aba própria quando você passar. Quando qualquer número mudar, é só atualizar aqui.<div style="margin-top:6px">Versão 2026-12-10-1</div></footer>
 </div>
 
 <script>
+var APP_VERSION='2026-12-10-1';
+function checkAppVersion(){
+  try{
+    var last=sessionStorage.getItem('appVersionReloadAt');
+    if(last&&(Date.now()- +last)<15000)return;
+  }catch(e){}
+  fetch('./assets/version.json',{cache:'no-store'}).then(function(r){
+    if(!r.ok)return null;
+    return r.json();
+  }).then(function(data){
+    if(!data||!data.version||data.version===APP_VERSION)return;
+    try{
+      var last2=sessionStorage.getItem('appVersionReloadAt');
+      if(last2&&(Date.now()- +last2)<15000)return;
+      sessionStorage.setItem('appVersionReloadAt',String(Date.now()));
+    }catch(e){}
+    var toast=document.createElement('div');
+    toast.textContent='Nova versão disponível, atualizando...';
+    toast.setAttribute('style','position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),0px));transform:translateX(-50%);background:#0c1a12;color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;font-size:14.5px;z-index:999;box-shadow:0 12px 30px rgba(0,0,0,.3);white-space:nowrap');
+    var host=document.body.classList.contains('locked')?document.getElementById('loginScreen'):document.body;
+    host.appendChild(toast);
+    setTimeout(function(){location.reload();},1200);
+  }).catch(function(){});
+}
+checkAppVersion();
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible')checkAppVersion();
+});
+
 var fmt=function(v){return Math.round(v).toLocaleString('pt-BR');};
 
 /* ---------- ABAS ---------- */
