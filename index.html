@@ -763,12 +763,12 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     <div class="plan-cards" id="plansCards"></div>
     <div class="auth-error plans-status" id="plansError" hidden></div>
     <div class="auth-success plans-status" id="plansStatus" hidden></div>
-    <p class="plans-note">Pix sempre à vista. No cartão: mensal e trimestral só à vista (1x); no anual, 1x ou 2x de R$ 90,00 sem juros. Ao tocar em Assinar, abrimos o pagamento do Mercado Pago em outra aba — depois de pagar, volte aqui: seu acesso é liberado automaticamente em alguns segundos.</p>
+    <p class="plans-note">Pix sempre à vista. No cartão: mensal e trimestral só à vista (1x); no anual, à vista ou em 2x com juros. Ao tocar em Assinar, abrimos o pagamento do Mercado Pago em outra aba — depois de pagar, volte aqui: seu acesso é liberado automaticamente em alguns segundos.</p>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
-var APP_VERSION='2026-12-10-15';
+var APP_VERSION='2026-12-10-16';
 var state={
   showAllMonths:false, monthKey:curMonthKey(),
   frotas:[],
@@ -1592,7 +1592,7 @@ function updateTrialBanner(){updatePlansMenuVisibility();var b=document.getEleme
 var PLANS=[
   {key:'monthly',name:'Mensal',price:25,days:30,perMonth:'R$ 25,00/mês',save:null,best:false,extra:'Cartão só à vista (1x)'},
   {key:'quarterly',name:'Trimestral',price:60,days:90,perMonth:'R$ 20,00/mês',save:'Economize R$ 15',best:false,extra:'Cartão só à vista (1x)'},
-  {key:'annual',name:'Anual',price:180,days:365,perMonth:'R$ 15,00/mês',save:'Economize R$ 120',best:true,extra:'Cartão em 1x ou 2x de R$ 90,00 sem juros'}
+  {key:'annual',name:'Anual',price:180,days:365,perMonth:'R$ 15,00/mês',save:'Economize R$ 120',best:true,extra:'Cartão à vista ou em 2x com juros'}
 ];
 function planCardsHTML(){return PLANS.map(function(p){var h='<div class="plan-card'+(p.best?' best':'')+'">';if(p.best)h+='<span class="plan-best-tag">Melhor valor</span>';h+='<div class="plan-name">'+p.name+'</div><div class="plan-price">'+fmt(p.price)+'</div><div class="plan-meta">'+p.days+' dias de acesso &middot; '+p.perMonth+'<br>'+p.extra+'</div>';if(p.save)h+='<span class="plan-save">'+p.save+'</span>';h+='<button class="btn primary" type="button" onclick="startCheckout(\''+p.key+'\',this)">Assinar</button></div>';return h;}).join('');}
 function renderPlanCards(){var a=document.getElementById('plansCards');if(a)a.innerHTML=planCardsHTML();var b=document.getElementById('expiredPlans');if(b)b.innerHTML=planCardsHTML();}
