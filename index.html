@@ -61,6 +61,10 @@ button,input,select,textarea{font:inherit;min-height:44px}svg.ic{width:22px;heig
 .plan-meta{color:var(--muted);font-size:13.5px;line-height:1.5}
 .plan-save{display:inline-block;background:var(--green-bg);color:#067a55;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;margin-top:10px}
 .plan-card .btn{width:100%;margin-top:14px;min-height:50px;font-size:15px}
+.plans-current{background:var(--green-bg);border:1px solid var(--green);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.plans-current[hidden]{display:none}
+.plans-current-label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#067a55;margin-bottom:4px}
+.plans-current-text{display:block;font-size:15.5px;font-weight:700;line-height:1.45;color:var(--ink)}
 .plans-note{color:var(--muted);font-size:13px;line-height:1.6;margin:14px 2px 0;text-align:center}
 .plans-status{margin-top:14px}
 .plans-status[hidden]{display:none}
@@ -368,6 +372,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="avatar-menu" id="avatarMenu" hidden>
           <div class="auth-user"><small>Conta</small><span id="authUserEmail">—</span></div>
           <button type="button" id="adminMenuBtn" hidden><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>Administrador</button>
+          <button type="button" id="plansMenuBtn" hidden><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Planos</button>
           <button type="button" id="themeToggle"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="themeLabel">Tema noturno</span></button>
           <button type="button" onclick="go('cadastros')"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>Meus cadastros</button>
           <button type="button" id="fipeSettingsBtn"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configurações</button>
@@ -754,6 +759,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 <div class="plans-screen" id="plansScreen" hidden>
   <div class="plans-inner">
     <div class="admin-head"><button type="button" class="form-back" id="plansBackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Escolha seu plano</span></div>
+    <div class="plans-current" id="plansCurrent" hidden role="status"></div>
     <p class="note" style="margin:0 2px">Renove agora e continue usando o sistema sem interrupção. O pagamento é feito pelo Mercado Pago, com Pix ou cartão de crédito, e a liberação é automática assim que o pagamento é confirmado.</p>
     <div class="plan-cards" id="plansCards"></div>
     <div class="auth-error plans-status" id="plansError" hidden></div>
@@ -763,7 +769,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 </div>
 <div class="toast" id="toast"></div>
 <script>
-var APP_VERSION='2026-12-10-13';
+var APP_VERSION='2026-12-10-14';
 var state={
   showAllMonths:false, monthKey:curMonthKey(),
   frotas:[],
@@ -1612,7 +1618,7 @@ document.getElementById('confirmResendBtn').addEventListener('click',async funct
 document.getElementById('confirmBackBtn').addEventListener('click',function(){setAuthMode('login');});
 function friendlyAuthError(msg){if(!msg)return 'Algo deu errado. Tente de novo.';if(msg.indexOf('Invalid login credentials')>=0)return 'E-mail ou senha incorretos.';if(msg.indexOf('already registered')>=0||msg.indexOf('already been registered')>=0)return 'Já existe uma conta com esse e-mail. Toque em “Entrar”.';if(msg.indexOf('at least 6 characters')>=0)return 'A senha precisa ter pelo menos 6 caracteres.';if(msg.indexOf('Email not confirmed')>=0)return 'Confirme seu e-mail: enviamos um código para a sua caixa de entrada. Digite o código no aplicativo para entrar.';if(msg.indexOf('is invalid')>=0&&msg.indexOf('Email')>=0)return 'Esse e-mail não é válido. Confira o endereço digitado e tente de novo.';if(msg.indexOf('rate limit')>=0)return 'Muitos envios em pouco tempo. Aguarde alguns minutos e tente de novo.';if(msg.indexOf('User not found')>=0)return 'Não encontramos uma conta com esse e-mail.';if(msg.indexOf('New password should be different')>=0)return 'A nova senha precisa ser diferente da senha atual.';return msg;}
 function isAdminUser(){return !!(currentProfile&&currentProfile.is_admin===true);}
-function updateTrialBanner(){var b=document.getElementById('trialBanner');if(!b)return;if(!currentProfile||isAdminUser()||!currentProfile.access_until){b.hidden=true;b.innerHTML='';return;}var end=new Date(currentProfile.access_until);if(isNaN(end.getTime())){b.hidden=true;b.innerHTML='';return;}var days=Math.ceil((end.getTime()-Date.now())/86400000);if(days>7){b.hidden=true;b.innerHTML='';return;}var txt;if(days<=0)txt='Sua versão expira hoje';else if(days===1)txt='Sua versão expira em 1 dia';else txt='Sua versão expira em '+days+' dias';b.innerHTML='<span>'+esc(txt)+'</span><button type="button" class="trial-plans-btn" onclick="openPlans()">Planos</button>';b.hidden=false;}
+function updateTrialBanner(){updatePlansMenuVisibility();var b=document.getElementById('trialBanner');if(!b)return;if(!currentProfile||isAdminUser()||!currentProfile.access_until){b.hidden=true;b.innerHTML='';return;}var end=new Date(currentProfile.access_until);if(isNaN(end.getTime())){b.hidden=true;b.innerHTML='';return;}var days=Math.ceil((end.getTime()-Date.now())/86400000);if(days>7){b.hidden=true;b.innerHTML='';return;}var txt;if(days<=0)txt='Sua versão expira hoje';else if(days===1)txt='Sua versão expira em 1 dia';else txt='Sua versão expira em '+days+' dias';b.innerHTML='<span>'+esc(txt)+'</span><button type="button" class="trial-plans-btn" onclick="openPlans()">Planos</button>';b.hidden=false;}
 /* ===== Planos e pagamento (Mercado Pago via create-renewal) ===== */
 var PLANS=[
   {key:'monthly',name:'Mensal',price:25,days:30,perMonth:'R$ 25,00/mês',save:null,best:false,extra:'Cartão só à vista (1x)'},
@@ -1623,9 +1629,12 @@ function planCardsHTML(){return PLANS.map(function(p){var h='<div class="plan-ca
 function renderPlanCards(){var a=document.getElementById('plansCards');if(a)a.innerHTML=planCardsHTML();var b=document.getElementById('expiredPlans');if(b)b.innerHTML=planCardsHTML();}
 function showPlansError(msg){var e1=document.getElementById('plansError');if(e1){e1.textContent=msg;e1.hidden=!msg;}var e2=document.getElementById('expiredPlansError');if(e2){e2.textContent=msg;e2.hidden=!msg;}}
 function showPlansStatus(msg){var s1=document.getElementById('plansStatus');if(s1){s1.textContent=msg;s1.hidden=!msg;}var s2=document.getElementById('expiredPlansStatus');if(s2){s2.textContent=msg;s2.hidden=!msg;}}
-function openPlans(){showPlansError('');showPlansStatus('');document.getElementById('plansScreen').hidden=false;window.scrollTo(0,0);}
+function updatePlansMenuVisibility(){var btn=document.getElementById('plansMenuBtn');if(!btn)return;btn.hidden=!(currentProfile&&!isAdminUser()&&!!currentProfile.access_until);}
+function renderPlansCurrent(){var el=document.getElementById('plansCurrent');if(!el)return;if(!currentProfile||isAdminUser()||!currentProfile.access_until){el.hidden=true;el.innerHTML='';return;}var raw=String(currentProfile.access_until).slice(0,10);var parts=raw.split('-');if(parts.length!==3){el.hidden=true;el.innerHTML='';return;}var y=Number(parts[0]),m=Number(parts[1]),d=Number(parts[2]);var t=todayStr().split('-');var days=Math.round((Date.UTC(y,m-1,d)-Date.UTC(Number(t[0]),Number(t[1])-1,Number(t[2])))/86400000);var dateBR=fmtDateBR(raw);var txt;if(days<0)txt='Seu plano expirou em '+dateBR;else if(days===0)txt='Seu plano atual vence hoje — '+dateBR;else if(days===1)txt='Seu plano atual vence em '+dateBR+' — falta 1 dia';else txt='Seu plano atual vence em '+dateBR+' — faltam '+days+' dias';el.innerHTML='<span class="plans-current-label">Plano atual</span><span class="plans-current-text">'+esc(txt)+'</span>';el.hidden=false;}
+function openPlans(){showPlansError('');showPlansStatus('');renderPlansCurrent();document.getElementById('plansScreen').hidden=false;window.scrollTo(0,0);}
 function closePlans(){document.getElementById('plansScreen').hidden=true;}
 document.getElementById('plansBackBtn').addEventListener('click',closePlans);
+document.getElementById('plansMenuBtn').addEventListener('click',function(){var m=document.getElementById('avatarMenu');if(m)m.hidden=true;openPlans();});
 async function extractInvokeError(err){var msg='';try{if(err&&err.context&&typeof err.context.json==='function'){var j=await err.context.json();if(j&&(j.error||j.message))msg=String(j.error||j.message);}}catch(e){}if(!msg&&err&&err.message)msg=String(err.message);if(msg.indexOf('Failed to send a request')>=0||msg.indexOf('FunctionsFetchError')>=0)msg='Pagamento indisponível no momento. Tente de novo em alguns instantes.';return msg||'Pagamento indisponível no momento. Tente de novo em alguns instantes.';}
 async function startCheckout(planKey,btn){showPlansError('');showPlansStatus('');if(!sb){showPlansError('Conexão indisponível. Verifique sua internet e recarregue a página.');return;}if(isAdminUser()){showPlansError('Conta de administrador não precisa de plano.');return;}if(currentProfile&&currentProfile.status==='blocked'){showPlansError('Sua conta está bloqueada. Fale com o administrador para liberar o seu acesso.');return;}var user=currentUser;if(!user){try{var gs=await sb.auth.getSession();if(gs.data&&gs.data.session)user=gs.data.session.user;}catch(e){}}if(!user){showPlansError('Entre na sua conta para assinar um plano.');return;}var orig=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Abrindo pagamento…';}
   try{try{localStorage.setItem('frotaPayBaseline',(currentProfile&&currentProfile.access_until)?String(currentProfile.access_until):'');localStorage.setItem('frotaPayStartedAt',String(Date.now()));}catch(e){}
