@@ -122,7 +122,7 @@ button,input,select,textarea{font:inherit;min-height:44px}svg.ic{width:22px;heig
 .sum-ic.fuel{background:rgba(217,147,13,.13);color:var(--amber)}.sum-ic.exp{background:rgba(223,79,79,.12);color:var(--red)}.sum-ic.green{background:var(--green-bg);color:#0a9d6f}
 .sum-label{color:var(--muted);font-size:15px}.sum-val{margin-left:auto;font-weight:700;font-size:15px;text-align:right}
 /* Formulários */
-.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px}.field[hidden]{display:none!important}.field label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .field input,.field select,.field textarea{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;outline:none;width:100%}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
 form.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;align-items:end}
@@ -423,7 +423,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <div class="field"><label>Valor R$ *</label><input type="number" name="valor" step="0.01" min="0" inputmode="decimal" required placeholder="0,00"></div>
         <div class="field"><label>Categoria *</label><select name="categoria" id="expenseCategoria"></select></div>
         <div class="field"><label>&nbsp;</label><button class="btn" type="button" id="newCatBtn">Criar nova categoria</button></div>
-        <div class="field full" id="pedagioPayerField" style="display:none"><label>Quem paga o pedágio?</label><div class="radio-cards"><label class="rcard"><input type="radio" name="pagoPor" value="interno" checked><span>Custo interno<small>É meu — entra como despesa</small></span></label><label class="rcard"><input type="radio" name="pagoPor" value="contratante"><span>Custo contratante<small>Cliente paga — não entra como despesa</small></span></label></div><p style="color:var(--muted);font-size:12.5px;margin:6px 0 0;line-height:1.5">Se quem paga é o cliente, o pedágio fica no histórico, mas <strong>não entra</strong> nas despesas nem no lucro.</p></div>
+        <div class="field full" id="pedagioPayerField" hidden><label>Quem paga o pedágio?</label><div class="radio-cards"><label class="rcard"><input type="radio" name="pagoPor" value="interno" checked><span>Custo interno<small>É meu — entra como despesa</small></span></label><label class="rcard"><input type="radio" name="pagoPor" value="contratante"><span>Custo contratante<small>Cliente paga — não entra como despesa</small></span></label></div><p style="color:var(--muted);font-size:12.5px;margin:6px 0 0;line-height:1.5">Se quem paga é o cliente, o pedágio fica no histórico, mas <strong>não entra</strong> nas despesas nem no lucro.</p></div>
         <div class="field full"><label>Tipo de pagamento</label><div class="radio-cards"><label class="rcard"><input type="radio" name="pagTipo" value="unico" checked>Pagamento único</label><label class="rcard"><input type="radio" name="pagTipo" value="recorrente">Pagamento recorrente</label></div></div>
         <div class="field full" id="recorrFields" hidden>
           <label>Duração da recorrência</label>
@@ -995,7 +995,7 @@ function closeAllFormScreens(){document.querySelectorAll('.form-toggle.open').fo
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAllFormScreens();});
 function toggleForm(cardId,hintId,openFn){var c=document.getElementById(cardId);if(c&&c.classList.contains('open')){closeFormScreen(cardId,hintId);}else openFn();}
 function openFuelForm(){showForm('fuelFormCard','fuelFormHint','abastecimentos');}
-function openExpenseForm(){showForm('expenseFormCard','expenseFormHint','despesas');}
+function openExpenseForm(){showForm('expenseFormCard','expenseFormHint','despesas');syncPedagioPayer();syncPagTipo();}
 function openExpenseFormCat(cat){closeMaint();openExpenseForm();var s=document.getElementById('expenseCategoria');if(s){s.value=cat;syncPedagioPayer();}}
 function openFreteForm(){showForm('freteFormCard','freteFormHint','fretes');}
 function openVehicleForm(){showForm('vehicleFormCard','vehicleFormHint','cadastros');}
@@ -1024,10 +1024,11 @@ document.getElementById('fuelForm').addEventListener('submit',function(ev){ev.pr
   closeFormScreen('fuelFormCard','fuelFormHint');
   renderAll();toast('Abastecimento salvo.');go('abastecimentos');});
 /* ===== Despesa: condicionais ===== */
-function syncPedagioPayer(){var cat=document.getElementById('expenseCategoria');var f=document.getElementById('pedagioPayerField');if(cat&&f)f.style.display=cat.value==='Pedágio'?'flex':'none';}
+function syncPedagioPayer(){var cat=document.getElementById('expenseCategoria');var f=document.getElementById('pedagioPayerField');if(!cat||!f)return;var show=cat.value==='Pedágio';f.hidden=!show;f.style.display=show?'flex':'none';}
+function syncPagTipo(){var r=document.querySelector('#expenseForm input[name="pagTipo"]:checked');var rec=document.getElementById('recorrFields');if(rec)rec.hidden=!(r&&r.value==='recorrente');}
 document.getElementById('expenseCategoria').addEventListener('change',syncPedagioPayer);
 document.getElementById('expGeral').addEventListener('change',function(e){document.querySelectorAll('.exp-veh-field').forEach(function(el){el.style.display=e.target.checked?'none':'';});document.getElementById('expDateLabel').textContent=e.target.checked?'Data inicial *':'Data *';});
-document.querySelectorAll('#expenseForm input[name="pagTipo"]').forEach(function(r){r.addEventListener('change',function(){document.getElementById('recorrFields').hidden=document.querySelector('#expenseForm input[name="pagTipo"]:checked').value!=='recorrente';});});
+document.querySelectorAll('#expenseForm input[name="pagTipo"]').forEach(function(r){r.addEventListener('change',syncPagTipo);});
 document.querySelectorAll('#expenseForm input[name="durTipo"]').forEach(function(r){r.addEventListener('change',function(){document.getElementById('recEndField').hidden=document.querySelector('#expenseForm input[name="durTipo"]:checked').value!=='datafinal';});});
 document.getElementById('newCatBtn').addEventListener('click',function(){
   openModal('Criar nova categoria','<form class="form" style="grid-template-columns:1fr" onsubmit="saveNewCat(event)"><div class="field"><label>Nome da categoria *</label><input name="nome" required placeholder="Ex.: Lavagem"></div><button class="btn primary" type="submit">Criar categoria</button></form>');
