@@ -510,6 +510,19 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
       </form>
       <button class="btn form-cancel-btn" type="button" onclick="closeFormScreen('freteFormCard','freteFormHint')">Cancelar e voltar</button>
     </div>
+    <div class="card section form-toggle" id="estornoFormCard">
+      <div class="form-screen-head"><button type="button" class="form-back" onclick="closeFormScreen('estornoFormCard','freteFormHint')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Estornar frete</span></div>
+      <form class="form" id="estornoForm">
+        <input type="hidden" name="originalId" id="estornoOriginalId">
+        <div class="field full"><label>Frete normal (original)</label><div id="estornoOrigInfo" style="background:var(--field);border:1px solid var(--line);border-radius:14px;padding:4px 14px"></div></div>
+        <div class="field full"><label>Frete de devolução</label><p style="margin:0;color:var(--muted);font-size:13px;line-height:1.5">Preencha os dados da devolução abaixo. Ao salvar, ela fica salva ligada ao frete original acima.</p></div>
+        <div class="field"><label>Data da devolução *</label><input type="date" name="data" required></div>
+        <div class="field"><label>Número da devolução</label><input name="numeroDev" placeholder="Ex.: 123456"></div>
+        <div class="field full"><label>Descrição da devolução</label><input name="descricaoDev" placeholder="Ex.: carga recusada, retorno ao hub"></div>
+        <button class="btn primary" type="submit">Salvar estorno</button>
+      </form>
+      <button class="btn form-cancel-btn" type="button" onclick="closeFormScreen('estornoFormCard','freteFormHint')">Cancelar e voltar</button>
+    </div>
   </section>
 
   <!-- ============ RANKING ============ -->
@@ -847,7 +860,7 @@ function renderAll(){
   var frRank=frFil.slice().sort(function(a,b){return b.valor-a.valor;}).slice(0,5);
   document.getElementById('freteRank').innerHTML=frRank.length?frRank.map(function(x,i){return '<div class="rank-row"><div><div class="rank-name"><span class="rank-num'+(i===0?' first':'')+'">'+(i+1)+'</span>'+esc(x.origemCidade||'Frete')+(x.destinoCidade?' → '+esc(x.destinoCidade):'')+'</div><div class="rank-meta">'+esc(vName(x.vehicleId))+' • '+(x.cliente?esc(x.cliente)+' • ':'')+x.data.split('-').reverse().join('/')+'</div></div><div class="money pos">'+fmt(x.valor)+'</div></div>';}).join(''):'<div class="empty"><b>Sem fretes neste período.</b><p>Lance um frete para ver o ranking.</p></div>';
   document.getElementById('fretePorVeiculo').innerHTML=state.vehicles.map(function(v){var s=statsFor(v.id);if(!s.nFretes)return '';return '<div class="dist-row"><div class="dist-top"><strong>'+esc(v.nome)+'</strong><span>'+fmt(s.fat)+' • '+s.nFretes+' fretes • ticket '+(s.nFretes?fmt(s.fat/s.nFretes):fmt(0))+'</span></div></div>';}).join('')||'<p class="note">Nenhum veículo com fretes neste período.</p>';
-  function freteItem(x,clickable){var rec=Number(x.valorRecebido)||0;var saldo=x.valor-rec;var devHtml='';if(x.returnOf){var o=state.fretes.find(function(f){return f.id===x.returnOf;});devHtml='<div style="margin-top:7px"><span class="tag cliente">Devolução</span><div><small>Devolução do frete: '+(o?esc(o.origemCidade||'Frete')+(o.destinoCidade?' → '+esc(o.destinoCidade):'')+' • '+o.data.split('-').reverse().join('/'):'frete original não encontrado')+'</small></div>'+(x.returnNumber?'<div><small>Número da devolução: '+esc(x.returnNumber)+'</small></div>':'')+(x.descricao?'<div><small>'+esc(x.descricao)+'</small></div>':'')+'</div>';}return '<div class="item" '+(clickable?'onclick="openRecebimento(\''+x.id+'\')" style="cursor:pointer"':'')+'><div><b>'+esc(x.origemCidade||'Frete')+(x.destinoCidade?' → '+esc(x.destinoCidade):'')+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+esc(x.motorista||'')+(x.cliente?' • '+esc(x.cliente):'')+(x.km?' • '+fmtN(x.km,0)+' km':'')+(x.doc?' • Doc '+esc(x.doc):'')+(x.ex?' • exemplo':'')+'</small>'+devHtml+(clickable?'<div class="recv-bar" style="margin-top:10px"><div class="cell"><div class="l">TOTAL</div><div class="v">'+fmt(x.valor)+'</div></div><div class="cell"><div class="l">RECEBIDO</div><div class="v pos">'+fmt(rec)+'</div></div><div class="cell"><div class="l">SALDO</div><div class="v neg">'+fmt(saldo)+'</div></div></div>':'')+'</div><div style="text-align:right"><span class="tag '+(saldo<=0?'pago':'aberto')+'">'+(saldo<=0?'Recebido':'A receber')+'</span><div class="money pos" style="margin-top:6px">'+fmt(x.valor)+'</div>'+(clickable?'':itemActions('fretes',x.id))+'</div></div>';}
+  function freteItem(x,clickable){var rec=Number(x.valorRecebido)||0;var saldo=x.valor-rec;var estBtn=x.returnOf?'':'<button class="btn small" type="button" style="margin-top:6px;margin-right:6px" onclick="'+(clickable?'event.stopPropagation();':'')+'openEstorno(\''+x.id+'\')">Estornar</button>';var devHtml='';if(x.returnOf){var o=state.fretes.find(function(f){return f.id===x.returnOf;});devHtml='<div style="margin-top:7px"><span class="tag cliente">Devolução</span><div><small>Devolução do frete: '+(o?esc(o.origemCidade||'Frete')+(o.destinoCidade?' → '+esc(o.destinoCidade):'')+' • '+o.data.split('-').reverse().join('/'):'frete original não encontrado')+'</small></div>'+(x.returnNumber?'<div><small>Número da devolução: '+esc(x.returnNumber)+'</small></div>':'')+(x.descricao?'<div><small>'+esc(x.descricao)+'</small></div>':'')+'</div>';}return '<div class="item" '+(clickable?'onclick="openRecebimento(\''+x.id+'\')" style="cursor:pointer"':'')+'><div><b>'+esc(x.origemCidade||'Frete')+(x.destinoCidade?' → '+esc(x.destinoCidade):'')+'</b><small>'+x.data.split('-').reverse().join('/')+' • '+esc(vName(x.vehicleId))+' • '+esc(x.motorista||'')+(x.cliente?' • '+esc(x.cliente):'')+(x.km?' • '+fmtN(x.km,0)+' km':'')+(x.doc?' • Doc '+esc(x.doc):'')+(x.ex?' • exemplo':'')+'</small>'+devHtml+(clickable?'<div class="recv-bar" style="margin-top:10px"><div class="cell"><div class="l">TOTAL</div><div class="v">'+fmt(x.valor)+'</div></div><div class="cell"><div class="l">RECEBIDO</div><div class="v pos">'+fmt(rec)+'</div></div><div class="cell"><div class="l">SALDO</div><div class="v neg">'+fmt(saldo)+'</div></div></div>':'')+'</div><div style="text-align:right"><span class="tag '+(saldo<=0?'pago':'aberto')+'">'+(saldo<=0?'Recebido':'A receber')+'</span><div class="money pos" style="margin-top:6px">'+fmt(x.valor)+'</div>'+estBtn+(clickable?'':itemActions('fretes',x.id))+'</div></div>';}
   var fl=frFil.slice().sort(function(a,b){return b.data.localeCompare(a.data);});
   document.getElementById('freteList').innerHTML=fl.map(function(x){return freteItem(x,false);}).join('')||'<div class="card">Nenhum frete neste período.</div>';
   var aReceber=fFr.filter(function(x){return (x.valor-(Number(x.valorRecebido)||0))>0;});
@@ -1094,6 +1107,31 @@ document.getElementById('freteForm').addEventListener('submit',function(ev){ev.p
   ev.target.reset();ev.target.querySelector('input[name="data"]').value=todayStr();syncFreteForm();syncFreteTipo();document.getElementById('comissaoField').hidden=true;document.getElementById('bonusField').hidden=true;
   closeFormScreen('freteFormCard','freteFormHint');
   renderAll();toast('Frete salvo.');go('fretes');});
+/* ===== Estorno: devolução ligada a um frete comum ===== */
+function openEstorno(id){
+  var o=state.fretes.find(function(f){return f.id===id;});
+  if(!o||o.returnOf)return;
+  var f=document.getElementById('estornoForm');
+  f.reset();
+  document.getElementById('estornoOriginalId').value=id;
+  f.querySelector('input[name="data"]').value=todayStr();
+  function row(l,v){return '<div class="sum-row"><span class="sum-label">'+l+'</span><span class="sum-val">'+v+'</span></div>';}
+  document.getElementById('estornoOrigInfo').innerHTML='<div class="sum-rows" style="margin-top:0;border-top:0">'
+    +row('Rota','<b>'+esc(o.origemCidade||'Frete')+(o.destinoCidade?' → '+esc(o.destinoCidade):'')+'</b>')
+    +row('Data',o.data.split('-').reverse().join('/'))
+    +row('Valor',fmt(o.valor))
+    +row('Veículo',esc(vName(o.vehicleId)))
+    +row('Motorista',esc(o.motorista||'—'))
+    +(o.cliente?row('Cliente',esc(o.cliente)):'')
+    +'</div>';
+  showForm('estornoFormCard','freteFormHint','fretes');
+}
+document.getElementById('estornoForm').addEventListener('submit',function(ev){ev.preventDefault();var fd=new FormData(ev.target);
+  var o=state.fretes.find(function(f){return f.id===fd.get('originalId');});
+  if(!o||o.returnOf){toast('Frete original não encontrado.');return;}
+  var novoFr={id:nid('f'),vehicleId:o.vehicleId,motorista:o.motorista,data:fd.get('data')||todayStr(),cliente:o.cliente||'',origemCidade:o.origemCidade,origemUF:o.origemUF||'',destinoCidade:o.destinoCidade,destinoUF:o.destinoUF||'',km:o.km||0,valor:o.valor,calcTipo:o.calcTipo||'fechado',toneladas:0,precoTon:0,precoKm:0,descricao:String(fd.get('descricaoDev')||'').trim(),doc:'',recebido:false,valorRecebido:0,comissaoPct:0,bonus:0,returnOf:o.id,returnNumber:String(fd.get('numeroDev')||'').trim(),ex:false};state.fretes.unshift(novoFr);persistFrete(novoFr);
+  closeFormScreen('estornoFormCard','freteFormHint');
+  renderAll();toast('Estorno salvo: devolução ligada ao frete original.');go('fretes');});
 /* ===== Veículo: cadastro pela placa ===== */
 document.getElementById('placaInput').addEventListener('input',function(e){e.target.value=formatPlate(e.target.value);});
 document.getElementById('vehicleForm').addEventListener('submit',function(ev){ev.preventDefault();var fd=new FormData(ev.target);
