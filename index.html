@@ -231,6 +231,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 .auth-card h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
 .auth-card .auth-sub{color:var(--muted);font-size:14px;line-height:1.55;margin:6px 0 20px}
 .auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-form[hidden]{display:none}
 .auth-error{background:var(--red-bg);color:var(--red);border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600;line-height:1.45}
 .auth-error[hidden]{display:none}
 .auth-success{background:var(--green-bg);color:#067a55;border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600;line-height:1.45}
@@ -641,7 +642,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     </div>
   </section>
 
-  <footer>Sistema criado e desenvolvido por Andrew.<br><span id="appVersionLabel">Versão 2026-12-10-5</span></footer>
+  <footer>Sistema criado e desenvolvido por Andrew.<br><span id="appVersionLabel">Versão 2026-12-10-6</span></footer>
 </main></div>
 
 <!-- Folha "+" -->
@@ -703,7 +704,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 </div>
 <div class="toast" id="toast"></div>
 <script>
-var APP_VERSION='2026-12-10-5';
+var APP_VERSION='2026-12-10-6';
 var state={
   showAllMonths:false, monthKey:curMonthKey(),
   frotas:[],
