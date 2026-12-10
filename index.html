@@ -55,6 +55,7 @@ button,input,select,textarea{font:inherit;min-height:44px}svg.ic{width:22px;heig
 .brand-logo.lg .brand-name{font-size:25px}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .period-btn{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 16px 4px 14px;box-shadow:var(--shadow);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.period-btn:disabled{opacity:.55;cursor:default}
 .avatar-wrap{position:relative}
 .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#0ebb8b,#047857);color:#fff;font-weight:800;display:grid;place-items:center;border:0;cursor:pointer;font-size:16px}
 .avatar-menu{position:absolute;right:0;top:52px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.22);padding:6px;min-width:210px;z-index:70}
@@ -290,6 +291,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
   <div class="topbar">
     <div class="greet"><div class="brand-logo" role="img" aria-label="Facilita"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></span><span class="brand-name">Facilita</span></div><h1 id="greetTitle" hidden>Olá</h1><p id="greetDate"></p></div>
     <div class="top-actions">
+      <button class="period-btn" id="refreshBtn" type="button" onclick="refreshData(true)"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>Atualizar</span></button>
       <button class="period-btn" id="globalPeriodBtn" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="period-pill-label">Mês atual</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="avatar-wrap">
         <button class="avatar" id="avatarBtn" type="button" aria-label="Menu do usuário">A</button>
@@ -753,11 +755,14 @@ function totals(){
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2600);}
 var VIEW_TITLES={painel:'Painel',ranking:'Ranking',relatorios:'Relatórios',abastecimentos:'Abastecimentos',despesas:'Despesas',fretes:'Fretes',cadastros:'Cadastros'};
 function go(view){
+  var curView=document.querySelector('.view.active');
+  var viewChanged=!curView||curView.id!=='view-'+view;
   document.querySelectorAll('.side-btn[data-view]').forEach(function(b){b.classList.toggle('active',b.dataset.view===view);});
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
   document.getElementById('view-'+view).classList.add('active');
   document.getElementById('greetTitle').textContent = view==='painel' ? ('Olá, '+userDisplayName()) : VIEW_TITLES[view];
   window.scrollTo({top:0,behavior:'smooth'});
+  if(viewChanged)refreshData(false);
 }
 document.querySelectorAll('.side-btn[data-view]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.view);});});
 /* Tema */
@@ -1455,29 +1460,44 @@ function persistExpense(x){if(!sb||!currentUser)return;var m=/\((\d+)\/(\d+)\)/.
 function persistFrete(x){if(!sb||!currentUser)return;sb.from('freights').insert({owner_id:currentUser.id,vehicle_id:x.vehicleId||null,driver_id:driverIdByName(x.motorista),date:x.data,origin:joinCityUF(x.origemCidade,x.origemUF),destination:joinCityUF(x.destinoCidade,x.destinoUF),amount:x.valor,status:x.recebido?'recebido':'a_receber',calc_type:mapCalcToDb(x.calcTipo),km:x.km||null,commission:(x.comissaoPct?x.valor*x.comissaoPct/100:0)+(x.bonus||0),description:x.descricao||null,return_of_freight_id:x.returnOf||null,return_number:x.returnNumber||null}).select().single().then(function(res){if(res.error){toast('Erro ao salvar frete: '+res.error.message);loadAllData();}else{x.id=res.data.id;renderAll();}});}
 function persistVehicle(x){if(!sb||!currentUser)return;sb.from('vehicles').insert({owner_id:currentUser.id,fleet_id:fleetIdByName(x.frota),plate:x.placa,type:x.tipo,km_inicial:x.kmInicial||null,marca:x.marca||null,modelo:x.modelo||null,ano:x.ano||null,fipe_price:x.fipePrice||null,fipe_reference:x.fipeReference||null}).select().single().then(function(res){if(res.error){toast('Erro ao salvar veículo: '+res.error.message);state.vehicles=state.vehicles.filter(function(v){return v!==x;});renderAll();}else{x.id=res.data.id;renderAll();}});}
 async function loadAllData(){
-  if(!sb||!currentUser)return;var uid=currentUser.id;
-  try{var prof=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();if(prof.data)currentProfile=prof.data;}catch(e){}
+  if(!sb||!currentUser)return false;var uid=currentUser.id;var loadFailed=false;
+  try{var prof=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();if(prof.data)currentProfile=prof.data;else if(prof.error)loadFailed=true;}catch(e){loadFailed=true;}
   try{
     var fl=await sb.from('fleets').select('*').eq('owner_id',uid).order('created_at',{ascending:true});
     if(!fl.error){state.frotas=(fl.data||[]).map(function(r){return {id:r.id,nome:r.name};});
       if(!state.frotas.length){var nf=await sb.from('fleets').insert({owner_id:uid,name:'Frota principal'}).select().single();if(nf.data)state.frotas=[{id:nf.data.id,nome:nf.data.name}];}}
-  }catch(e){}
-  try{var dr=await sb.from('drivers').select('*').eq('owner_id',uid).order('created_at',{ascending:true});if(!dr.error)state.motoristas=(dr.data||[]).map(function(r){return {id:r.id,nome:r.name,phone:r.phone||''};});}catch(e){}
-  try{var ve=await sb.from('vehicles').select('*').eq('owner_id',uid).order('created_at',{ascending:true});if(!ve.error)state.vehicles=(ve.data||[]).map(function(r){return {id:r.id,nome:r.type,tipo:r.type,placa:r.plate,frota:fleetNameById(r.fleet_id),obs:'',kmInicial:Number(r.km_inicial)||0,marca:r.marca||'',modelo:r.modelo||'',ano:r.ano||'',fipePrice:r.fipe_price!=null?Number(r.fipe_price):0,fipeReference:r.fipe_reference||'',combustivel:'',cor:'',cidade:'',uf:''};});}catch(e){}
+    else{loadFailed=true;}
+  }catch(e){loadFailed=true;}
+  try{var dr=await sb.from('drivers').select('*').eq('owner_id',uid).order('created_at',{ascending:true});if(dr.error)loadFailed=true;else state.motoristas=(dr.data||[]).map(function(r){return {id:r.id,nome:r.name,phone:r.phone||''};});}catch(e){loadFailed=true;}
+  try{var ve=await sb.from('vehicles').select('*').eq('owner_id',uid).order('created_at',{ascending:true});if(ve.error)loadFailed=true;else state.vehicles=(ve.data||[]).map(function(r){return {id:r.id,nome:r.type,tipo:r.type,placa:r.plate,frota:fleetNameById(r.fleet_id),obs:'',kmInicial:Number(r.km_inicial)||0,marca:r.marca||'',modelo:r.modelo||'',ano:r.ano||'',fipePrice:r.fipe_price!=null?Number(r.fipe_price):0,fipeReference:r.fipe_reference||'',combustivel:'',cor:'',cidade:'',uf:''};});}catch(e){loadFailed=true;}
   try{
     var cat=await sb.from('expense_categories').select('*').eq('owner_id',uid).order('name',{ascending:true});
     if(!cat.error){
       if(cat.data&&cat.data.length){state.categoriasCustom=cat.data.map(function(r){return r.name;}).filter(function(n){return state.categoriasPadrao.indexOf(n)<0;});}
       else{var defaults=['Pedágio','Seguro','Documento / IPVA','Pneus','Estacionamento','Alimentação na rota'];for(var ci=0;ci<defaults.length;ci++){await sb.from('expense_categories').insert({owner_id:uid,name:defaults[ci]});}state.categoriasCustom=defaults.slice();}
     }
-  }catch(e){}
+    else{loadFailed=true;}
+  }catch(e){loadFailed=true;}
   var firstDriver=state.motoristas.length?state.motoristas[0].nome:'';
-  try{var fu=await sb.from('fuelings').select('*').eq('owner_id',uid).order('date',{ascending:false});if(!fu.error)state.abastecimentos=(fu.data||[]).map(function(r){return {id:r.id,vehicleId:r.vehicle_id,motorista:firstDriver,data:r.date,tipo:r.fuel_type,litros:Number(r.liters)||0,precoLitro:Number(r.price_per_liter)||0,valor:Number(r.total)||0,kmAtual:Number(r.km)||0,posto:'',cidade:'',uf:'',doc:'',pago:r.status==='pago',ex:false};});}catch(e){}
-  try{var ex=await sb.from('expenses').select('*').eq('owner_id',uid).order('date',{ascending:false});if(!ex.error)state.despesas=(ex.data||[]).map(function(r){return {id:r.id,vehicleId:r.vehicle_id||'',motorista:'',data:r.date,categoria:r.category,descricao:r.description||r.category,valor:Number(r.amount)||0,pagoPor:r.toll_payer||'interno',pago:r.status==='pago',geral:!r.vehicle_id,doc:'',ex:false};});}catch(e){}
-  try{var fr=await sb.from('freights').select('*').eq('owner_id',uid).order('date',{ascending:false});if(!fr.error)state.fretes=(fr.data||[]).map(function(r){var o=splitCityUF(r.origin),d=splitCityUF(r.destination);var rec=r.status==='recebido';return {id:r.id,vehicleId:r.vehicle_id||'',motorista:driverNameById(r.driver_id),data:r.date,cliente:'',origemCidade:o.cidade,origemUF:o.uf,destinoCidade:d.cidade,destinoUF:d.uf,km:Number(r.km)||0,valor:Number(r.amount)||0,recebido:rec,valorRecebido:rec?(Number(r.amount)||0):0,calcTipo:mapCalcFromDb(r.calc_type),descricao:r.description||'',returnOf:r.return_of_freight_id||null,returnNumber:r.return_number||'',doc:'',comissaoPct:0,bonus:0,ex:false};});}catch(e){}
+  try{var fu=await sb.from('fuelings').select('*').eq('owner_id',uid).order('date',{ascending:false});if(fu.error)loadFailed=true;else state.abastecimentos=(fu.data||[]).map(function(r){return {id:r.id,vehicleId:r.vehicle_id,motorista:firstDriver,data:r.date,tipo:r.fuel_type,litros:Number(r.liters)||0,precoLitro:Number(r.price_per_liter)||0,valor:Number(r.total)||0,kmAtual:Number(r.km)||0,posto:'',cidade:'',uf:'',doc:'',pago:r.status==='pago',ex:false};});}catch(e){loadFailed=true;}
+  try{var ex=await sb.from('expenses').select('*').eq('owner_id',uid).order('date',{ascending:false});if(ex.error)loadFailed=true;else state.despesas=(ex.data||[]).map(function(r){return {id:r.id,vehicleId:r.vehicle_id||'',motorista:'',data:r.date,categoria:r.category,descricao:r.description||r.category,valor:Number(r.amount)||0,pagoPor:r.toll_payer||'interno',pago:r.status==='pago',geral:!r.vehicle_id,doc:'',ex:false};});}catch(e){loadFailed=true;}
+  try{var fr=await sb.from('freights').select('*').eq('owner_id',uid).order('date',{ascending:false});if(fr.error)loadFailed=true;else state.fretes=(fr.data||[]).map(function(r){var o=splitCityUF(r.origin),d=splitCityUF(r.destination);var rec=r.status==='recebido';return {id:r.id,vehicleId:r.vehicle_id||'',motorista:driverNameById(r.driver_id),data:r.date,cliente:'',origemCidade:o.cidade,origemUF:o.uf,destinoCidade:d.cidade,destinoUF:d.uf,km:Number(r.km)||0,valor:Number(r.amount)||0,recebido:rec,valorRecebido:rec?(Number(r.amount)||0):0,calcTipo:mapCalcFromDb(r.calc_type),descricao:r.description||'',returnOf:r.return_of_freight_id||null,returnNumber:r.return_number||'',doc:'',comissaoPct:0,bonus:0,ex:false};});}catch(e){loadFailed=true;}
   renderAll();
+  return !loadFailed;
 }
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&sb&&currentUser)loadAllData();});
+var refreshingData=false;
+async function refreshData(manual){
+  if(!sb||!currentUser||refreshingData)return;
+  refreshingData=true;
+  var btn=document.getElementById('refreshBtn');if(btn)btn.disabled=true;
+  var ok=false;
+  try{ok=await loadAllData();}catch(e){ok=false;}
+  refreshingData=false;
+  if(btn)btn.disabled=false;
+  if(ok){if(manual)toast('Dados atualizados.');}
+  else{toast('Não consegui atualizar os dados. Verifique a internet e toque em Atualizar.');}
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&sb&&currentUser)refreshData(false);});
 var authGate=document.getElementById('authGate'),authFormEl=document.getElementById('authForm'),authErrorEl=document.getElementById('authError');
 function clearAuthFields(){var e=document.getElementById('authEmail');if(e)e.value='';var p=document.getElementById('authPassword');if(p)p.value='';}
 try{localStorage.removeItem('frotaLastUser');}catch(e){}
