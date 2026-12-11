@@ -67,6 +67,15 @@ button,input,select,textarea{font:inherit;min-height:44px}svg.ic{width:22px;heig
 .plans-current-label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#067a55;margin-bottom:4px}
 .plans-current-text{display:block;font-size:15.5px;font-weight:700;line-height:1.45;color:var(--ink)}
 .plans-note{color:var(--muted);font-size:13px;line-height:1.6;margin:14px 2px 0;text-align:center}
+/* Cupom de dias grátis (tela de planos) */
+.coupon-card{margin-bottom:14px}
+.coupon-row{display:flex;gap:8px;margin-top:12px}
+.coupon-row input{flex:1;min-width:0;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;text-transform:uppercase;font-weight:700;letter-spacing:.06em;font-size:16px}
+.coupon-row input:focus{border-color:var(--green)}
+.coupon-row .btn{flex:none;min-height:50px;padding:9px 20px;font-size:15px}
+.coupon-won{margin-top:14px;background:var(--green-bg);border:1px solid var(--green);border-radius:14px;padding:14px}
+.coupon-won[hidden]{display:none}
+.coupon-won-text{font-size:16px;font-weight:800;color:#067a55;margin:0 0 12px;line-height:1.4}
 .plans-status{margin-top:14px}
 .plans-status[hidden]{display:none}
 .pay-spinner{width:38px;height:38px;border-radius:50%;border:4px solid var(--track);border-top-color:var(--green);margin:4px auto 14px;animation:payspin 0.9s linear infinite}
@@ -709,7 +718,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
     </div>
   </section>
 
-  <footer>Sistema criado e desenvolvido por Andrew.<br><span id="appVersionLabel">Versão 2026-12-10-19</span></footer>
+  <footer>Sistema criado e desenvolvido por Andrew.<br><span id="appVersionLabel">Versão 2026-12-10-20</span></footer>
 </main></div>
 
 <!-- Folha "+" -->
@@ -767,12 +776,38 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
         <button class="btn primary" type="submit" id="adminCreateBtn">Criar usuário</button>
       </form>
     </div>
+    <div class="card section">
+      <div class="card-title"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span> Cupons de dias grátis</div>
+      <p class="note">Crie cupons que liberam dias grátis de acesso para incentivar novos usuários. A pessoa digita o código na tela de Planos e ganha os dias na hora, sem pagar nada. Cada cupom vale uma vez por usuário.</p>
+      <div id="adminCouponsList"><p class="note">Carregando cupons…</p></div>
+      <form class="form" id="adminCouponForm" style="margin-top:16px">
+        <div class="field"><label>Código do cupom</label><input name="code" required placeholder="Ex.: BEMVINDO30" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"></div>
+        <div class="field"><label>Dias grátis</label><input name="days" type="number" min="1" step="1" required inputmode="numeric" placeholder="30"></div>
+        <div class="field"><label>Validade (opcional)</label><input name="expires" type="date"></div>
+        <div class="field"><label>Limite de usos (opcional)</label><input name="maxUses" type="number" min="1" step="1" inputmode="numeric" placeholder="Sem limite"></div>
+        <button class="btn primary" type="submit" id="adminCouponCreateBtn">Criar cupom</button>
+      </form>
+    </div>
   </div>
 </div>
 <div class="plans-screen" id="plansScreen" hidden>
   <div class="plans-inner">
     <div class="admin-head"><button type="button" class="form-back" id="plansBackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button><span class="form-screen-title">Escolha seu plano</span></div>
     <div class="plans-current" id="plansCurrent" hidden role="status"></div>
+    <div class="card coupon-card" id="couponCard">
+      <div class="card-title"><span class="chip chip-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span> Tem um cupom de desconto?</div>
+      <p class="note" style="margin-top:8px">Digite o código do cupom para ganhar dias grátis de acesso, sem pagar nada.</p>
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="Digite o código do cupom" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Código do cupom">
+        <button class="btn primary" type="button" id="couponApplyBtn">Aplicar</button>
+      </div>
+      <div class="auth-error plans-status" id="couponError" hidden></div>
+      <div class="coupon-won" id="couponWon" hidden>
+        <p class="coupon-won-text" id="couponWonText"></p>
+        <button class="btn primary" type="button" id="couponRedeemBtn" style="width:100%;min-height:50px;font-size:15px">Resgatar dias grátis</button>
+      </div>
+      <div class="auth-success plans-status" id="couponSuccess" hidden></div>
+    </div>
     <p class="note" style="margin:0 2px">Renove agora e continue usando o sistema sem interrupção. O pagamento é feito pelo Mercado Pago, com Pix ou cartão de crédito, e a liberação é automática assim que o pagamento é confirmado.</p>
     <div class="plan-cards" id="plansCards"></div>
     <div class="auth-error plans-status" id="plansError" hidden></div>
@@ -811,7 +846,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:30px;text-al
 </div>
 <div class="toast" id="toast"></div>
 <script>
-var APP_VERSION='2026-12-10-19';
+var APP_VERSION='2026-12-10-20';
 var state={
   showAllMonths:false, monthKey:curMonthKey(),
   frotas:[],
@@ -1643,7 +1678,7 @@ function showPlansError(msg){var e1=document.getElementById('plansError');if(e1)
 function showPlansStatus(msg){var s1=document.getElementById('plansStatus');if(s1){s1.textContent=msg;s1.hidden=!msg;}var s2=document.getElementById('expiredPlansStatus');if(s2){s2.textContent=msg;s2.hidden=!msg;}}
 function updatePlansMenuVisibility(){var btn=document.getElementById('plansMenuBtn');if(!btn)return;btn.hidden=!(currentProfile&&!isAdminUser()&&!!currentProfile.access_until);}
 function renderPlansCurrent(){var el=document.getElementById('plansCurrent');if(!el)return;if(!currentProfile||isAdminUser()||!currentProfile.access_until){el.hidden=true;el.innerHTML='';return;}var raw=String(currentProfile.access_until).slice(0,10);var parts=raw.split('-');if(parts.length!==3){el.hidden=true;el.innerHTML='';return;}var y=Number(parts[0]),m=Number(parts[1]),d=Number(parts[2]);var t=todayStr().split('-');var days=Math.round((Date.UTC(y,m-1,d)-Date.UTC(Number(t[0]),Number(t[1])-1,Number(t[2])))/86400000);var dateBR=fmtDateBR(raw);var txt;if(days<0)txt='Seu plano expirou em '+dateBR;else if(days===0)txt='Seu plano atual vence hoje — '+dateBR;else if(days===1)txt='Seu plano atual vence em '+dateBR+' — falta 1 dia';else txt='Seu plano atual vence em '+dateBR+' — faltam '+days+' dias';el.innerHTML='<span class="plans-current-label">Plano atual</span><span class="plans-current-text">'+esc(txt)+'</span>';el.hidden=false;}
-function openPlans(){showPlansError('');showPlansStatus('');renderPlansCurrent();document.getElementById('plansScreen').hidden=false;window.scrollTo(0,0);}
+function openPlans(){showPlansError('');showPlansStatus('');resetCouponUI();renderPlansCurrent();document.getElementById('plansScreen').hidden=false;window.scrollTo(0,0);}
 function closePlans(){document.getElementById('plansScreen').hidden=true;}
 document.getElementById('plansBackBtn').addEventListener('click',closePlans);
 document.getElementById('plansMenuBtn').addEventListener('click',function(){var m=document.getElementById('avatarMenu');if(m)m.hidden=true;openPlans();});
@@ -1827,6 +1862,60 @@ document.getElementById('payPlansBtn').addEventListener('click',async function()
 document.getElementById('payBackBtn').addEventListener('click',async function(){stopPayPolling();var prof=await fetchMyProfile();if(prof)currentProfile=prof;if(currentProfile&&currentProfile.status!=='blocked'&&!isAdminUser()){var un=currentProfile.access_until?String(currentProfile.access_until).slice(0,10):'';if(un&&un<todayStr()){showExpiredPanel();return;}}if(currentUser&&currentProfile){document.getElementById('paymentPanel').hidden=true;await onSignedIn(currentUser);}else{setAuthMode('login');}});
 async function handlePaymentReturn(){if(!payParam)return false;var v=String(payParam).toLowerCase();payParam=null;if(v==='sucesso'||v==='success'||v==='aprovado'){showPaymentPanel('confirming','Confirmando seu pagamento...');startPaymentPolling();return true;}if(v==='pendente'||v==='pending'){showPaymentPanel('pending','Pagamento pendente. Assim que o Mercado Pago confirmar, seu acesso é liberado automaticamente.');return true;}showPaymentPanel('error','Pagamento não aprovado. Tente novamente ou escolha outro meio de pagamento.');return true;}
 renderPlanCards();
+/* ===== Cupom de dias grátis (validate-coupon / redeem-coupon) — não mexe em preço nem no checkout ===== */
+var couponState={code:'',days:0};
+function normalizeCouponCode(v){return String(v||'').toUpperCase().replace(/\s+/g,'');}
+function showCouponError(msg){var e=document.getElementById('couponError');if(e){e.textContent=msg;e.hidden=!msg;}}
+function showCouponSuccess(msg){var e=document.getElementById('couponSuccess');if(e){e.textContent=msg;e.hidden=!msg;}}
+function resetCouponUI(){couponState={code:'',days:0};showCouponError('');showCouponSuccess('');var w=document.getElementById('couponWon');if(w)w.hidden=true;var i=document.getElementById('couponInput');if(i)i.value='';}
+async function applyCoupon(){
+  var inp=document.getElementById('couponInput');
+  var code=normalizeCouponCode(inp?inp.value:'');
+  if(inp)inp.value=code;
+  showCouponError('');showCouponSuccess('');
+  var won=document.getElementById('couponWon');if(won)won.hidden=true;
+  couponState={code:'',days:0};
+  if(!code){showCouponError('Digite o código do cupom.');return;}
+  if(!sb){showCouponError('Conexão indisponível. Verifique sua internet e recarregue a página.');return;}
+  var btn=document.getElementById('couponApplyBtn');
+  btn.disabled=true;btn.textContent='Verificando…';
+  try{
+    var res=await sb.functions.invoke('validate-coupon',{body:{code:code}});
+    if(res.error){showCouponError(await extractInvokeError(res.error));return;}
+    var d=res.data||{};
+    if(!d.valid){showCouponError(d.error?String(d.error):'Cupom inválido ou expirado. Confira o código e tente de novo.');return;}
+    couponState={code:code,days:Number(d.value)||0};
+    document.getElementById('couponWonText').textContent='Você ganhou '+couponState.days+(couponState.days===1?' dia grátis!':' dias grátis!');
+    won.hidden=false;
+  }catch(e){showCouponError(await extractInvokeError(e));}
+  finally{btn.disabled=false;btn.textContent='Aplicar';}
+}
+document.getElementById('couponApplyBtn').addEventListener('click',applyCoupon);
+document.getElementById('couponInput').addEventListener('input',function(e){e.target.value=normalizeCouponCode(e.target.value);});
+document.getElementById('couponInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyCoupon();}});
+async function redeemCoupon(){
+  if(!couponState.code){showCouponError('Digite o código do cupom e toque em Aplicar primeiro.');return;}
+  if(!sb){showCouponError('Conexão indisponível. Verifique sua internet e recarregue a página.');return;}
+  var btn=document.getElementById('couponRedeemBtn');
+  btn.disabled=true;btn.textContent='Resgatando…';
+  showCouponError('');
+  try{
+    var res=await sb.functions.invoke('redeem-coupon',{body:{code:couponState.code}});
+    if(res.error){showCouponError(await extractInvokeError(res.error));return;}
+    var d=res.data||{};
+    var prof=await fetchMyProfile();
+    if(prof)currentProfile=prof;
+    var until=d.access_until||(currentProfile?currentProfile.access_until:null);
+    couponState={code:'',days:0};
+    var won=document.getElementById('couponWon');if(won)won.hidden=true;
+    var inp=document.getElementById('couponInput');if(inp)inp.value='';
+    showCouponSuccess('Cupom aplicado! Seu acesso está liberado até '+fmtDateBR(until)+'.');
+    updateTrialBanner();renderPlansCurrent();
+    toast('Cupom aplicado! Dias grátis liberados.');
+  }catch(e){showCouponError(await extractInvokeError(e));}
+  finally{btn.disabled=false;btn.textContent='Resgatar dias grátis';}
+}
+document.getElementById('couponRedeemBtn').addEventListener('click',redeemCoupon);
 function datePlusStr(days){var d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fmtDateBR(v){if(!v)return '—';var p=String(v).slice(0,10).split('-');if(p.length!==3)return String(v);return p[2]+'/'+p[1]+'/'+p[0];}
 async function denyAccess(msg){if(sb){try{await sb.auth.signOut();}catch(e){}}currentUser=null;currentProfile=null;updateTrialBanner();var ab=document.getElementById('adminMenuBtn');if(ab)ab.hidden=true;setAuthMode('login');clearAuthFields();authGate.hidden=false;showAuthError(msg);}
@@ -1846,12 +1935,19 @@ var adminUsers=[];
 function adminStatusTag(u){if(u.is_admin)return '<span class="tag interno">Administrador</span>';if(u.status==='blocked')return '<span class="tag aberto">Bloqueado</span>';var un=u.access_until?String(u.access_until).slice(0,10):'';if(un&&un<todayStr())return '<span class="tag aberto">Acesso expirado</span>';return '<span class="tag pago">Liberado</span>';}
 function renderAdminUsers(){var box=document.getElementById('adminUsersList');if(!adminUsers.length){box.innerHTML='<p class="note">Nenhum usuário cadastrado ainda.</p>';return;}box.innerHTML=adminUsers.map(function(u){var nome=u.full_name?String(u.full_name):'';var criado=u.created_at?new Date(u.created_at).toLocaleDateString('pt-BR'):'—';var un=u.access_until?String(u.access_until).slice(0,10):'';var self=currentUser&&u.id===currentUser.id;var h='<div class="admin-user"><div class="au-top"><div><b>'+esc(nome||(u.email||'Usuário'))+'</b><small>'+esc(u.email||'')+'</small><small>Conta criada em '+criado+'</small><small>Acesso liberado até: '+(un?fmtDateBR(un):'sem prazo')+'</small></div><span class="sp"></span>'+adminStatusTag(u)+'</div>';h+='<div class="au-actions"><div class="field"><label style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)">Liberado até</label><input type="date" value="'+esc(un)+'"></div><button class="btn small primary" type="button" onclick="adminSaveUntil(\''+u.id+'\',this)">Salvar data</button>';if(self){h+='<span class="tag interno">Sua conta</span>';}else{h+='<button class="btn small danger" type="button" onclick="adminDeleteUser(\''+u.id+'\',this)">Excluir usuário</button>';}h+='</div></div>';return h;}).join('');}
 async function loadAdminUsers(){var box=document.getElementById('adminUsersList');box.innerHTML='<p class="note">Carregando usuários…</p>';var res=await sb.from('profiles').select('*').order('created_at',{ascending:true});if(res.error){box.innerHTML='<p class="note">Erro ao carregar os usuários: '+esc(res.error.message)+'</p>';return;}adminUsers=res.data||[];renderAdminUsers();}
-function openAdmin(){avMenu.hidden=true;document.getElementById('adminScreen').hidden=false;window.scrollTo(0,0);loadAdminUsers();}
+function openAdmin(){avMenu.hidden=true;document.getElementById('adminScreen').hidden=false;window.scrollTo(0,0);loadAdminUsers();loadAdminCoupons();}
 document.getElementById('adminMenuBtn').addEventListener('click',openAdmin);
 document.getElementById('adminBackBtn').addEventListener('click',function(){document.getElementById('adminScreen').hidden=true;});
 async function adminSaveUntil(id,btn){var wrap=btn.closest('.admin-user');var inp=wrap?wrap.querySelector('input[type="date"]'):null;var val=inp&&inp.value?inp.value:null;btn.disabled=true;var res=await sb.from('profiles').update({access_until:val}).eq('id',id);btn.disabled=false;if(res.error){toast('Erro ao salvar a data: '+res.error.message);return;}toast(val?('Acesso liberado até '+fmtDateBR(val)+'.'):'Acesso liberado sem prazo.');loadAdminUsers();}
 async function adminDeleteUser(id,btn){if(currentUser&&id===currentUser.id){toast('Você não pode excluir a sua própria conta.');return;}if(!btn.dataset.confirm){btn.dataset.confirm='1';btn.textContent='Toque de novo p/ confirmar';btn.classList.add('confirming');setTimeout(function(){if(btn.isConnected){delete btn.dataset.confirm;btn.textContent='Excluir usuário';btn.classList.remove('confirming');}},3500);return;}btn.disabled=true;btn.textContent='Excluindo…';var tables=['fuelings','expenses','freights','vehicles','drivers','fleets','expense_categories'];for(var i=0;i<tables.length;i++){var r=await sb.from(tables[i]).delete().eq('owner_id',id);if(r.error){toast('Erro ao apagar os dados do usuário: '+r.error.message);btn.disabled=false;btn.textContent='Excluir usuário';delete btn.dataset.confirm;btn.classList.remove('confirming');return;}}var rp=await sb.from('profiles').delete().eq('id',id);if(rp.error){toast('Erro ao excluir o usuário: '+rp.error.message);btn.disabled=false;btn.textContent='Excluir usuário';return;}toast('Usuário excluído.');loadAdminUsers();}
 document.getElementById('adminCreateForm').addEventListener('submit',async function(ev){ev.preventDefault();var fd=new FormData(ev.target);var nome=String(fd.get('nome')||'').trim();var email=String(fd.get('email')||'').trim();var senha=String(fd.get('senha')||'');var until=String(fd.get('accessUntil')||'');var btn=document.getElementById('adminCreateBtn');btn.disabled=true;btn.textContent='Criando…';try{var sb2=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'frota-admin-signup'}});var r=await sb2.auth.signUp({email:email,password:senha});if(r.error)throw r.error;var nu=r.data.user;if(!nu)throw new Error('Não foi possível criar a conta deste usuário.');var ins=await sb.from('profiles').insert({id:nu.id,email:email,full_name:nome||null,access_until:until||null,status:'active',is_admin:false});if(ins.error)throw ins.error;try{await sb2.auth.signOut();}catch(e){}ev.target.reset();toast('Usuário criado: '+email);loadAdminUsers();}catch(e){toast('Erro ao criar usuário: '+friendlyAuthError(e&&e.message?e.message:''));}btn.disabled=false;btn.textContent='Criar usuário';});
+/* ===== Administrador: cupons de dias grátis (tabela public.coupons) ===== */
+var adminCoupons=[];
+function renderAdminCoupons(){var box=document.getElementById('adminCouponsList');if(!box)return;if(!adminCoupons.length){box.innerHTML='<p class="note">Nenhum cupom criado ainda. Crie o primeiro no formulário abaixo.</p>';return;}box.innerHTML=adminCoupons.map(function(c){var dias=Number(c.value)||0;var usos=Number(c.uses_count)||0;var limite=c.max_uses?String(c.max_uses):'sem limite';var val=c.expires_at?fmtDateBR(c.expires_at):'sem validade';var h='<div class="admin-user"><div class="au-top"><div><b style="letter-spacing:.05em">'+esc(c.code||'')+'</b><small>'+dias+(dias===1?' dia grátis':' dias grátis')+' de acesso</small><small>Usos: '+usos+' de '+limite+'</small><small>Validade: '+val+'</small></div><span class="sp"></span>'+(c.active?'<span class="tag pago">Ativo</span>':'<span class="tag aberto">Inativo</span>')+'</div>';h+='<div class="au-actions"><button class="btn small" type="button" onclick="adminToggleCoupon(\''+c.id+'\','+(c.active?'false':'true')+')">'+(c.active?'Desativar':'Ativar')+'</button><button class="btn small danger" type="button" onclick="adminDeleteCoupon(\''+c.id+'\',this)">Excluir cupom</button></div></div>';return h;}).join('');}
+async function loadAdminCoupons(){var box=document.getElementById('adminCouponsList');if(!box||!sb)return;box.innerHTML='<p class="note">Carregando cupons…</p>';var res=await sb.from('coupons').select('*').order('created_at',{ascending:false});if(res.error){box.innerHTML='<p class="note">Erro ao carregar os cupons: '+esc(res.error.message)+'</p>';return;}adminCoupons=res.data||[];renderAdminCoupons();}
+async function adminToggleCoupon(id,active){var res=await sb.from('coupons').update({active:active}).eq('id',id);if(res.error){toast('Erro ao atualizar o cupom: '+res.error.message);return;}toast(active?'Cupom ativado.':'Cupom desativado.');loadAdminCoupons();}
+async function adminDeleteCoupon(id,btn){if(!btn.dataset.confirm){btn.dataset.confirm='1';btn.textContent='Toque de novo p/ confirmar';btn.classList.add('confirming');setTimeout(function(){if(btn.isConnected){delete btn.dataset.confirm;btn.textContent='Excluir cupom';btn.classList.remove('confirming');}},3500);return;}btn.disabled=true;btn.textContent='Excluindo…';var res=await sb.from('coupons').delete().eq('id',id);if(res.error){toast('Erro ao excluir o cupom: '+res.error.message);btn.disabled=false;btn.textContent='Excluir cupom';delete btn.dataset.confirm;btn.classList.remove('confirming');return;}toast('Cupom excluído.');loadAdminCoupons();}
+document.getElementById('adminCouponForm').addEventListener('submit',async function(ev){ev.preventDefault();var fd=new FormData(ev.target);var code=normalizeCouponCode(fd.get('code'));var days=parseInt(fd.get('days'),10)||0;var expires=String(fd.get('expires')||'');var maxUses=parseInt(fd.get('maxUses'),10)||0;if(!code){toast('Digite o código do cupom.');return;}if(days<1){toast('Informe a quantidade de dias grátis (mínimo 1).');return;}var btn=document.getElementById('adminCouponCreateBtn');btn.disabled=true;btn.textContent='Criando…';var ins=await sb.from('coupons').insert({code:code,type:'free_days',value:days,active:true,expires_at:expires?(expires+'T23:59:59-03:00'):null,max_uses:maxUses>0?maxUses:null});btn.disabled=false;btn.textContent='Criar cupom';if(ins.error){toast('Erro ao criar o cupom: '+ins.error.message);return;}ev.target.reset();toast('Cupom '+code+' criado: '+days+' dias grátis.');loadAdminCoupons();});
 function setFormDatesToday(){['fuelForm','expenseForm','freteForm'].forEach(function(id){var f=document.getElementById(id);if(f){var inp=f.querySelector('input[name="data"]');if(inp)inp.value=todayStr();}});}
 setFormDatesToday();
 (async function bootAuth(){if(!sb){showAuthError('Não foi possível conectar ao banco de dados. Verifique sua internet e recarregue a página.');return;}if(window.location.hash.indexOf('type=signup')>=0){signupLinkSignal=true;}if(window.location.hash.indexOf('type=recovery')>=0){recoveryMode=true;showResetPanel();}sb.auth.onAuthStateChange(function(event){if(event==='PASSWORD_RECOVERY'){showResetPanel();}});try{var res=await sb.auth.getSession();if(res.data&&res.data.session){if(recoveryMode){showResetPanel();return;}if(payParam){currentUser=res.data.session.user;var pp=await fetchMyProfile();if(pp)currentProfile=pp;var handled=await handlePaymentReturn();if(handled)return;}await onSignedIn(res.data.session.user);}else if(payParam){payParam=null;setAuthMode('login');showAuthSuccess('Você voltou do pagamento. Entre na sua conta para confirmarmos a liberação do seu acesso.');}}catch(e){}})();
